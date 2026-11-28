@@ -13,7 +13,7 @@ assert.ok(script, 'offline preview browser script must exist');
 function extractFunction(signature) {
   const start = script.indexOf(signature);
   assert.ok(start >= 0, 'missing function: ' + signature);
-  const end = script.indexOf('// Clear unsubmitted free text', start);
+  const end = script.indexOf('\n}', start);
   assert.ok(end > start, 'function boundary missing: ' + signature);
   return script.slice(start, end + 2);
 }
@@ -90,7 +90,7 @@ test('approved review must match the fixed synthetic reviewer, exact checklist a
 
 test('download validates the exact approved snapshot synchronously before creating the file', () => {
   const start = script.indexOf("document.getElementById('download').addEventListener('click',()=>{");
-  const end = script.indexOf('\\n});', start);
+  const end = script.indexOf('// Clear unsubmitted free text', start);
   assert.ok(start >= 0 && end > start, 'synchronous download handler must exist');
   const handler = script.slice(start, end);
   assert.ok(handler.includes('approvedReviewMatches(snapshot,out.textContent,candidate)'));
