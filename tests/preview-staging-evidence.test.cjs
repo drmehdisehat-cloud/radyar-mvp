@@ -549,10 +549,6 @@ test('IranHost restore handoff confirms the account panel and archive format bef
     'cPanel',
     'SolidCP',
     'قالبی',
-    'tar.gz',
-    'POSIX ustar',
-    'archiveFormat',
-    'archiveBytes',
     'ابزار و نسخه',
     'Restore درجا',
     'Sandbox مستقل',
@@ -564,6 +560,9 @@ test('IranHost restore handoff confirms the account panel and archive format bef
   }
   assert.match(section, /Complete/);
   assert.match(section, /۱۴۰٫۳۸ مگابایت/);
+  for (const required of ['tar.gz', 'POSIX ustar', 'archiveFormat', 'archiveBytes']) {
+    assert.ok(runbook.includes(required), 'restore runbook must document archive validation: ' + required);
+  }
 });
 
 
