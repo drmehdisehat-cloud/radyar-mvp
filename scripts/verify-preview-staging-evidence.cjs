@@ -342,6 +342,8 @@ function createTarArchiveValidator() {
   let globalPax = Object.create(null);
   let zeroBlocks = 0;
   let entryCount = 0;
+  const seenMemberPaths = new Set();
+  const nonDirectoryPaths = new Set();
 
   function push(chunk) {
     total += chunk.length;
@@ -412,6 +414,20 @@ function createTarArchiveValidator() {
       const size = Object.prototype.hasOwnProperty.call(pax, 'size')
         ? Number(pax.size)
         : parsed.size;
+      if (memberPath === '.' && parsed.typeflag !== '5') fail('backup_archive_tar_root_must_be_directory');
+      const pathSegments = memberPath.split('/').filter(Boolean);
+      for (let segmentIndex = 1; segmentIndex < pathSegments.length; segmentIndex += 1) {
+        const parentPath = pathSegments.slice(0, segmentIndex).join('/');
+        if (nonDirectoryPaths.has(parentPath)) fail('backup_archive_tar_member_parent_not_directory');
+      }
+      if (seenMemberPaths.has(memberPath)) fail('backup_archive_tar_duplicate_member_path');
+      if (parsed.typeflag !== '5') {
+        for (const existingPath of seenMemberPaths) {
+          if (existingPath.startsWith(memberPath + '/')) fail('backup_archive_tar_non_directory_conflicts_with_descendant');
+        }
+        nonDirectoryPaths.add(memberPath);
+      }
+      seenMemberPaths.add(memberPath);
       if (!Number.isSafeInteger(size) || size < 0 || size > MAX_BACKUP_UNCOMPRESSED_BYTES) {
         fail('backup_archive_tar_size_invalid');
       }
