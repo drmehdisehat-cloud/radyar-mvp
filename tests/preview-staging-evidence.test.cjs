@@ -436,6 +436,65 @@ test('POSIX tar scanner validates every member and accepts an in-root symlink', 
   const result = await verifyEvidence(f.evidence, f.options);
   assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
 });
+test('tar directory entries may contain ordinary descendants without ambiguity', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/', typeflag: '5' },
+    { name: 'home/account/', typeflag: '5' },
+    { name: 'home/account/cheque.txt', content: 'synthetic cheque' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  const result = await verifyEvidence(f.evidence, f.options);
+  assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
+});
+
+test('tar member cannot traverse an earlier in-root symlink', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/account/cheque.txt', content: 'synthetic cheque' },
+    { name: 'home/account/public/link', typeflag: '2', linkname: '../cheque.txt' },
+    { name: 'home/account/public/link/child.txt', content: 'must not be written through a link' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_member_parent_not_directory/);
+});
+
+test('tar member cannot replace a path that already has descendants', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/account/public/child.txt', content: 'synthetic child' },
+    { name: 'home/account/public', typeflag: '2', linkname: '../cheque.txt' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_non_directory_conflicts_with_descendant/);
+});
+
+test('tar paths that normalize to the same destination are rejected', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/account/./cheque.txt', content: 'first synthetic version' },
+    { name: 'home/account/cheque.txt', content: 'second synthetic version' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_duplicate_member_path/);
+});
+
 test('a later tar member with a bad checksum is rejected', async t => {
   const f = makeFixture(); t.after(f.cleanup);
   const archive = makeTarBytesWithEntries([
