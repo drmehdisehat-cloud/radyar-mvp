@@ -1,0 +1,60 @@
+{
+  "schema": "dadyar-qavanin-direct-observation-v1",
+  "observedAt": "2026-11-29",
+  "observationMethod": "direct browser-rendered retrieval of the official Qavanin TreeText page; metadata endpoint separately attempted but not accessible in this recheck",
+  "scope": "Rendered page evidence only. No raw HTTP response bytes, reproducible document hash, or Official Gazette issue file were captured.",
+  "observationFile": "docs/check-law-qavanin-direct-observation-20261129.json",
+  "records": [
+    {
+      "id": "check-amendment-1372",
+      "titleShown": "قانون اصلاح موادي از قانون صدور چك مصوب تيرماه 1355",
+      "sourceClass": "primary-official-qavanin-rendered-text-observation",
+      "documentId": "16863897128756457315",
+      "directUrls": {
+        "text": "https://qavanin.ir/Law/TreeText/?IDS=16863897128756457315",
+        "metadata": "https://qavanin.ir/Law/Attribute/?IDS=16863897128756457315"
+      },
+      "textPage": {
+        "attempted": true,
+        "rendered": true,
+        "visibleLineRange": [
+          7,
+          68
+        ],
+        "approvalDateShown": "1372/08/11",
+        "guardianCouncilConfirmationDateShown": "1372/08/19",
+        "closingStatementVisible": true,
+        "closingStatementSummary": "The rendered page states that the eight-article act was approved in the public session on 1372/08/11 and confirmed by the Guardian Council on 1372/08/19."
+      },
+      "metadataPage": {
+        "attempted": true,
+        "rendered": false,
+        "result": "not-accessible-in-latest-recheck",
+        "officialGazetteNumberObservedInThisRecheck": null,
+        "publicationDateObservedInThisRecheck": null,
+        "promulgationDateObservedInThisRecheck": null,
+        "effectiveDateObservedInThisRecheck": null
+      },
+      "priorMetadataObservation": {
+        "observationFile": "docs/check-law-qavanin-recheck-20261125.json",
+        "observedAt": "2026-11-25",
+        "officialGazetteNumberShown": "14189",
+        "officialGazettePublicationDateShown": "1372/09/01",
+        "promulgationDateShown": "1372/08/25",
+        "effectiveDateShown": "1372/09/17",
+        "note": "Historical rendered-page observation only; not re-confirmed by the 2026-11-29 metadata attempt and not backed by raw bytes or the Gazette issue file."
+      },
+      "evidence": {
+        "rawHttpResponseBytesCaptured": false,
+        "rawResponseSha256": null,
+        "officialGazetteIssueBytesRetrieved": false,
+        "primarySourceVerified": false,
+        "eventDateVersioningApproved": false
+      },
+      "humanReviewStatus": "pending",
+      "useInLegalAnswers": false,
+      "decision": "research-only",
+      "note": "The official Qavanin TreeText page rendered and exposed the act title, approval date, Guardian Council confirmation date and text. The metadata endpoint was not accessible in this recheck. The prior 2026-11-25 metadata observation is preserved separately and is not promoted to current confirmation. No legal commencement or event-date applicability is approved."
+    }
+  ]
+}
