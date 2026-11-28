@@ -97,6 +97,8 @@ function readRegularFileNoFollow(filePath, label, encoding = null, maxBytes = nu
 
 
 const MAX_PREVIEW_ARCHIVE_BYTES = 10 * 1024 * 1024;
+const MAX_BACKUP_ARCHIVE_BYTES = 10 * 1024 * 1024 * 1024;
+const MAX_BACKUP_UNCOMPRESSED_BYTES = 20 * 1024 * 1024 * 1024;
 const MAX_PREVIEW_MEMBER_BYTES = 2 * 1024 * 1024;
 const CRC32_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -218,6 +220,92 @@ function readPreviewZipMembers(bytes) {
     if (ranges[index].start < ranges[index - 1].end) fail('preview_artifact_zip_member_overlap');
   }
   return members;
+}
+
+
+function validateTarHeader(header) {
+  if (!Buffer.isBuffer(header) || header.length < 512 ||
+      !header.subarray(257, 263).equals(Buffer.from('ustar\0', 'binary')) ||
+      !header.subarray(263, 265).equals(Buffer.from('00', 'ascii'))) {
+    fail('backup_archive_tar_header_invalid');
+  }
+  const checksumText = header.subarray(148, 156).toString('ascii').replace(/\0/g, ' ').trim();
+  if (!/^[0-7]{1,7}$/.test(checksumText)) fail('backup_archive_tar_checksum_invalid');
+  let checksum = 0;
+  for (let index = 0; index < 512; index += 1) {
+    checksum += index >= 148 && index < 156 ? 32 : header[index];
+  }
+  if (checksum !== Number.parseInt(checksumText, 8)) fail('backup_archive_tar_checksum_invalid');
+}
+async function verifyTarArchive(filePath, format) {
+  if (format !== 'tar' && format !== 'tar.gz') fail('backup_archive_format_unsupported');
+  const opened = openRegularFileNoFollow(filePath, 'backup_archive');
+  let source;
+  let decoder;
+  try {
+    if (format === 'tar.gz') {
+      const signature = Buffer.alloc(2);
+      const read = fs.readSync(opened.fd, signature, 0, 2, 0);
+      if (read !== 2 || signature[0] !== 0x1f || signature[1] !== 0x8b) {
+        fail('backup_archive_gzip_magic_invalid');
+      }
+    }
+    source = fs.createReadStream(null, { fd: opened.fd, autoClose: false });
+    let stream = source;
+    if (format === 'tar.gz') {
+      decoder = zlib.createGunzip();
+      stream = source.pipe(decoder);
+    }
+    const result = await new Promise((resolve, reject) => {
+      let settled = false;
+      let total = 0;
+      let prefix = Buffer.alloc(0);
+      let tail = Buffer.alloc(0);
+      const rejectOnce = error => {
+        if (settled) return;
+        settled = true;
+        reject(error);
+      };
+      source.on('error', () => rejectOnce(new Error('backup_archive_container_invalid')));
+      if (stream !== source) stream.on('error', () => rejectOnce(new Error('backup_archive_container_invalid')));
+      stream.on('data', chunk => {
+        if (settled) return;
+        total += chunk.length;
+        if (!Number.isSafeInteger(total) || total > MAX_BACKUP_UNCOMPRESSED_BYTES) {
+          rejectOnce(new Error('backup_archive_uncompressed_too_large'));
+          source.destroy();
+          if (decoder) decoder.destroy();
+          return;
+        }
+        if (prefix.length < 512) {
+          prefix = Buffer.concat([prefix, chunk.subarray(0, 512 - prefix.length)]);
+        }
+        tail = Buffer.concat([tail, chunk]);
+        if (tail.length > 1024) tail = tail.subarray(tail.length - 1024);
+      });
+      stream.on('end', () => {
+        if (settled) return;
+        try {
+          assertFilePathStillMatches(filePath, 'backup_archive', opened.stat, opened.fd);
+          if (total < 1536 || total % 512 !== 0 || prefix.length !== 512 ||
+              tail.length !== 1024 || tail.some(byte => byte !== 0)) {
+            fail('backup_archive_tar_terminator_invalid');
+          }
+          validateTarHeader(prefix);
+          settled = true;
+          resolve({ uncompressedBytes: total });
+        } catch (error) {
+          rejectOnce(error);
+        }
+      });
+    });
+    assertFilePathStillMatches(filePath, 'backup_archive', opened.stat, opened.fd);
+    return result;
+  } finally {
+    if (source) source.destroy();
+    if (decoder) decoder.destroy();
+    fs.closeSync(opened.fd);
+  }
 }
 
 function requireStrictlyWithin(child, parent, code) {
@@ -362,13 +450,17 @@ async function verifyEvidence(evidence, options) {
   if (overlaps(productionRoot, repositoryRoot)) fail('production_document_root_overlaps_repository_checkout');
 
   const backup = payload.backup || {};
-  assertExactKeys(backup, ['archivePath', 'sha256', 'restoreRoot', 'sentinelPath', 'sentinelSha256', 'restoreExitCode', 'restoreCompletedAt'], 'backup');
+  assertExactKeys(backup, ['archivePath', 'archiveFormat', 'archiveBytes', 'sha256', 'restoreRoot', 'sentinelPath', 'sentinelSha256', 'restoreExitCode', 'restoreCompletedAt'], 'backup');
   if (backup.restoreExitCode !== 0) fail('backup_restore_exit_code_not_zero');
   assertTimestamp(backup.restoreCompletedAt, 'backup_restore');
   const archivePath = assertCanonicalExistingPath(backup.archivePath, 'backup_archive', 'file');
   if (overlaps(archivePath, stagingRoot) || overlaps(archivePath, productionRoot) || overlaps(archivePath, repositoryRoot)) fail('backup_archive_inside_protected_path');
+  const archiveStat = fs.lstatSync(archivePath);
+  if (!Number.isSafeInteger(backup.archiveBytes) || backup.archiveBytes < 1 || backup.archiveBytes > MAX_BACKUP_ARCHIVE_BYTES || backup.archiveBytes !== archiveStat.size) fail('backup_archive_size_mismatch');
+  if (backup.archiveFormat !== 'tar' && backup.archiveFormat !== 'tar.gz') fail('backup_archive_format_unsupported');
   const archiveHash = await sha256File(archivePath, 'backup_archive');
   if (!isHex(backup.sha256, 64) || archiveHash !== backup.sha256) fail('backup_archive_sha256_mismatch');
+  const archiveStructure = await verifyTarArchive(archivePath, backup.archiveFormat);
   const restoreRoot = assertCanonicalExistingPath(backup.restoreRoot, 'restore_root', 'directory');
   requireStrictlyWithin(restoreRoot, stagingRoot, 'restore_root_outside_staging');
   const sentinelPath = assertCanonicalExistingPath(backup.sentinelPath, 'restore_sentinel', 'file');
