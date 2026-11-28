@@ -37,15 +37,18 @@ test('rendered official text is not promoted without raw bytes, Gazette issue by
   assert.equal(item.decision, 'research-only');
 });
 
-test('legal-source registry points to the new observation while preserving the fail-closed answer policy', () => {
+test('registry adds a separate 1372 text observation without replacing the prior metadata observation', () => {
   const record = registry.records.find(item => item.id === 'check-issuance-law');
   assert.ok(record);
-  assert.equal(registry.lastDirectObservationAt, '2026-11-29');
-  assert.equal(registry.latestDirectObservationFile, observation.observationFile);
-  assert.equal(record.latest1372Observation.file, observation.observationFile);
-  assert.equal(record.latest1372Observation.observedAt, '2026-11-29');
-  assert.equal(record.latest1372Observation.primarySourceVerified, false);
-  assert.equal(record.latest1372Observation.eventDateVersioningApproved, false);
+  assert.equal(registry.last1372TextObservationAt, '2026-11-29');
+  assert.equal(registry.latest1372TextObservationFile, observation.observationFile);
+  assert.equal(record.latest1372TextObservationFile, observation.observationFile);
+  assert.equal(record.latest1372TextObservation.file, observation.observationFile);
+  assert.equal(record.latest1372TextObservation.observedAt, '2026-11-29');
+  assert.equal(record.latest1372TextObservation.primarySourceVerified, false);
+  assert.equal(record.latest1372TextObservation.eventDateVersioningApproved, false);
+  assert.equal(record.latest1372Observation.file, 'docs/check-law-qavanin-recheck-20261125.json');
+  assert.equal(record.latest1372Observation.observedAt, '2026-11-25');
   assert.equal(record.primarySourceVerified, false);
   assert.equal(record.humanReviewStatus, 'pending');
   assert.equal(record.useInLegalAnswers, false);
