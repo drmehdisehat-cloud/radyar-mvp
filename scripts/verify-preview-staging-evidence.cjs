@@ -250,7 +250,18 @@ async function verifyTarArchive(filePath, format) {
         fail('backup_archive_gzip_magic_invalid');
       }
     }
-    source = fs.createReadStream(null, { fd: opened.fd, autoClose: false });
+    source = fs.createReadStream(filePath, { flags: fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW });
+    source.on('open', fd => {
+      try {
+        const streamed = fs.fstatSync(fd);
+        if (!streamed.isFile() || streamed.nlink !== 1 ||
+            streamed.dev !== opened.stat.dev || streamed.ino !== opened.stat.ino ||
+            streamed.size !== opened.stat.size) fail('backup_archive_file_changed_during_open');
+        assertNoSymlinkComponents(filePath, 'backup_archive');
+      } catch (error) {
+        source.destroy(error);
+      }
+    });
     let stream = source;
     if (format === 'tar.gz') {
       decoder = zlib.createGunzip();
@@ -460,7 +471,7 @@ async function verifyEvidence(evidence, options) {
   if (backup.archiveFormat !== 'tar' && backup.archiveFormat !== 'tar.gz') fail('backup_archive_format_unsupported');
   const archiveHash = await sha256File(archivePath, 'backup_archive');
   if (!isHex(backup.sha256, 64) || archiveHash !== backup.sha256) fail('backup_archive_sha256_mismatch');
-  const archiveStructure = await verifyTarArchive(archivePath, backup.archiveFormat);
+  await verifyTarArchive(archivePath, backup.archiveFormat);
   const restoreRoot = assertCanonicalExistingPath(backup.restoreRoot, 'restore_root', 'directory');
   requireStrictlyWithin(restoreRoot, stagingRoot, 'restore_root_outside_staging');
   const sentinelPath = assertCanonicalExistingPath(backup.sentinelPath, 'restore_sentinel', 'file');
