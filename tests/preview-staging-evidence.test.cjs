@@ -107,6 +107,57 @@ function makeTarBytes(content = Buffer.from('synthetic backup payload\n')) {
   body.copy(paddedBody);
   return Buffer.concat([header, paddedBody, Buffer.alloc(1024)]);
 }
+function makeTarBytesWithEntries(entries) {
+  const parts = [];
+  for (const entry of entries) {
+    const body = Buffer.from(entry.content || '');
+    const header = Buffer.alloc(512);
+    function writeText(value, offset, length) {
+      Buffer.from(value, 'utf8').copy(header, offset, 0, length);
+    }
+    function writeOctal(value, offset, length) {
+      writeText(value.toString(8).padStart(length - 1, '0') + '\0', offset, length);
+    }
+    writeText(entry.name, 0, 100);
+    writeOctal(0o644, 100, 8);
+    writeOctal(0, 108, 8);
+    writeOctal(0, 116, 8);
+    writeOctal(body.length, 124, 12);
+    writeOctal(0, 136, 12);
+    header.fill(0x20, 148, 156);
+    writeText(entry.typeflag || '0', 156, 1);
+    if (entry.linkname) writeText(entry.linkname, 157, 100);
+    writeText('ustar\0', 257, 6);
+    writeText('00', 263, 2);
+    let checksum = 0;
+    for (const byte of header) checksum += byte;
+    writeText(checksum.toString(8).padStart(6, '0') + '\0 ', 148, 8);
+    const paddedBody = Buffer.alloc(Math.ceil(body.length / 512) * 512);
+    body.copy(paddedBody);
+    parts.push(header, paddedBody);
+  }
+  return Buffer.concat([...parts, Buffer.alloc(1024)]);
+}
+function rewriteTarHeaderSize(bytes, size, offset = 0) {
+  const archive = Buffer.from(bytes);
+  const header = archive.subarray(offset, offset + 512);
+  header.fill(0, 124, 136);
+  Buffer.from(size.toString(8).padStart(11, '0') + '\0', 'ascii').copy(header, 124);
+  header.fill(0x20, 148, 156);
+  let checksum = 0;
+  for (let index = 0; index < 512; index += 1) checksum += header[index];
+  Buffer.from(checksum.toString(8).padStart(6, '0') + '\0 ', 'ascii').copy(header, 148);
+  return archive;
+}
+function makePaxRecord(key, value) {
+  const payload = key + '=' + value + '\n';
+  let length = Buffer.byteLength(payload, 'utf8') + 2;
+  while (true) {
+    const record = Buffer.from(String(length) + ' ' + payload, 'utf8');
+    if (record.length === length) return record;
+    length = record.length;
+  }
+}
 function makeTarGz(content) {
   return zlib.gzipSync(makeTarBytes(content));
 }
@@ -370,6 +421,91 @@ test('a raw POSIX tar backup is accepted when the host confirms that exact forma
   const result = await verifyEvidence(f.evidence, f.options);
   assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
   assert.equal(result.restoreOperationIndependentlyVerified, false);
+});
+test('POSIX tar scanner validates every member and accepts an in-root symlink', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/account/cheque.txt', content: 'synthetic cheque' },
+    { name: 'home/account/public/link', typeflag: '2', linkname: '../cheque.txt' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  const result = await verifyEvidence(f.evidence, f.options);
+  assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
+});
+test('a later tar member with a bad checksum is rejected', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'first.txt', content: 'one' },
+    { name: 'second.txt', content: 'two' }
+  ]);
+  archive[1024 + 148] ^= 1;
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_checksum_invalid/);
+});
+test('tar member paths cannot escape the archive root', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([{ name: '../outside.txt', content: 'synthetic' }]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_member_path_invalid/);
+});
+test('tar symlink targets cannot escape the archive root', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/account/public/link', typeflag: '2', linkname: '../../outside' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_link_target_invalid/);
+});
+test('PAX path overrides cannot escape the archive root', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'PaxHeaders/entry', typeflag: 'x', content: makePaxRecord('path', '../outside.txt') },
+    { name: 'safe.txt', content: 'synthetic' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_pax_path_invalid/);
+});
+test('tar entries cannot claim more data than the archive contains', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = rewriteTarHeaderSize(makeTarBytesWithEntries([{ name: 'truncated.txt', content: 'x' }]), 2048);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_member_truncated/);
+});
+test('non-zero archive content after the tar terminator is rejected', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const valid = makeTarBytesWithEntries([{ name: 'one.txt', content: 'one' }]);
+  const prefix = valid.subarray(0, valid.length - 1024);
+  const archive = Buffer.concat([prefix, Buffer.alloc(1024), Buffer.alloc(512, 0x41), Buffer.alloc(1024)]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_data_after_terminator/);
 });
 test('backup archive byte count must match the actual file before it is accepted', async t => {
   const f = makeFixture(); t.after(f.cleanup);

@@ -223,8 +223,46 @@ function readPreviewZipMembers(bytes) {
 }
 
 
+function readTarFieldText(field) {
+  const end = field.indexOf(0);
+  return field.subarray(0, end < 0 ? field.length : end).toString('utf8');
+}
+function validateTarMemberPath(value, label = 'backup_archive_tar_member_path') {
+  if (typeof value !== 'string' || value.length === 0 || Buffer.byteLength(value, 'utf8') > 4096 ||
+      value.startsWith('/') || value.includes('\\') || /^[A-Za-z]:/.test(value) ||
+      value.split('/').includes('..')) {
+    fail(label + '_invalid');
+  }
+  const normalized = path.posix.normalize(value);
+  if (normalized === '..' || normalized.startsWith('../') || normalized.startsWith('/')) {
+    fail(label + '_invalid');
+  }
+  return normalized;
+}
+function validateTarLinkTarget(value, memberPath, typeflag) {
+  if (typeof value !== 'string' || value.length === 0 || Buffer.byteLength(value, 'utf8') > 4096 ||
+      value.startsWith('/') || value.includes('\\') || /^[A-Za-z]:/.test(value)) {
+    fail('backup_archive_tar_link_target_invalid');
+  }
+  const resolved = typeflag === '1'
+    ? path.posix.normalize(value)
+    : path.posix.normalize(path.posix.join(path.posix.dirname(memberPath), value));
+  if (resolved === '..' || resolved.startsWith('../') || resolved.startsWith('/')) {
+    fail('backup_archive_tar_link_target_invalid');
+  }
+}
+function parseTarOctal(field, label) {
+  const raw = field.toString('ascii');
+  const nul = raw.indexOf('\0');
+  const value = (nul < 0 ? raw : raw.slice(0, nul)).trim();
+  if (!value) return 0;
+  if (!/^[0-7]+$/.test(value)) fail(label + '_invalid');
+  const parsed = Number.parseInt(value, 8);
+  if (!Number.isSafeInteger(parsed)) fail(label + '_invalid');
+  return parsed;
+}
 function validateTarHeader(header) {
-  if (!Buffer.isBuffer(header) || header.length < 512 ||
+  if (!Buffer.isBuffer(header) || header.length !== 512 ||
       !header.subarray(257, 263).equals(Buffer.from('ustar\0', 'binary')) ||
       !header.subarray(263, 265).equals(Buffer.from('00', 'ascii'))) {
     fail('backup_archive_tar_header_invalid');
@@ -236,6 +274,168 @@ function validateTarHeader(header) {
     checksum += index >= 148 && index < 156 ? 32 : header[index];
   }
   if (checksum !== Number.parseInt(checksumText, 8)) fail('backup_archive_tar_checksum_invalid');
+
+  const name = readTarFieldText(header.subarray(0, 100));
+  const prefix = readTarFieldText(header.subarray(345, 500));
+  if (!name) fail('backup_archive_tar_member_path_invalid');
+  const memberPath = validateTarMemberPath(prefix ? prefix + '/' + name : name);
+  const typeflag = header[156] === 0 ? '0' : String.fromCharCode(header[156]);
+  if (!['0', '1', '2', '3', '4', '5', '6', '7', 'x', 'g'].includes(typeflag)) {
+    fail('backup_archive_tar_type_unsupported');
+  }
+  const size = parseTarOctal(header.subarray(124, 136), 'backup_archive_tar_size');
+  const linkname = readTarFieldText(header.subarray(157, 257));
+  if ((typeflag === '1' || typeflag === '2') && !linkname) fail('backup_archive_tar_link_target_invalid');
+  if (['1', '2', '3', '4', '5', '6'].includes(typeflag) && size !== 0) {
+    fail('backup_archive_tar_non_regular_member_size_invalid');
+  }
+  if (['3', '4', '6'].includes(typeflag)) fail('backup_archive_tar_special_file_forbidden');
+  return { memberPath, size, typeflag, linkname };
+}
+function parsePaxRecords(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length < 1 || bytes.length > 1024 * 1024) {
+    fail('backup_archive_tar_pax_size_invalid');
+  }
+  const records = Object.create(null);
+  let offset = 0;
+  while (offset < bytes.length) {
+    const space = bytes.indexOf(0x20, offset);
+    if (space < 0) fail('backup_archive_tar_pax_record_invalid');
+    const lengthText = bytes.subarray(offset, space).toString('ascii');
+    if (!/^[1-9][0-9]*$/.test(lengthText)) fail('backup_archive_tar_pax_record_invalid');
+    const recordLength = Number(lengthText);
+    const end = offset + recordLength;
+    if (!Number.isSafeInteger(recordLength) || recordLength <= space - offset + 2 ||
+        end > bytes.length || bytes[end - 1] !== 0x0a) {
+      fail('backup_archive_tar_pax_record_invalid');
+    }
+    const record = bytes.subarray(space + 1, end - 1).toString('utf8');
+    const equals = record.indexOf('=');
+    if (equals < 1) fail('backup_archive_tar_pax_record_invalid');
+    const key = record.slice(0, equals);
+    const value = record.slice(equals + 1);
+    if (key === 'path') validateTarMemberPath(value, 'backup_archive_tar_pax_path');
+    if (key === 'linkpath' && (value.length === 0 || value.length > 4096 ||
+        value.startsWith('/') || value.includes('\\') || /^[A-Za-z]:/.test(value))) {
+      fail('backup_archive_tar_pax_linkpath_invalid');
+    }
+    if (key === 'size' && (!/^[0-9]+$/.test(value) ||
+        !Number.isSafeInteger(Number(value)) || Number(value) > MAX_BACKUP_UNCOMPRESSED_BYTES)) {
+      fail('backup_archive_tar_pax_size_invalid');
+    }
+    records[key] = value;
+    offset = end;
+  }
+  return records;
+}
+function createTarArchiveValidator() {
+  let pending = Buffer.alloc(0);
+  let total = 0;
+  let remainingData = 0;
+  let paddingRemaining = 0;
+  let currentEntry = null;
+  let metadataChunks = [];
+  let localPax = Object.create(null);
+  let globalPax = Object.create(null);
+  let zeroBlocks = 0;
+  let entryCount = 0;
+
+  function push(chunk) {
+    total += chunk.length;
+    if (!Number.isSafeInteger(total) || total > MAX_BACKUP_UNCOMPRESSED_BYTES) {
+      fail('backup_archive_uncompressed_too_large');
+    }
+    pending = pending.length ? Buffer.concat([pending, chunk]) : Buffer.from(chunk);
+    let offset = 0;
+    while (true) {
+      if (remainingData > 0) {
+        const take = Math.min(remainingData, pending.length - offset);
+        if (take === 0) break;
+        if (currentEntry && (currentEntry.typeflag === 'x' || currentEntry.typeflag === 'g')) {
+          metadataChunks.push(Buffer.from(pending.subarray(offset, offset + take)));
+        }
+        offset += take;
+        remainingData -= take;
+        if (remainingData === 0) {
+          if (currentEntry.typeflag === 'x' || currentEntry.typeflag === 'g') {
+            const records = parsePaxRecords(Buffer.concat(metadataChunks));
+            if (currentEntry.typeflag === 'x') localPax = Object.assign(Object.create(null), localPax, records);
+            else globalPax = Object.assign(Object.create(null), globalPax, records);
+          }
+          paddingRemaining = (512 - (currentEntry.size % 512)) % 512;
+          currentEntry = null;
+          metadataChunks = [];
+        }
+        continue;
+      }
+      if (paddingRemaining > 0) {
+        const take = Math.min(paddingRemaining, pending.length - offset);
+        if (take === 0) break;
+        const padding = pending.subarray(offset, offset + take);
+        if (padding.some(byte => byte !== 0)) fail('backup_archive_tar_member_padding_invalid');
+        offset += take;
+        paddingRemaining -= take;
+        continue;
+      }
+      if (pending.length - offset < 512) break;
+      const header = pending.subarray(offset, offset + 512);
+      offset += 512;
+      let isZero = true;
+      for (const byte of header) {
+        if (byte !== 0) { isZero = false; break; }
+      }
+      if (isZero) {
+        if (Object.keys(localPax).length) fail('backup_archive_tar_pax_without_member');
+        zeroBlocks += 1;
+        continue;
+      }
+      if (zeroBlocks > 0) fail('backup_archive_tar_data_after_terminator');
+      entryCount += 1;
+      if (entryCount > 1000000) fail('backup_archive_tar_entry_count_too_large');
+      const parsed = validateTarHeader(header);
+      if (parsed.typeflag === 'x' || parsed.typeflag === 'g') {
+        if (parsed.size < 1 || parsed.size > 1024 * 1024) fail('backup_archive_tar_pax_size_invalid');
+        currentEntry = parsed;
+        remainingData = parsed.size;
+        metadataChunks = [];
+        continue;
+      }
+      const pax = Object.assign(Object.create(null), globalPax, localPax);
+      localPax = Object.create(null);
+      const memberPath = validateTarMemberPath(
+        Object.prototype.hasOwnProperty.call(pax, 'path') ? pax.path : parsed.memberPath,
+        'backup_archive_tar_member_path'
+      );
+      const size = Object.prototype.hasOwnProperty.call(pax, 'size')
+        ? Number(pax.size)
+        : parsed.size;
+      if (!Number.isSafeInteger(size) || size < 0 || size > MAX_BACKUP_UNCOMPRESSED_BYTES) {
+        fail('backup_archive_tar_size_invalid');
+      }
+      if (parsed.typeflag === '1' || parsed.typeflag === '2') {
+        const linkTarget = Object.prototype.hasOwnProperty.call(pax, 'linkpath') ? pax.linkpath : parsed.linkname;
+        validateTarLinkTarget(linkTarget, memberPath, parsed.typeflag);
+      }
+      if (['1', '2', '5'].includes(parsed.typeflag) && size !== 0) {
+        fail('backup_archive_tar_non_regular_member_size_invalid');
+      }
+      currentEntry = { ...parsed, memberPath, size };
+      remainingData = size;
+      if (size === 0) currentEntry = null;
+    }
+    pending = pending.subarray(offset);
+  }
+
+  function finish() {
+    if (remainingData > 0) fail('backup_archive_tar_member_truncated');
+    if (paddingRemaining > 0 || pending.length > 0) fail('backup_archive_tar_block_truncated');
+    if (Object.keys(localPax).length) fail('backup_archive_tar_pax_without_member');
+    if (zeroBlocks < 2 || total < 1536 || total % 512 !== 0) {
+      fail('backup_archive_tar_terminator_invalid');
+    }
+    return { uncompressedBytes: total, entries: entryCount };
+  }
+  return { push, finish };
 }
 async function verifyTarArchive(filePath, format) {
   if (format !== 'tar' && format !== 'tar.gz') fail('backup_archive_format_unsupported');
@@ -265,53 +465,19 @@ async function verifyTarArchive(filePath, format) {
     let stream = source;
     if (format === 'tar.gz') {
       decoder = zlib.createGunzip();
+      source.on('error', error => decoder.destroy(error));
       stream = source.pipe(decoder);
     }
-    const result = await new Promise((resolve, reject) => {
-      let settled = false;
-      let total = 0;
-      let prefix = Buffer.alloc(0);
-      let tail = Buffer.alloc(0);
-      const rejectOnce = error => {
-        if (settled) return;
-        settled = true;
-        reject(error);
-      };
-      source.on('error', () => rejectOnce(new Error('backup_archive_container_invalid')));
-      if (stream !== source) stream.on('error', () => rejectOnce(new Error('backup_archive_container_invalid')));
-      stream.on('data', chunk => {
-        if (settled) return;
-        total += chunk.length;
-        if (!Number.isSafeInteger(total) || total > MAX_BACKUP_UNCOMPRESSED_BYTES) {
-          rejectOnce(new Error('backup_archive_uncompressed_too_large'));
-          source.destroy();
-          if (decoder) decoder.destroy();
-          return;
-        }
-        if (prefix.length < 512) {
-          prefix = Buffer.concat([prefix, chunk.subarray(0, 512 - prefix.length)]);
-        }
-        tail = Buffer.concat([tail, chunk]);
-        if (tail.length > 1024) tail = tail.subarray(tail.length - 1024);
-      });
-      stream.on('end', () => {
-        if (settled) return;
-        try {
-          assertFilePathStillMatches(filePath, 'backup_archive', opened.stat, opened.fd);
-          if (total < 1536 || total % 512 !== 0 || prefix.length !== 512 ||
-              tail.length !== 1024 || tail.some(byte => byte !== 0)) {
-            fail('backup_archive_tar_terminator_invalid');
-          }
-          validateTarHeader(prefix);
-          settled = true;
-          resolve({ uncompressedBytes: total });
-        } catch (error) {
-          rejectOnce(error);
-        }
-      });
-    });
-    assertFilePathStillMatches(filePath, 'backup_archive', opened.stat, opened.fd);
-    return result;
+    const validator = createTarArchiveValidator();
+    try {
+      for await (const chunk of stream) validator.push(chunk);
+      const result = validator.finish();
+      assertFilePathStillMatches(filePath, 'backup_archive', opened.stat, opened.fd);
+      return result;
+    } catch (error) {
+      if (error && typeof error.message === 'string' && error.message.startsWith('backup_archive_')) throw error;
+      fail('backup_archive_container_invalid');
+    }
   } finally {
     if (source) source.destroy();
     if (decoder) decoder.destroy();
