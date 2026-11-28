@@ -386,6 +386,32 @@ test('mobile preview is served at the exact HTTP subpath and accepts real touch 
   assert.equal(reset.downloadDisabled, true);
   assert.equal(reset.questionCleared, true);
   assert.equal(reset.evidenceCleared, true);
+
+  // Treat free-form input as text, never as markup. This synthetic XSS probe
+  // must not create DOM nodes, execute handlers, or trigger an extra request.
+  const xssPayload = 'چک فرضی <img src="/dadyar-preview/xss-probe" onerror="window.__dadyarXssExecuted=true">';
+  await evaluate('(() => {'
+    + ' const cheque = Array.from(document.querySelectorAll("#evidence-list input[type=checkbox]")).find(item => item.value === "تصویر چک نمونه با شماره ساختگی");'
+    + ' cheque.checked = true; cheque.dispatchEvent(new Event("change", { bubbles: true }));'
+    + ' const question = document.getElementById("free-question");'
+    + ' question.value = ' + JSON.stringify(xssPayload) + ';'
+    + ' question.dispatchEvent(new Event("input", { bubbles: true }));'
+    + ' return true;'
+    + '})()');
+  await tap('generate');
+  const xssState = await evaluate('(() => {'
+    + ' const report = document.getElementById("report");'
+    + ' const question = document.getElementById("free-question");'
+    + ' return { inputCleared: question.value === "",'
+    + ' reportContainsLiteral: report.textContent.includes(' + JSON.stringify(xssPayload) + '),'
+    + ' parsedActiveNodes: report.querySelectorAll("img,svg,iframe,script,object,embed").length,'
+    + ' handlerExecuted: window.__dadyarXssExecuted === true };'
+    + '})()');
+  assert.equal(xssState.inputCleared, true, 'free-form XSS probe remained in the editable field');
+  assert.equal(xssState.reportContainsLiteral, true, 'free-form markup should be preserved only as inert report text');
+  assert.equal(xssState.parsedActiveNodes, 0, 'free-form markup was parsed into active DOM nodes');
+  assert.equal(xssState.handlerExecuted, false, 'free-form event-handler payload executed');
+
   assert.deepEqual(remoteRequests, [], 'preview must not make external HTTP(S), WebSocket or API requests');
   const unexpectedLocalRequests = requests.filter(item =>
     !(item.method === 'GET' && (item.url === '/dadyar-preview/' || item.url === '/favicon.ico'))
