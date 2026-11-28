@@ -373,8 +373,10 @@ async function verifyEvidence(evidence, options) {
   requireStrictlyWithin(restoreRoot, stagingRoot, 'restore_root_outside_staging');
   const sentinelPath = assertCanonicalExistingPath(backup.sentinelPath, 'restore_sentinel', 'file');
   requireStrictlyWithin(sentinelPath, restoreRoot, 'restore_sentinel_outside_restore_root');
+  if (path.basename(sentinelPath) !== '.dadyar-restore-proof') fail('restore_sentinel_name_invalid');
   const sentinelStat = fs.lstatSync(sentinelPath);
   if (!sentinelStat.isFile() || sentinelStat.nlink !== 1) fail('restore_sentinel_hardlink_forbidden');
+  if (!Number.isSafeInteger(sentinelStat.size) || sentinelStat.size < 1 || sentinelStat.size > 4096) fail('restore_sentinel_size_invalid');
   if (!isHex(backup.sentinelSha256, 64) || await sha256File(sentinelPath, 'restore_sentinel') !== backup.sentinelSha256) fail('restore_sentinel_sha256_mismatch');
 
   const artifactPath = assertCanonicalExistingPath(previewArtifact.archivePath, 'preview_artifact', 'file');
