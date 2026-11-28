@@ -202,13 +202,11 @@ test('the CI artifact digest is pinned before any evidence-supplied path is open
 test('staging verifier CLI and runbook require trusted expected commit and artifact digest', () => {
   const verifier = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-preview-staging-evidence.cjs'), 'utf8');
   const runbook = fs.readFileSync(path.join(__dirname, '..', 'docs', 'preview-staging-restore-runbook.md'), 'utf8');
-  for (const required of [
-    'expectedSourceCommit',
-    'expectedPreviewArtifactSha256',
-    '--expected-source-commit',
-    '--expected-preview-artifact-sha256'
-  ]) {
+  for (const required of ['expectedSourceCommit', 'expectedPreviewArtifactSha256']) {
     assert.ok(verifier.includes(required), 'verifier must require: ' + required);
+  }
+  for (const required of ['--expected-source-commit', '--expected-preview-artifact-sha256']) {
+    assert.ok(verifier.includes(required), 'verifier CLI must expose: ' + required);
     assert.ok(runbook.includes(required), 'runbook must document: ' + required);
   }
 });
