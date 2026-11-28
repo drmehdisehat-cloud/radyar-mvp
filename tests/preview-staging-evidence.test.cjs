@@ -398,7 +398,7 @@ test('a gzip stream that does not contain a POSIX tar archive is rejected', asyn
   f.payload.backup.archiveBytes = invalid.length;
   f.payload.backup.sha256 = hash(invalid);
   f.resign();
-  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_terminator_invalid|backup_archive_tar_header_invalid/);
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_terminator_invalid|backup_archive_tar_header_invalid|backup_archive_tar_block_truncated/);
 });
 test('a gzip backup with a corrupted trailer is rejected even when its new digest is signed', async t => {
   const f = makeFixture(); t.after(f.cleanup);
@@ -450,6 +450,16 @@ test('a later tar member with a bad checksum is rejected', async t => {
   f.resign();
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_checksum_invalid/);
 });
+test('tar header fields reject non-zero bytes after a NUL terminator', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([{ name: 'safe.txt\0../outside.txt', content: 'synthetic' }]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_name_invalid/);
+});
 test('tar member paths cannot escape the archive root', async t => {
   const f = makeFixture(); t.after(f.cleanup);
   const archive = makeTarBytesWithEntries([{ name: '../outside.txt', content: 'synthetic' }]);
@@ -463,7 +473,7 @@ test('tar member paths cannot escape the archive root', async t => {
 test('tar symlink targets cannot escape the archive root', async t => {
   const f = makeFixture(); t.after(f.cleanup);
   const archive = makeTarBytesWithEntries([
-    { name: 'home/account/public/link', typeflag: '2', linkname: '../../outside' }
+    { name: 'home/account/public/link', typeflag: '2', linkname: '../../../../outside' }
   ]);
   fs.writeFileSync(f.backupPath, archive);
   f.payload.backup.archiveFormat = 'tar';

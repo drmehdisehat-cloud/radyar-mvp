@@ -223,13 +223,16 @@ function readPreviewZipMembers(bytes) {
 }
 
 
-function readTarFieldText(field) {
+function readTarFieldText(field, label) {
   const end = field.indexOf(0);
+  if (end >= 0 && field.subarray(end).some(byte => byte !== 0)) {
+    fail((label || 'backup_archive_tar_field') + '_invalid');
+  }
   return field.subarray(0, end < 0 ? field.length : end).toString('utf8');
 }
 function validateTarMemberPath(value, label = 'backup_archive_tar_member_path') {
   if (typeof value !== 'string' || value.length === 0 || Buffer.byteLength(value, 'utf8') > 4096 ||
-      value.startsWith('/') || value.includes('\\') || /^[A-Za-z]:/.test(value) ||
+      value.startsWith('/') || value.includes('\\') || value.includes('\0') || /^[A-Za-z]:/.test(value) ||
       value.split('/').includes('..')) {
     fail(label + '_invalid');
   }
@@ -241,7 +244,7 @@ function validateTarMemberPath(value, label = 'backup_archive_tar_member_path') 
 }
 function validateTarLinkTarget(value, memberPath, typeflag) {
   if (typeof value !== 'string' || value.length === 0 || Buffer.byteLength(value, 'utf8') > 4096 ||
-      value.startsWith('/') || value.includes('\\') || /^[A-Za-z]:/.test(value)) {
+      value.startsWith('/') || value.includes('\\') || value.includes('\0') || /^[A-Za-z]:/.test(value)) {
     fail('backup_archive_tar_link_target_invalid');
   }
   const resolved = typeflag === '1'
@@ -275,8 +278,8 @@ function validateTarHeader(header) {
   }
   if (checksum !== Number.parseInt(checksumText, 8)) fail('backup_archive_tar_checksum_invalid');
 
-  const name = readTarFieldText(header.subarray(0, 100));
-  const prefix = readTarFieldText(header.subarray(345, 500));
+  const name = readTarFieldText(header.subarray(0, 100), 'backup_archive_tar_name');
+  const prefix = readTarFieldText(header.subarray(345, 500), 'backup_archive_tar_prefix');
   if (!name) fail('backup_archive_tar_member_path_invalid');
   const memberPath = validateTarMemberPath(prefix ? prefix + '/' + name : name);
   const typeflag = header[156] === 0 ? '0' : String.fromCharCode(header[156]);
@@ -284,7 +287,7 @@ function validateTarHeader(header) {
     fail('backup_archive_tar_type_unsupported');
   }
   const size = parseTarOctal(header.subarray(124, 136), 'backup_archive_tar_size');
-  const linkname = readTarFieldText(header.subarray(157, 257));
+  const linkname = readTarFieldText(header.subarray(157, 257), 'backup_archive_tar_linkname');
   if ((typeflag === '1' || typeflag === '2') && !linkname) fail('backup_archive_tar_link_target_invalid');
   if (['1', '2', '3', '4', '5', '6'].includes(typeflag) && size !== 0) {
     fail('backup_archive_tar_non_regular_member_size_invalid');
@@ -316,7 +319,7 @@ function parsePaxRecords(bytes) {
     const value = record.slice(equals + 1);
     if (key === 'path') validateTarMemberPath(value, 'backup_archive_tar_pax_path');
     if (key === 'linkpath' && (value.length === 0 || value.length > 4096 ||
-        value.startsWith('/') || value.includes('\\') || /^[A-Za-z]:/.test(value))) {
+        value.startsWith('/') || value.includes('\\') || value.includes('\0') || /^[A-Za-z]:/.test(value))) {
       fail('backup_archive_tar_pax_linkpath_invalid');
     }
     if (key === 'size' && (!/^[0-9]+$/.test(value) ||
