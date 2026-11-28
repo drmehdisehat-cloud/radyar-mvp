@@ -403,12 +403,14 @@ test('mobile preview is served at the exact HTTP subpath and accepts real touch 
     + ' const report = document.getElementById("report");'
     + ' const question = document.getElementById("free-question");'
     + ' return { inputCleared: question.value === "",'
-    + ' reportContainsLiteral: report.textContent.includes(' + JSON.stringify(xssPayload) + '),'
+    + ' reportDoesNotEchoPayload: !report.textContent.includes(' + JSON.stringify(xssPayload) + '),'
+    + ' privacyNoticeVisible: report.textContent.includes("متن خام پرسش آزاد برای حفظ حریم خصوصی در گزارش درج نمی‌شود"),'
     + ' parsedActiveNodes: report.querySelectorAll("img,svg,iframe,script,object,embed").length,'
     + ' handlerExecuted: window.__dadyarXssExecuted === true };'
     + '})()');
   assert.equal(xssState.inputCleared, true, 'free-form XSS probe remained in the editable field');
-  assert.equal(xssState.reportContainsLiteral, true, 'free-form markup should be preserved only as inert report text');
+  assert.equal(xssState.reportDoesNotEchoPayload, true, 'raw free-form markup must not be echoed into the report');
+  assert.equal(xssState.privacyNoticeVisible, true, 'report must explain that raw free-form text was omitted');
   assert.equal(xssState.parsedActiveNodes, 0, 'free-form markup was parsed into active DOM nodes');
   assert.equal(xssState.handlerExecuted, false, 'free-form event-handler payload executed');
 
