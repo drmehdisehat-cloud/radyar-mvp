@@ -63,9 +63,26 @@ node scripts/sign-preview-staging-evidence.cjs /absolute/path/evidence.json --ro
 
 node scripts/sign-preview-staging-evidence.cjs /absolute/path/evidence.json --role reviewer --private-key /secure/reviewer-ed25519.pem
 
-سپس verifier را در محیط مورد اعتماد اجرا کنید. fingerprintها باید از فهرست مورد تأیید مالک گرفته شوند، نه از همان فایل evidence:
+سپس verifier را در محیط مورد اعتماد اجرا کنید. دو مقدار مورد انتظار باید **خارج از فایل evidence** و از همان انتشار موردنظر به دست آیند: SHA کامل Commit از Push CI/شاخه بازبینی‌شده و SHA-256 آرشیو Artifact از metadata گیت‌هاب که با هش محاسبه‌شده محلی دانلود نیز تطبیق داده شده است. هرگز این دو مقدار را از payload امضاشده استخراج نکنید؛ این کار مانع پذیرش شواهد امضاشده قدیمی برای Commit یا Artifact جدید می‌شود. fingerprintها نیز باید از فهرست مورد تأیید مالک گرفته شوند، نه از همان فایل evidence:
 
-node scripts/verify-preview-staging-evidence.cjs /absolute/path/evidence.json --operator-public-key /secure/operator-ed25519.pub.pem --operator-fingerprint 64_HEX --reviewer-public-key /secure/reviewer-ed25519.pub.pem --reviewer-fingerprint 64_HEX
+```sh
+EXPECTED_SOURCE_COMMIT='SHA40_FROM_TRUSTED_GITHUB_PUSH_RUN'
+EXPECTED_PREVIEW_ARTIFACT_SHA256='SHA256_FROM_GITHUB_ARTIFACT_METADATA'
+```
+
+ابتدا هش آرشیو دانلودشده را با metadata گیت‌هاب تطبیق دهید:
+
+```sh
+sha256sum /absolute/path/dadyar-preview-review.zip
+```
+
+سپس verifier را با pinهای مستقل اجرا کنید:
+
+```sh
+node scripts/verify-preview-staging-evidence.cjs /absolute/path/evidence.json --expected-source-commit "$EXPECTED_SOURCE_COMMIT" --expected-preview-artifact-sha256 "$EXPECTED_PREVIEW_ARTIFACT_SHA256" --operator-public-key /secure/operator-ed25519.pub.pem --operator-fingerprint 64_HEX --reviewer-public-key /secure/reviewer-ed25519.pub.pem --reviewer-fingerprint 64_HEX
+```
+
+اگر Commit یا digest مورد انتظار داده نشود، نامعتبر باشد یا با payload امضاشده تطبیق نکند، verifier پیش از بازکردن هر مسیر ارائه‌شده در evidence متوقف می‌شود.
 
 verifier ابتدا امضای Ed25519 کل payload را با fingerprintهای مورد اعتماد بررسی می‌کند و فقط پس از موفقیت امضاها هر مسیر ارائه‌شده در evidence را باز می‌کند؛ بنابراین payload دست‌کاری‌شده پیش از هر دسترسی به فایل‌های مقصد رد می‌شود. سپس هش آرشیو بکاپ، sentinel، Artifact و هر دو فایل مقصد را بازخوانی می‌کند؛ فایل sentinel نیز باید regular file با شمارنده پیوند (nlink) برابر ۱ باشد تا hard link به یک فایل از پیش موجود نتواند به‌جای شاهد Restore جا زده شود؛ جدایی staging از production و checkout، تفاوت fingerprint دیتابیس، مسیر بدون symlink، Manifest متصل به Commit دقیق، امضای Ed25519 و تفاوت کلید اپراتور و بازبین را بررسی می‌کند. برای جلوگیری از hard link که می‌تواند فایل staging را به فایل تولید متصل کند، هر دو فایل مقصد باید regular file با شمارنده پیوند (nlink) برابر ۱ باشند؛ hard link به فایل تولید یا فایل دیگر رد می‌شود. خروجی دقیق آن EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED است؛ هویت اشخاص و صحت واقعی عملیات Restore را مستقلاً احراز نمی‌کند و هرگز مجوز انتشار نمی‌دهد.
 

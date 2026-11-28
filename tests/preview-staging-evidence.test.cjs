@@ -166,6 +166,8 @@ function makeFixture() {
   }
   resign();
   const options = {
+    expectedSourceCommit: sourceCommit,
+    expectedPreviewArtifactSha256: hash(fs.readFileSync(artifactPath)),
     operatorPublicKeyPath: operatorPublicPath,
     operatorFingerprint: publicKeyFingerprint(operator.publicKey),
     reviewerPublicKeyPath: reviewerPublicPath,
@@ -177,6 +179,40 @@ function makeFixture() {
     cleanup() { fs.rmSync(root, { recursive: true, force: true }); }
   };
 }
+test('stale signed evidence from a previous commit is rejected against the exact current target commit', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  f.payload.sourceCommit = 'd'.repeat(40);
+  f.resign();
+  await assert.rejects(
+    () => verifyEvidence(f.evidence, f.options),
+    /source_commit_does_not_match_expected/
+  );
+});
+
+test('the CI artifact digest is pinned before any evidence-supplied path is opened', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  f.payload.backup.archivePath = path.join(f.root, 'missing-backup.tar');
+  f.options.expectedPreviewArtifactSha256 = 'f'.repeat(64);
+  await assert.rejects(
+    () => verifyEvidence(f.evidence, f.options),
+    /preview_artifact_sha256_does_not_match_expected/
+  );
+});
+
+test('staging verifier CLI and runbook require trusted expected commit and artifact digest', () => {
+  const verifier = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-preview-staging-evidence.cjs'), 'utf8');
+  const runbook = fs.readFileSync(path.join(__dirname, '..', 'docs', 'preview-staging-restore-runbook.md'), 'utf8');
+  for (const required of [
+    'expectedSourceCommit',
+    'expectedPreviewArtifactSha256',
+    '--expected-source-commit',
+    '--expected-preview-artifact-sha256'
+  ]) {
+    assert.ok(verifier.includes(required), 'verifier must require: ' + required);
+    assert.ok(runbook.includes(required), 'runbook must document: ' + required);
+  }
+});
+
 test('signed restore and staging evidence passes only for isolated, hash-matched preview files', async t => {
   const f = makeFixture(); t.after(f.cleanup);
   const result = await verifyEvidence(f.evidence, f.options);
@@ -206,6 +242,7 @@ test('preview artifact ZIP with different HTML is rejected even when its archive
   ]);
   fs.writeFileSync(f.artifactPath, zip);
   f.payload.previewArtifact.sha256 = hash(zip);
+  f.options.expectedPreviewArtifactSha256 = f.payload.previewArtifact.sha256;
   f.resign();
   await assert.rejects(
     () => verifyEvidence(f.evidence, f.options),
@@ -221,6 +258,7 @@ test('preview artifact ZIP rejects an unexpected member', async t => {
   ]);
   fs.writeFileSync(f.artifactPath, zip);
   f.payload.previewArtifact.sha256 = hash(zip);
+  f.options.expectedPreviewArtifactSha256 = f.payload.previewArtifact.sha256;
   f.resign();
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /preview_artifact_member_set_mismatch/);
 });
@@ -232,6 +270,7 @@ test('preview artifact ZIP rejects a symlink member', async t => {
   ]);
   fs.writeFileSync(f.artifactPath, zip);
   f.payload.previewArtifact.sha256 = hash(zip);
+  f.options.expectedPreviewArtifactSha256 = f.payload.previewArtifact.sha256;
   f.resign();
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /preview_artifact_member_not_regular_file/);
 });
@@ -382,6 +421,7 @@ test('pull_request merge-SHA artifact is not eligible for staging', async t => {
   ]);
   fs.writeFileSync(f.artifactPath, updatedArtifact);
   f.payload.previewArtifact.sha256 = hash(updatedArtifact);
+  f.options.expectedPreviewArtifactSha256 = f.payload.previewArtifact.sha256;
   f.resign();
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /destination_manifest_source_commit_mismatch/);
 });
@@ -398,6 +438,7 @@ test('review artifact cannot claim deployment readiness', async t => {
   ]);
   fs.writeFileSync(f.artifactPath, updatedArtifact);
   f.payload.previewArtifact.sha256 = hash(updatedArtifact);
+  f.options.expectedPreviewArtifactSha256 = f.payload.previewArtifact.sha256;
   f.resign();
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /review_artifact_release_boundary_invalid/);
 });

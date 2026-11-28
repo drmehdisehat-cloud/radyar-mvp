@@ -332,6 +332,13 @@ async function verifyEvidence(evidence, options) {
   assertExactKeys(payload, ['schemaVersion', 'sourceCommit', 'environment', 'backup', 'previewArtifact', 'databaseProbe', 'destination'], 'payload');
   if (payload.schemaVersion !== 1) fail('evidence_schema_version_unsupported');
   if (!isHex(payload.sourceCommit, 40)) fail('source_commit_invalid');
+  if (!options || !isHex(options.expectedSourceCommit, 40)) fail('expected_source_commit_required');
+  if (payload.sourceCommit !== options.expectedSourceCommit) fail('source_commit_does_not_match_expected');
+  const previewArtifact = payload.previewArtifact || {};
+  assertExactKeys(previewArtifact, ['archivePath', 'sha256'], 'preview_artifact');
+  if (!isHex(previewArtifact.sha256, 64)) fail('preview_artifact_sha256_invalid');
+  if (!isHex(options.expectedPreviewArtifactSha256, 64)) fail('expected_preview_artifact_sha256_required');
+  if (previewArtifact.sha256 !== options.expectedPreviewArtifactSha256) fail('preview_artifact_sha256_does_not_match_expected');
 
   // Authenticate the canonical payload before opening any evidence-supplied filesystem path.
   const attestations = evidence.attestations;
@@ -370,8 +377,6 @@ async function verifyEvidence(evidence, options) {
   if (!sentinelStat.isFile() || sentinelStat.nlink !== 1) fail('restore_sentinel_hardlink_forbidden');
   if (!isHex(backup.sentinelSha256, 64) || await sha256File(sentinelPath, 'restore_sentinel') !== backup.sentinelSha256) fail('restore_sentinel_sha256_mismatch');
 
-  const previewArtifact = payload.previewArtifact || {};
-  assertExactKeys(previewArtifact, ['archivePath', 'sha256'], 'preview_artifact');
   const artifactPath = assertCanonicalExistingPath(previewArtifact.archivePath, 'preview_artifact', 'file');
   if (overlaps(artifactPath, stagingRoot) || overlaps(artifactPath, productionRoot) || overlaps(artifactPath, repositoryRoot)) fail('preview_artifact_inside_protected_path');
   const artifactBytes = readRegularFileNoFollow(artifactPath, 'preview_artifact', null, MAX_PREVIEW_ARCHIVE_BYTES);
@@ -437,6 +442,8 @@ async function verifyEvidence(evidence, options) {
     restoreOperationIndependentlyVerified: false,
     deploymentAuthorized: false,
     sourceCommit: payload.sourceCommit,
+    expectedSourceCommit: options.expectedSourceCommit,
+    expectedPreviewArtifactSha256: options.expectedPreviewArtifactSha256,
     backupSha256: archiveHash,
     previewArtifactSha256: previewArtifact.sha256,
     previewArtifactMembersVerified: true,
@@ -461,10 +468,12 @@ function parseArgs(argv) {
 async function main() {
   const parsed = parseArgs(process.argv.slice(2));
   const evidencePath = parsed.positional[0];
-  if (!evidencePath || parsed.positional.length !== 1) fail('usage: node verify-preview-staging-evidence.cjs evidence.json --operator-public-key FILE --operator-fingerprint SHA256 --reviewer-public-key FILE --reviewer-fingerprint SHA256');
+  if (!evidencePath || parsed.positional.length !== 1) fail('usage: node verify-preview-staging-evidence.cjs evidence.json --expected-source-commit SHA40 --expected-preview-artifact-sha256 SHA256 --operator-public-key FILE --operator-fingerprint SHA256 --reviewer-public-key FILE --reviewer-fingerprint SHA256');
   const evidenceFile = assertCanonicalExistingPath(evidencePath, 'evidence_file', 'file');
   const evidence = JSON.parse(readRegularFileNoFollow(evidenceFile, 'evidence_file', 'utf8'));
   const result = await verifyEvidence(evidence, {
+    expectedSourceCommit: parsed.flags['expected-source-commit'],
+    expectedPreviewArtifactSha256: parsed.flags['expected-preview-artifact-sha256'],
     operatorPublicKeyPath: parsed.flags['operator-public-key'],
     operatorFingerprint: parsed.flags['operator-fingerprint'],
     reviewerPublicKeyPath: parsed.flags['reviewer-public-key'],
