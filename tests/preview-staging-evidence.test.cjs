@@ -81,6 +81,36 @@ function makeZip(entries, options = {}) {
   return Buffer.concat([...localRecords, centralBytes, end]);
 }
 
+function makeTarBytes(content = Buffer.from('synthetic backup payload\n')) {
+  const body = Buffer.from(content);
+  const header = Buffer.alloc(512);
+  function writeText(value, offset, length) {
+    Buffer.from(value, 'ascii').copy(header, offset, 0, length);
+  }
+  function writeOctal(value, offset, length) {
+    writeText(value.toString(8).padStart(length - 1, '0') + '\0', offset, length);
+  }
+  writeText('synthetic-backup.txt', 0, 100);
+  writeOctal(0o644, 100, 8);
+  writeOctal(0, 108, 8);
+  writeOctal(0, 116, 8);
+  writeOctal(body.length, 124, 12);
+  writeOctal(0, 136, 12);
+  header.fill(0x20, 148, 156);
+  writeText('0', 156, 1);
+  writeText('ustar\0', 257, 6);
+  writeText('00', 263, 2);
+  let checksum = 0;
+  for (const byte of header) checksum += byte;
+  writeText(checksum.toString(8).padStart(6, '0') + '\0 ', 148, 8);
+  const paddedBody = Buffer.alloc(Math.ceil(body.length / 512) * 512);
+  body.copy(paddedBody);
+  return Buffer.concat([header, paddedBody, Buffer.alloc(1024)]);
+}
+function makeTarGz(content) {
+  return zlib.gzipSync(makeTarBytes(content));
+}
+
 function makeFixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-restore-evidence-'));
   const production = path.join(root, 'production');
@@ -97,7 +127,8 @@ function makeFixture() {
   const integrityPath = path.join(destination, 'INTEGRITY.json');
   const sourceCommit = 'a'.repeat(40);
   const html = '<!doctype html><html lang="fa" dir="rtl"><title>synthetic</title></html>\n';
-  fs.writeFileSync(backupPath, 'synthetic backup archive bytes');
+  const backupBytes = makeTarGz(Buffer.from('synthetic backup payload\\n'));
+  fs.writeFileSync(backupPath, backupBytes);
   fs.writeFileSync(sentinelPath, 'restored into isolated staging only\n');
   fs.writeFileSync(artifactPath, 'synthetic preview artifact bytes');
   fs.writeFileSync(htmlPath, html);
@@ -138,6 +169,8 @@ function makeFixture() {
     environment: { kind: 'isolated-staging', stagingRoot: staging, productionDocumentRoot: production, repositoryRoot: repository },
     backup: {
       archivePath: backupPath,
+      archiveFormat: 'tar.gz',
+      archiveBytes: fs.statSync(backupPath).size,
       sha256: hash(fs.readFileSync(backupPath)),
       restoreRoot: restore,
       sentinelPath,
@@ -299,9 +332,56 @@ test('invalid attestation is rejected before any evidence-supplied path is opene
     /operator_signature_invalid/
   );
 });
+test('a non-archive file with a valid signed digest is rejected as a backup', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  fs.writeFileSync(f.backupPath, 'synthetic backup archive bytes');
+  f.payload.backup.archiveBytes = fs.statSync(f.backupPath).size;
+  f.payload.backup.sha256 = hash(fs.readFileSync(f.backupPath));
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_gzip_magic_invalid/);
+});
+test('a gzip stream that does not contain a POSIX tar archive is rejected', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const invalid = zlib.gzipSync(Buffer.from('not a tar archive'));
+  fs.writeFileSync(f.backupPath, invalid);
+  f.payload.backup.archiveBytes = invalid.length;
+  f.payload.backup.sha256 = hash(invalid);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_terminator_invalid|backup_archive_tar_header_invalid/);
+});
+test('a gzip backup with a corrupted trailer is rejected even when its new digest is signed', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const corrupted = Buffer.from(fs.readFileSync(f.backupPath));
+  corrupted[corrupted.length - 1] ^= 0x01;
+  fs.writeFileSync(f.backupPath, corrupted);
+  f.payload.backup.archiveBytes = corrupted.length;
+  f.payload.backup.sha256 = hash(corrupted);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_container_invalid/);
+});
+test('a raw POSIX tar backup is accepted when the host confirms that exact format', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytes(Buffer.from('synthetic raw tar payload\n'));
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  const result = await verifyEvidence(f.evidence, f.options);
+  assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
+  assert.equal(result.restoreOperationIndependentlyVerified, false);
+});
+test('backup archive byte count must match the actual file before it is accepted', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  f.payload.backup.archiveBytes += 1;
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_size_mismatch/);
+});
 test('tampered backup archive is rejected', async t => {
   const f = makeFixture(); t.after(f.cleanup);
   fs.appendFileSync(f.backupPath, 'tamper');
+  f.payload.backup.archiveBytes = fs.statSync(f.backupPath).size;
+  f.resign();
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_sha256_mismatch/);
 });
 test('tampered destination file is rejected', async t => {
@@ -469,6 +549,10 @@ test('IranHost restore handoff confirms the account panel and archive format bef
     'cPanel',
     'SolidCP',
     'قالبی',
+    'tar.gz',
+    'POSIX ustar',
+    'archiveFormat',
+    'archiveBytes',
     'ابزار و نسخه',
     'Restore درجا',
     'Sandbox مستقل',
