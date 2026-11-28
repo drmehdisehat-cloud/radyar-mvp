@@ -355,6 +355,24 @@ test('hard-linked restore sentinel is rejected even when its bytes match', async
   fs.linkSync(external, f.sentinelPath);
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /restore_sentinel_hardlink_forbidden/);
 });
+test('empty restore sentinel is rejected even when its empty-file hash is correctly signed', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  fs.writeFileSync(f.sentinelPath, Buffer.alloc(0));
+  f.payload.backup.sentinelSha256 = hash(Buffer.alloc(0));
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /restore_sentinel_size_invalid/);
+});
+
+test('restore sentinel must use the documented fixed filename', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const renamed = path.join(f.restore, 'operator-note.txt');
+  fs.renameSync(f.sentinelPath, renamed);
+  f.payload.backup.sentinelPath = renamed;
+  f.payload.backup.sentinelSha256 = hash(fs.readFileSync(renamed));
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /restore_sentinel_name_invalid/);
+});
+
 test('restore tree outside the isolated staging root is rejected', async t => {
   const f = makeFixture(); t.after(f.cleanup);
   f.payload.backup.restoreRoot = f.production;
