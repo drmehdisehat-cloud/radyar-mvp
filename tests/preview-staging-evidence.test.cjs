@@ -765,7 +765,7 @@ test('IranHost restore handoff confirms the account panel and archive format bef
   }
   assert.match(section, /Complete/);
   assert.match(section, /۱۴۰٫۳۸ مگابایت/);
-  for (const required of ['tar.gz', 'POSIX ustar', 'archiveFormat', 'archiveBytes']) {
+  for (const required of ['tar.gz', 'POSIX ustar', 'archiveFormat', 'archiveBytes', 'مسیرهای تکراری پس از نرمال‌سازی']) {
     assert.ok(runbook.includes(required), 'restore runbook must document archive validation: ' + required);
   }
 });
