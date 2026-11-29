@@ -47,16 +47,16 @@ test('raw bytes and independent human review remain mandatory before legal-answe
   assert.equal(observation.verification.primarySourceVerified, false);
   assert.equal(observation.verification.humanReviewStatus, 'pending');
   assert.equal(observation.verification.legalAnswerUsePermitted, false);
-  assert.equal(candidate.lastDirectFetchAt, '2026-11-26');
-  assert.equal(candidate.latestTextObservation.observedAt, '2026-11-26');
-  assert.equal(candidate.latestMetadataObservation.observedAt, '2026-11-26');
+  assert.equal(candidate.lastDirectFetchAt, '2026-11-29');
+  assert.equal(candidate.latestTextObservation.observedAt, '2026-11-29');
+  assert.equal(candidate.latestMetadataObservation.observedAt, '2026-11-29');
   assert.equal(candidate.latestTextObservation.rawHttpResponseBytesCaptured, false);
   assert.equal(candidate.latestMetadataObservation.originalGazetteNumberShown, '9210');
   assert.equal(candidate.primarySourceVerified, false);
   assert.equal(candidate.humanReviewStatus, 'pending');
   assert.equal(candidate.useInLegalAnswers, false);
   assert.equal(record.latestConsolidatedTextObservation.file,
-    'docs/check-law-qavanin-consolidated-recheck-20261129.json');
+    'docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json');
   assert.equal(record.latestConsolidatedTextObservation.observedAt, '2026-11-29');
   assert.equal(record.latestConsolidatedTextObservation.useInLegalAnswers, false);
   assert.equal(record.latestConsolidatedTextObservation.useInLegalAnswers, false);
