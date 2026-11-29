@@ -88,3 +88,28 @@ test('staging copy command in owner handoff uses exactly one shell continuation 
   }
   assert.equal(lines[4].match(/\\+$/)?.[0] || '', '', 'final argument must not continue the command');
 });
+
+
+test('operator checklist matches the owner-managed reviewer trust-store pin semantics', () => {
+  const checklist = fs.readFileSync(
+    path.resolve(__dirname, '../docs/preview-isolated-restore-operator-checklist.md'),
+    'utf8'
+  );
+  const preflight = fs.readFileSync(
+    path.resolve(__dirname, '../scripts/preview-release-preflight.cjs'),
+    'utf8'
+  );
+  const attestationGuide = fs.readFileSync(
+    path.resolve(__dirname, '../docs/HUMAN-REVIEW-ATTESTATION.md'),
+    'utf8'
+  );
+
+  assert.match(preflight, /--expected-review-trust-store-sha256 64_HEX \\(optional consistency check\\)/);
+  assert.match(preflight, /Owner-controlled environment pin: DADYAR_REVIEW_TRUST_STORE_SHA256=64_HEX/);
+  assert.match(attestationGuide, /DADYAR_REVIEW_TRUST_STORE_SHA256/);
+  assert.match(attestationGuide, /گزینه CLI صرفاً کنترل تطابق است/);
+  assert.match(checklist, /DADYAR_REVIEW_TRUST_STORE_SHA256/);
+  assert.match(checklist, /environment pin is mandatory/i);
+  assert.match(checklist, /--expected-review-trust-store-sha256.*optional/i);
+  assert.doesNotMatch(checklist, /CLI also requires `--expected-review-trust-store-sha256`/);
+});
