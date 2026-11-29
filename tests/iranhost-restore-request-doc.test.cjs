@@ -104,7 +104,7 @@ test('operator checklist matches the owner-managed reviewer trust-store pin sema
     'utf8'
   );
 
-  assert.match(preflight, /--expected-review-trust-store-sha256 64_HEX \\(optional consistency check\\)/);
+  assert.match(preflight, /--expected-review-trust-store-sha256 64_HEX \(optional consistency check\)/);
   assert.match(preflight, /Owner-controlled environment pin: DADYAR_REVIEW_TRUST_STORE_SHA256=64_HEX/);
   assert.match(attestationGuide, /DADYAR_REVIEW_TRUST_STORE_SHA256/);
   assert.match(attestationGuide, /گزینه CLI صرفاً کنترل تطابق است/);
