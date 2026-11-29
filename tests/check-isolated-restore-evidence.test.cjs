@@ -14,14 +14,28 @@ function fixture(t, prefix = 'dadyar-restore-') {
   const restoredRoot = path.join(dir, 'restored');
   const archive = path.join(dir, 'backup.tar.gz');
   fs.mkdirSync(productionDocumentRoot);
-  fs.mkdirSync(restoredRoot);
-  fs.writeFileSync(archive, 'synthetic archive fixture');
+  fs.mkdirSync(restoredRoot, { mode: 0o700 });
+  fs.chmodSync(restoredRoot, 0o700);
+  fs.writeFileSync(archive, 'synthetic archive fixture', { mode: 0o600 });
+  fs.chmodSync(archive, 0o600);
   const marker = path.join(restoredRoot, 'index.html');
   fs.writeFileSync(marker, 'synthetic restored marker');
   return { dir, archive, restoredRoot, productionDocumentRoot, marker,
     args: { archive, restoredRoot, productionDocumentRoot, marker: 'index.html',
       expectedArchiveSha256: sha(archive), expectedMarkerSha256: sha(marker) } };
 }
+test('rejects a group/world-readable backup archive even when its hash matches', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.archive, 0o644);
+  assert.throws(() => assertRestoreEvidence(f.args),
+    /archive must not be accessible by group or other users/);
+});
+test('rejects a group/world-accessible restored root even when marker hash matches', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.restoredRoot, 0o755);
+  assert.throws(() => assertRestoreEvidence(f.args),
+    /restored root must not be accessible by group or other users/);
+});
 test('integrity evidence remains explicitly insufficient for release', t => {
   const f = fixture(t);
   assert.throws(() => assertRestoreEvidence({ ...f.args, expectedMarkerSha256: '0'.repeat(64) }), /restored marker SHA-256 mismatch/);
