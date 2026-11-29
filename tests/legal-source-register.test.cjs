@@ -141,8 +141,8 @@ test('Qavanin cheque-law URLs remain non-authorizing research candidates until t
   assert.equal(record.useInLegalAnswers, false);
 });
 
-test('registry retains the 2026-11-23 source observations while tracking the 2026-11-26 metadata recheck', () => {
-  assert.equal(register.observedAt, '2026-11-26');
+test('registry retains the 2026-11-23 source observations while tracking the 2026-11-29 metadata recheck', () => {
+  assert.equal(register.observedAt, '2026-11-29');
   const record = register.records.find(item => item.id === 'check-issuance-law');
   const page = record.officialPortalObservation.amendmentPages.find(item => item.id === 'check-amendment-1400');
   assert.ok(page);
