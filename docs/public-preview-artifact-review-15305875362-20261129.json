@@ -1,0 +1,125 @@
+{
+  "schema": "dadyar-preview-artifact-observation-v1",
+  "observedDate": "2026-11-29",
+  "repository": "drmehdisehat-cloud/radyar-mvp",
+  "source": {
+    "branch": "dadyar/ai-chat-private-20261101",
+    "commit": "2ddded6e8d464a1ca8b55c4b4df1a84c1122f8b4",
+    "file": "dadyar-preview/index.html",
+    "gitBlobSha1": "3ba731848fa6e6cc6e5c3c312f444ccb5637576a",
+    "htmlSha256": "2207e96f0fe482cb48d6994415f846d9c91462df826a04d823a98fb33be35840",
+    "htmlBytes": 65930
+  },
+  "ci": {
+    "pushVerificationRun": {
+      "id": 46249556997,
+      "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/46249556997",
+      "conclusion": "success",
+      "contractTestsPassed": 1594,
+      "browserAndMobileTestsPassed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    "previewArtifactRun": {
+      "id": 46249557007,
+      "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/46249557007",
+      "conclusion": "success",
+      "jobs": {
+        "build-public-preview": "success",
+        "roundtrip-verify": "success"
+      }
+    },
+    "historicalAnchor": {
+      "commit": "4d4f7530c47f438a1d89e18afef246cec026391f",
+      "runId": 42206234440,
+      "runUrl": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/42206234440",
+      "conclusion": "success",
+      "contractTestsPassed": 432,
+      "browserTestsPassed": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "artifact": {
+    "id": 15305875362,
+    "name": "dadyar-public-preview-review-2ddded6e8d464a1ca8b55c4b4df1a84c1122f8b4",
+    "bytes": 19739,
+    "sha256": "346f5eb48cf1ffd7d8659c8cb3bda8c6a6fc3a350ec14644d24feafc4fbc6d31",
+    "downloadedByExactId": true,
+    "zipListingVerified": true,
+    "exactFiles": [
+      "index.html",
+      "INTEGRITY.json"
+    ],
+    "fileEvidence": {
+      "index.html": {
+        "bytes": 65930,
+        "sha256": "2207e96f0fe482cb48d6994415f846d9c91462df826a04d823a98fb33be35840"
+      },
+      "INTEGRITY.json": {
+        "bytes": 967,
+        "sha256": "c28a85799bdaf39d0fdc90659d06b2d6d86d2a40dd7858209adce0084eaa0851"
+      }
+    },
+    "roundTrip": {
+      "jobConclusion": "success",
+      "githubDigestMatchesDownloadedZip": true,
+      "manifestSourceCommitMatches": true,
+      "manifestTargetSubpath": "/dadyar-preview/",
+      "manifestDeploymentAuthorized": false
+    }
+  },
+  "previewTests": {
+    "syntheticCheque": true,
+    "mobileChromiumDeviceEmulation": true,
+    "exactHttpSubpath": "/dadyar-preview/",
+    "rejectedLocalReviewBlocksExport": true,
+    "approvedLocalReviewEnablesSingleUseExport": true,
+    "reportMarksReviewerIdentityUnauthenticated": true,
+    "zeroRemoteRequests": true,
+    "zeroApiRequests": true,
+    "freeQuestionMultiTopicRouting": true,
+    "internalTopicHintCount": 27
+  },
+  "localArtifactHttpProbe": {
+    "verified": true,
+    "method": "loopback-only-http",
+    "productionHostContacted": false,
+    "deploymentPerformed": false
+  },
+  "liveSiteProbe": {
+    "status": "not-verified",
+    "containerGetentExitCode": 2,
+    "containerCurlExitCode": 6,
+    "webOpen": "inaccessible",
+    "note": "These results describe the current verification channels only; they do not establish a global outage or DNS misconfiguration."
+  },
+  "legalSourceRegister": {
+    "records": 6,
+    "primarySourceVerified": 0,
+    "humanReviewVerified": 0,
+    "useInLegalAnswers": 0
+  },
+  "releaseGates": {
+    "reviewerAuthentication": "not-configured",
+    "backupRestoreVerified": false,
+    "destinationVerified": false,
+    "deploymentAuthorized": false,
+    "apiEnabled": false,
+    "publicAiEnabled": false
+  },
+  "backup": {
+    "iranhostArchiveClaimedBytes": 147198894,
+    "independentRestore": "not-performed",
+    "restoreEvidenceReceived": false,
+    "note": "Archive presence, size, or Complete status is not proof of restoration."
+  },
+  "ownerActions": [
+    "Ask IranHost in an authenticated support ticket to confirm the control panel and exact backup format for this hosting account.",
+    "Obtain an isolated staging account or VM outside the production document root, with a separate database and database user.",
+    "Restore the real archive only in staging and retain the archive SHA-256, restore exit code, restored sentinel, SELECT 1 probe, and canonical real paths.",
+    "Have an independent reviewer inspect the restore evidence and verify the staging destination against the pinned source blob and SHA-256.",
+    "Configure a trusted reviewer IdP, role binding, session revocation, and independently verified signing-key fingerprints through a separate trusted channel.",
+    "Configure required HTTPS security headers at the staging vhost and test the exact live /dadyar-preview/ URL after all other gates pass."
+  ]
+}
