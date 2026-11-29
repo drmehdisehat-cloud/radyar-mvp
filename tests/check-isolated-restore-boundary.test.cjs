@@ -86,7 +86,7 @@ test('rejects a restored client-data tree placed inside the Git checkout', t => 
   const checkoutTemp = fs.mkdtempSync(path.join(path.resolve(__dirname, '..'), '.dadyar-restore-root-'));
   t.after(() => fs.rmSync(checkoutTemp, { recursive: true, force: true }));
   const restoredRoot = path.join(checkoutTemp, 'restored');
-  fs.mkdirSync(restoredRoot);
+  fs.mkdirSync(restoredRoot, { mode: 0o700 }); fs.chmodSync(restoredRoot, 0o700);
   const marker = path.join(restoredRoot, 'index.html');
   fs.writeFileSync(marker, '<html>synthetic restored marker</html>');
   assert.throws(() => assertRestoreEvidence({
