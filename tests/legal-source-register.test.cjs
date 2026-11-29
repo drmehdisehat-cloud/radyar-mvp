@@ -45,10 +45,10 @@ test('Qavanin cheque-law URLs remain non-authorizing research candidates until t
     item.url === 'https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131'
   );
   assert.ok(original, 'official original-law text URL must remain discoverable');
-  assert.equal(original.candidateStatus, 'official-consolidated-text-rendered-2026-11-26-raw-bytes-not-captured');
+  assert.equal(original.candidateStatus, 'official-consolidated-text-and-metadata-rendered-2026-11-29-raw-bytes-not-captured');
   assert.match(original.lastDirectFetchResult, /consolidated TreeText page and Attribute metadata page both rendered/);
-  assert.equal(original.latestMetadataObservation.observedAt, '2026-11-26');
-  assert.equal(original.latestTextObservation.observedAt, '2026-11-26');
+  assert.equal(original.latestMetadataObservation.observedAt, '2026-11-29');
+  assert.equal(original.latestTextObservation.observedAt, '2026-11-29');
   assert.equal(original.latestRecheck.directTextPageRendered, true);
   assert.equal(original.currentConsolidatedTextVerified, false);
   assert.equal(original.amendmentEffectiveDatesVerified, false);
