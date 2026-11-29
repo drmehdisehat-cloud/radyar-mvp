@@ -14,9 +14,9 @@ function fixture(t, prefix) {
   const archive = path.join(dir, 'backup.tar.gz');
   const restoredRoot = path.join(dir, 'isolated');
   const productionDocumentRoot = path.join(dir, 'public_html');
-  fs.mkdirSync(restoredRoot); fs.mkdirSync(productionDocumentRoot);
+  fs.mkdirSync(restoredRoot, { mode: 0o700 }); fs.chmodSync(restoredRoot, 0o700); fs.mkdirSync(productionDocumentRoot);
   const marker = path.join(restoredRoot, 'index.html');
-  fs.writeFileSync(archive, 'synthetic bytes, not a real archive');
+  fs.writeFileSync(archive, 'synthetic bytes, not a real archive', { mode: 0o600 });
   fs.writeFileSync(marker, '<html>synthetic marker</html>');
   return { archive, restoredRoot, productionDocumentRoot, marker,
     args: { archive, restoredRoot, productionDocumentRoot, marker: 'index.html',
@@ -27,7 +27,7 @@ test('reject nested archive within restore tree, including deeper subdirectories
   const nested = path.join(f.restoredRoot, 'archives', 'daily');
   fs.mkdirSync(nested, { recursive: true });
   const archive = path.join(nested, 'backup.tar.gz');
-  fs.writeFileSync(archive, 'synthetic archive');
+  fs.writeFileSync(archive, 'synthetic archive', { mode: 0o600 });
   assert.throws(() => assertRestoreEvidence({ ...f.args, archive,
     expectedArchiveSha256: sha(archive) }),
     /archive must be outside restored root/);
@@ -53,6 +53,7 @@ test('rejects a restore root that contains the production document root', t => {
   const restoredRoot = path.join(dir, 'isolated');
   const productionDocumentRoot = path.join(restoredRoot, 'public_html');
   const archive = path.join(dir, 'backup.tar.gz');
+  fs.mkdirSync(restoredRoot, { mode: 0o700 }); fs.chmodSync(restoredRoot, 0o700);
   fs.mkdirSync(productionDocumentRoot, { recursive: true });
   fs.writeFileSync(archive, 'synthetic archive');
   const markerPath = path.join(restoredRoot, 'restore-marker.txt');
@@ -72,7 +73,7 @@ test('rejects a backup archive placed inside the Git checkout', t => {
   const checkoutTemp = fs.mkdtempSync(path.join(path.resolve(__dirname, '..'), '.dadyar-restore-archive-'));
   t.after(() => fs.rmSync(checkoutTemp, { recursive: true, force: true }));
   const archive = path.join(checkoutTemp, 'backup.tar.gz');
-  fs.writeFileSync(archive, 'synthetic archive only');
+  fs.writeFileSync(archive, 'synthetic archive only', { mode: 0o600 });
   assert.throws(() => assertRestoreEvidence({
     ...f.args,
     archive,
