@@ -13,19 +13,19 @@ function fixture(t, prefix) {
   const archive = path.join(dir, 'backup.tar.gz');
   const restoredRoot = path.join(dir, 'restored');
   const productionDocumentRoot = path.join(dir, 'public_html');
-  fs.mkdirSync(restoredRoot); fs.mkdirSync(productionDocumentRoot);
+  fs.mkdirSync(restoredRoot, { mode: 0o700 }); fs.chmodSync(restoredRoot, 0o700); fs.mkdirSync(productionDocumentRoot);
   return { archive, restoredRoot, productionDocumentRoot };
 }
 test('empty archive is rejected despite matching SHA-256 and nonempty restored marker', t => {
   const f = fixture(t, 'dadyar-empty-archive-');
-  fs.writeFileSync(f.archive, '');
+  fs.writeFileSync(f.archive, '', { mode: 0o600 });
   const marker = path.join(f.restoredRoot, 'index.html'); fs.writeFileSync(marker, 'synthetic only');
   assert.throws(() => assertRestoreEvidence({ ...f, marker: 'index.html',
     expectedArchiveSha256: sha(f.archive), expectedMarkerSha256: sha(marker) }), /archive must not be empty/);
 });
 test('empty restored marker is rejected despite matching SHA-256 and nonempty archive', t => {
   const f = fixture(t, 'dadyar-empty-marker-');
-  fs.writeFileSync(f.archive, 'synthetic archive');
+  fs.writeFileSync(f.archive, 'synthetic archive', { mode: 0o600 });
   const marker = path.join(f.restoredRoot, 'index.html'); fs.writeFileSync(marker, '');
   assert.throws(() => assertRestoreEvidence({ ...f, marker: 'index.html',
     expectedArchiveSha256: sha(f.archive), expectedMarkerSha256: sha(marker) }), /restored marker must not be empty/);
