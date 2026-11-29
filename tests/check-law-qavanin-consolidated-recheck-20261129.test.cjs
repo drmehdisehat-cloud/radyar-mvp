@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const observation = require('../docs/check-law-qavanin-consolidated-recheck-20261129.json');
+const latestObservation = require('../docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json');
 const registry = require('../docs/legal-source-register-v1.json');
 const record = registry.records.find(item => item.id === 'check-issuance-law');
 
@@ -46,14 +47,21 @@ test('rendered text and numeric thresholds remain research-only, not an approved
 
 test('source registry points to the latest consolidated observation without promoting the source', () => {
   assert.ok(record);
-  assert.equal(registry.latestConsolidatedTextObservationFile, 'docs/check-law-qavanin-consolidated-recheck-20261129.json');
+  assert.equal(registry.latestConsolidatedTextObservationFile, 'docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json');
+  assert.equal(registry.latestConsolidatedMetadataObservationFile, 'docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json');
   assert.equal(registry.lastConsolidatedTextObservationAt, '2026-11-29');
-  assert.equal(record.latestConsolidatedTextObservation.file, observation.sources.consolidatedChequeLaw.directTextUrl
-    ? 'docs/check-law-qavanin-consolidated-recheck-20261129.json'
-    : null);
+  assert.equal(record.latestConsolidatedTextObservation.file, 'docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json');
   assert.equal(record.latestConsolidatedTextObservation.observedAt, '2026-11-29');
   assert.equal(record.latestConsolidatedTextObservation.article7AmendmentMarker, 'اصلاحي 30ˏ03ˏ1403');
-  assert.equal(record.latestConsolidatedTextObservation.metadataRendered, false);
+  assert.equal(record.latestConsolidatedTextObservation.metadataRendered, true);
+  assert.equal(record.latestConsolidatedMetadataObservation.metadataRendered, true);
+  assert.equal(record.latestConsolidatedMetadataObservation.officialGazetteNumberShown, '9210');
+  assert.equal(latestObservation.metadataPage.rendered, true);
+  assert.equal(latestObservation.metadataPage.officialGazetteNumberShown, '9210');
+  assert.equal(latestObservation.textPage.rendered, true);
+  assert.equal(latestObservation.verification.rawHttpResponseBytesCaptured, false);
+  assert.equal(latestObservation.verification.primarySourceVerified, false);
+  assert.equal(latestObservation.verification.legalAnswerUsePermitted, false);
   assert.equal(record.latestConsolidatedTextObservation.useInLegalAnswers, false);
   assert.equal(record.primarySourceVerified, false);
   assert.equal(record.humanReviewStatus, 'pending');
