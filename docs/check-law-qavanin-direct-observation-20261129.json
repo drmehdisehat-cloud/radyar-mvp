@@ -1,8 +1,8 @@
 {
   "schema": "dadyar-qavanin-direct-observation-v1",
   "observedAt": "2026-11-29",
-  "observationMethod": "direct browser-rendered retrieval of the official Qavanin TreeText page; metadata endpoint separately attempted but not accessible in this recheck",
-  "scope": "Rendered page evidence only. No raw HTTP response bytes, reproducible document hash, or Official Gazette issue file were captured.",
+  "observationMethod": "direct browser-rendered retrieval of the official Qavanin TreeText and Attribute pages; both endpoints rendered separately",
+  "scope": "Rendered official-portal page evidence only. The Qavanin metadata values were re-confirmed in this observation, but no raw HTTP response bytes, reproducible document hash, or Official Gazette issue file were captured.",
   "observationFile": "docs/check-law-qavanin-direct-observation-20261129.json",
   "records": [
     {
