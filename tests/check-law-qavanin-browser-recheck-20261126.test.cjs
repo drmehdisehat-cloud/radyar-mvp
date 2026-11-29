@@ -51,7 +51,7 @@ test('the separate 1403 amendment endpoint remains unverified and the live regis
   assert.equal(record.primarySourceVerified, false);
   assert.equal(record.humanReviewStatus, 'pending');
   assert.equal(record.useInLegalAnswers, false);
-  assert.equal(candidate.latestTextObservation.observedAt, '2026-11-26');
+  assert.equal(candidate.latestTextObservation.observedAt, '2026-11-29');
   assert.equal(candidate.latestTextObservation.useInLegalAnswers, false);
   assert.equal(register.latestSupplementalObservationFile, 'docs/check-law-qavanin-browser-recheck-20261126.json');
 });
