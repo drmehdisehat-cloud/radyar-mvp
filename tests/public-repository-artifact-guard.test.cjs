@@ -53,9 +53,9 @@ test('public stage-0 CI artifact is branch-gated and contains only the two publi
   assert.notEqual(start, -1, 'legacy full CI artifact step must remain explicit');
   const end = workflow.indexOf('\n      - name:', start + marker.length);
   const step = workflow.slice(start, end === -1 ? workflow.length : end);
-  assert.match(step, /if:\s*>-[\s\S]*github\.event\.pull_request\.head\.ref == 'dadyar\\/public-preview-artifact-gate-20261130'/,
+  assert.match(step, /if:\s*>-[\s\S]*github\.event\.pull_request\.head\.ref == 'dadyar\/public-preview-artifact-gate-20261130'/,
     'candidate artifact must be restricted to the exact review branch');
-  assert.doesNotMatch(step, /github\\.event\\.repository\\.private\\s*==\\s*true/,
+  assert.doesNotMatch(step, /github\.event\.repository\.private\s*==\s*true/,
     'public payload artifact must not depend on repository visibility');
   assert.match(step, /path:\s*\|\s*\n\s*\$\{\{\s*runner\.temp\s*\}\}\/dadyar-preview-handoff\/public\/index\.html\s*\n\s*\$\{\{\s*runner\.temp\s*\}\}\/dadyar-preview-handoff\/public\/INTEGRITY\.json/m,
     'only the two public review files may be uploaded');
