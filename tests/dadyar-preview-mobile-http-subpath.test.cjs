@@ -414,6 +414,47 @@ test('mobile preview is served at the exact HTTP subpath and accepts real touch 
   assert.equal(xssState.parsedActiveNodes, 0, 'free-form markup was parsed into active DOM nodes');
   assert.equal(xssState.handlerExecuted, false, 'free-form event-handler payload executed');
 
+  // Exercise the registered pagehide listener in the real mobile Chromium document,
+  // not only through the isolated VM harness. This catches stale case/review state
+  // that could otherwise survive when the browser places this page in BFCache.
+  await evaluate(`(() => {
+    document.getElementById('free-question').value = 'پرونده ساختگی هنگام خروج از صفحه';
+    document.getElementById('event-date').value = '1405-09-03';
+    document.getElementById('report').textContent = 'گزارش ساختگی که نباید در حافظه بماند';
+    document.getElementById('review-note').value = 'یادداشت ساختگی برای آزمون خروج';
+    document.getElementById('review-decision').value = 'approved';
+    for (const item of document.querySelectorAll('#review-checklist input[type=checkbox]')) item.checked = true;
+    document.getElementById('export-ack').checked = true;
+    return true;
+  })()`);
+  const pagehideCleanup = await evaluate(`(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    return {
+      resultHidden: document.getElementById('result').hidden,
+      reportCleared: document.getElementById('report').textContent === '',
+      questionCleared: document.getElementById('free-question').value === '',
+      eventDateCleared: document.getElementById('event-date').value === '',
+      reviewNoteCleared: document.getElementById('review-note').value === '',
+      decisionReset: document.getElementById('review-decision').value === 'pending',
+      checklistCleared: Array.from(document.querySelectorAll('#review-checklist input[type=checkbox]')).every(item => !item.checked),
+      acknowledgementCleared: !document.getElementById('export-ack').checked,
+      downloadDisabled: document.getElementById('download').disabled,
+      reviewerLabelReset: document.getElementById('reviewer-name').value === 'بازبین آزمون'
+    };
+  })()`);
+  assert.deepEqual(pagehideCleanup, {
+    resultHidden: true,
+    reportCleared: true,
+    questionCleared: true,
+    eventDateCleared: true,
+    reviewNoteCleared: true,
+    decisionReset: true,
+    checklistCleared: true,
+    acknowledgementCleared: true,
+    downloadDisabled: true,
+    reviewerLabelReset: true
+  }, 'pagehide cleanup must clear the live Chromium document before a possible BFCache entry');
+
   assert.deepEqual(remoteRequests, [], 'preview must not make external HTTP(S), WebSocket or API requests');
   const unexpectedLocalRequests = requests.filter(item =>
     !(item.method === 'GET' && (item.url === '/dadyar-preview/' || item.url === '/favicon.ico'))
