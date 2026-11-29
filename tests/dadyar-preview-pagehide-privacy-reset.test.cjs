@@ -131,23 +131,32 @@ test('clearInterviewState removes case, free-text, review and export state', () 
   assert.match(f.elements.get('reset-status').textContent, /پیش‌نویس قبلی و تأیید بازبینی پاک شد/);
 });
 
-test('pagehide handler clears sensitive in-memory state before the page enters BFCache', () => {
+test('pagehide and BFCache pageshow handlers clear sensitive in-memory state', () => {
   const f = fixture();
   let pagehide;
+  let pageshow;
   const pagehideBlockStart = script.indexOf("if (typeof window !== 'undefined' && typeof window.addEventListener === 'function')");
-  assert.ok(pagehideBlockStart >= 0, 'pagehide cleanup registration must exist');
+  assert.ok(pagehideBlockStart >= 0, 'page lifecycle cleanup registration must exist');
   const pagehideBlock = script.slice(pagehideBlockStart);
   vm.runInNewContext(pagehideBlock, {
     window: {
       addEventListener(name, handler) {
         if (name === 'pagehide') pagehide = handler;
+        if (name === 'pageshow') pageshow = handler;
       }
     },
     clearInterviewState: f.sandbox.clearInterviewState
   }, { timeout: 1000 });
 
   assert.equal(typeof pagehide, 'function', 'pagehide cleanup must be registered');
+  assert.equal(typeof pageshow, 'function', 'pageshow cleanup must be registered');
   dirtyAgain(f);
   pagehide();
+  assertCleared(f);
+
+  dirtyAgain(f);
+  pageshow({ persisted: false });
+  assert.equal(f.sandbox.report, 'گزارش ساختگی تازه', 'ordinary initial pageshow must not unexpectedly discard an active page');
+  pageshow({ persisted: true });
   assertCleared(f);
 });
