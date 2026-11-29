@@ -37,7 +37,7 @@ test('accept sibling archive with shared directory prefix without claiming resto
   const archiveDir = path.join(path.dirname(f.restoredRoot), 'restored-archive');
   fs.mkdirSync(archiveDir);
   const archive = path.join(archiveDir, 'backup.tar.gz');
-  fs.writeFileSync(archive, 'synthetic archive');
+  fs.writeFileSync(archive, 'synthetic archive', { mode: 0o600 });
   const evidence = assertRestoreEvidence({ ...f.args, archive,
     expectedArchiveSha256: sha(archive) });
   assert.equal(evidence.restore_proven, false);
@@ -55,7 +55,7 @@ test('rejects a restore root that contains the production document root', t => {
   const archive = path.join(dir, 'backup.tar.gz');
   fs.mkdirSync(restoredRoot, { mode: 0o700 }); fs.chmodSync(restoredRoot, 0o700);
   fs.mkdirSync(productionDocumentRoot, { recursive: true });
-  fs.writeFileSync(archive, 'synthetic archive');
+  fs.writeFileSync(archive, 'synthetic archive', { mode: 0o600 });
   const markerPath = path.join(restoredRoot, 'restore-marker.txt');
   fs.writeFileSync(markerPath, 'synthetic restored marker');
   assert.throws(() => assertRestoreEvidence({
