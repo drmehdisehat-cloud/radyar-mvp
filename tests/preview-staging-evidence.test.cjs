@@ -217,7 +217,16 @@ function makeFixture() {
   const payload = {
     schemaVersion: 1,
     sourceCommit,
-    environment: { kind: 'isolated-staging', stagingRoot: staging, productionDocumentRoot: production, repositoryRoot: repository },
+    environment: {
+      kind: 'isolated-staging', stagingRoot: staging, productionDocumentRoot: production, repositoryRoot: repository,
+      isolation: {
+        mechanism: 'container',
+        stagingBoundaryFingerprint: 'd'.repeat(64),
+        productionBoundaryFingerprint: 'e'.repeat(64),
+        productionFilesystemAccess: 'none',
+        productionDatabaseAccess: 'none'
+      }
+    },
     backup: {
       archivePath: backupPath,
       archiveFormat: 'tar.gz',
@@ -300,6 +309,9 @@ test('signed restore and staging evidence passes only for isolated, hash-matched
   const result = await verifyEvidence(f.evidence, f.options);
   assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
   assert.equal(result.keyFingerprintsPinned, true);
+  assert.equal(result.environmentIsolationAttested, true);
+  assert.equal(result.environmentIsolationIndependentlyVerified, false);
+  assert.equal(result.environmentIsolationMechanism, 'container');
   assert.equal(result.signerIdentityIndependentlyVerified, false);
   assert.equal(result.restoreOperationIndependentlyVerified, false);
   assert.equal(result.deploymentAuthorized, false);
@@ -880,4 +892,56 @@ test('restore evidence accepts a valid explicit timezone offset and compares its
   f.resign();
   const result = await verifyEvidence(f.evidence, f.options);
   assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
+});
+
+
+test('signed evidence rejects missing or unsupported OS-level isolation metadata', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  delete f.payload.environment.isolation;
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /environment_fields_mismatch/);
+  f.payload.environment.isolation = {
+    mechanism: 'shared-document-root',
+    stagingBoundaryFingerprint: 'd'.repeat(64),
+    productionBoundaryFingerprint: 'e'.repeat(64),
+    productionFilesystemAccess: 'none',
+    productionDatabaseAccess: 'none'
+  };
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /environment_isolation_mechanism_unsupported/);
+});
+
+test('signed evidence rejects equal isolation boundaries and any staging access to production', async t => {
+  const cases = [
+    { mutate: isolation => { isolation.productionBoundaryFingerprint = isolation.stagingBoundaryFingerprint; }, expected: /environment_isolation_boundaries_must_differ/ },
+    { mutate: isolation => { isolation.productionFilesystemAccess = 'read-only'; }, expected: /staging_production_filesystem_access_forbidden/ },
+    { mutate: isolation => { isolation.productionDatabaseAccess = 'read-only'; }, expected: /staging_production_database_access_forbidden/ },
+    { mutate: isolation => { isolation.stagingBoundaryFingerprint = 'not-a-fingerprint'; }, expected: /environment_isolation_fingerprint_invalid/ }
+  ];
+  for (const item of cases) {
+    const f = makeFixture();
+    try {
+      item.mutate(f.payload.environment.isolation);
+      f.resign();
+      await assert.rejects(() => verifyEvidence(f.evidence, f.options), item.expected);
+    } finally {
+      f.cleanup();
+    }
+  }
+});
+
+test('restore runbook requires signed OS-boundary fingerprints and zero production access', () => {
+  const runbook = fs.readFileSync(path.join(__dirname, '..', 'docs', 'preview-staging-restore-runbook.md'), 'utf8');
+  for (const required of [
+    'stagingBoundaryFingerprint',
+    'productionBoundaryFingerprint',
+    'productionFilesystemAccess',
+    'productionDatabaseAccess',
+    'dedicated-os-user',
+    'container',
+    'separate-vm',
+    'environmentIsolationIndependentlyVerified = false'
+  ]) {
+    assert.ok(runbook.includes(required), 'restore runbook must document: ' + required);
+  }
 });
