@@ -115,3 +115,20 @@ test('rejects non-canonical absolute archive and restore-boundary paths before n
     });
   }
 });
+
+test('rejects backup Complete status and 140.38 MB size as unsupported restore proof', t => {
+  const f = fixture(t);
+  const evidence = assertRestoreEvidence(f.args);
+  assert.equal(evidence.restore_proven, false);
+  for (const metadata of [
+    { backupStatus: 'Complete' },
+    { backupSizeBytes: 140_380_000 },
+    { backupStatus: 'Complete', backupSizeBytes: 140_380_000 },
+    { restoreExitCode: 0, databaseProbe: 'SELECT 1: OK' }
+  ]) {
+    assert.throws(
+      () => assertRestoreEvidence({ ...f.args, ...metadata }),
+      /unsupported restore evidence fields/
+    );
+  }
+});
