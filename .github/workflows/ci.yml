@@ -6,7 +6,6 @@ on:
       - dadyar/mvp-sync-028
       - dadyar/preview-auth-policy-20261030
       - dadyar/ai-chat-private-20261101
-      - dadyar/public-preview-artifact-gate-20261130
   pull_request:
     branches:
       - main
