@@ -36,6 +36,31 @@ test('rejects a group/world-accessible restored root even when marker hash match
   assert.throws(() => assertRestoreEvidence(f.args),
     /restored root must not be accessible by group or other users/);
 });
+test('rejects an archive without owner-read permission before opening it', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.archive, 0o200);
+  assert.throws(() => assertRestoreEvidence(f.args),
+    /archive must grant required owner permissions/);
+});
+test('rejects a restored marker without owner-read permission before opening it', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.marker, 0o200);
+  assert.throws(() => assertRestoreEvidence(f.args),
+    /restored marker must be owner-readable/);
+});
+test('rejects a group/world-writable restored marker', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.marker, 0o666);
+  assert.throws(() => assertRestoreEvidence(f.args),
+    /restored marker must not be writable by group or other users/);
+});
+test('allows a web-readable marker when the restore root remains private', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.marker, 0o644);
+  const evidence = assertRestoreEvidence(f.args);
+  assert.equal(evidence.restore_proven, false);
+  assert.equal(evidence.restored_marker_sha256, sha(f.marker));
+});
 test('integrity evidence remains explicitly insufficient for release', t => {
   const f = fixture(t);
   assert.throws(() => assertRestoreEvidence({ ...f.args, expectedMarkerSha256: '0'.repeat(64) }), /restored marker SHA-256 mismatch/);
