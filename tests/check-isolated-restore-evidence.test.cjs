@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { assertRestoreEvidence } = require('../scripts/check-isolated-restore-evidence.cjs');
+const { assertRestoreEvidence, assertSupportedEvidencePlatform } = require('../scripts/check-isolated-restore-evidence.cjs');
 const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 function fixture(t, prefix = 'dadyar-restore-') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -24,6 +24,11 @@ function fixture(t, prefix = 'dadyar-restore-') {
     args: { archive, restoredRoot, productionDocumentRoot, marker: 'index.html',
       expectedArchiveSha256: sha(archive), expectedMarkerSha256: sha(marker) } };
 }
+test('fails closed on Windows instead of skipping ownership and mode checks', () => {
+  assert.throws(() => assertSupportedEvidencePlatform('win32'),
+    /requires POSIX ownership and mode checks/);
+  assert.doesNotThrow(() => assertSupportedEvidencePlatform('linux'));
+});
 test('rejects a group/world-readable backup archive even when its hash matches', t => {
   const f = fixture(t);
   fs.chmodSync(f.archive, 0o644);
