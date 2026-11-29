@@ -13,9 +13,9 @@ test('archive hard-linked into restored tree cannot impersonate restored marker'
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const restoredRoot = path.join(dir, 'restored');
   const productionDocumentRoot = path.join(dir, 'public_html');
-  fs.mkdirSync(restoredRoot); fs.mkdirSync(productionDocumentRoot);
+  fs.mkdirSync(restoredRoot, { mode: 0o700 }); fs.chmodSync(restoredRoot, 0o700); fs.mkdirSync(productionDocumentRoot);
   const archive = path.join(dir, 'backup.tar.gz');
-  fs.writeFileSync(archive, 'synthetic archive only');
+  fs.writeFileSync(archive, 'synthetic archive only', { mode: 0o600 });
   fs.linkSync(archive, path.join(restoredRoot, 'index.html'));
   assert.throws(() => assertRestoreEvidence({ archive, restoredRoot, productionDocumentRoot,
     marker: 'index.html', expectedArchiveSha256: sha('synthetic archive only'),
@@ -27,9 +27,9 @@ test('unrelated external hard link cannot masquerade as an independently restore
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const restoredRoot = path.join(dir, 'restored');
   const productionDocumentRoot = path.join(dir, 'public_html');
-  fs.mkdirSync(restoredRoot); fs.mkdirSync(productionDocumentRoot);
+  fs.mkdirSync(restoredRoot, { mode: 0o700 }); fs.chmodSync(restoredRoot, 0o700); fs.mkdirSync(productionDocumentRoot);
   const archive = path.join(dir, 'backup.tar.gz');
-  fs.writeFileSync(archive, 'synthetic archive only');
+  fs.writeFileSync(archive, 'synthetic archive only', { mode: 0o600 });
   const externalSource = path.join(dir, 'unrelated-external-file.txt');
   fs.writeFileSync(externalSource, 'synthetic external source');
   const marker = path.join(restoredRoot, 'index.html');
@@ -46,10 +46,10 @@ test('archive hard-linked outside the isolated evidence tree is rejected', t => 
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const restoredRoot = path.join(dir, 'restored');
   const productionDocumentRoot = path.join(dir, 'public_html');
-  fs.mkdirSync(restoredRoot); fs.mkdirSync(productionDocumentRoot);
+  fs.mkdirSync(restoredRoot, { mode: 0o700 }); fs.chmodSync(restoredRoot, 0o700); fs.mkdirSync(productionDocumentRoot);
   const archive = path.join(dir, 'backup.tar.gz');
   const alias = path.join(dir, 'archive-alias.bin');
-  fs.writeFileSync(archive, 'synthetic archive only');
+  fs.writeFileSync(archive, 'synthetic archive only', { mode: 0o600 });
   fs.linkSync(archive, alias);
   const marker = path.join(restoredRoot, 'index.html');
   fs.writeFileSync(marker, 'synthetic restored marker');
