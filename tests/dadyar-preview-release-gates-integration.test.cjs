@@ -25,8 +25,9 @@ function fixture(t) {
   const sourceDir = path.join(dir, 'reviewed-source');
   const destinationDir = path.join(dir, 'dadyar-preview');
   const productionRoot = path.join(dir, 'production-root');
-  for (const d of [root, sourceDir, destinationDir, productionRoot]) fs.mkdirSync(d);
-  fs.writeFileSync(archive, 'synthetic archive, not a real backup');
+  fs.mkdirSync(root, { mode: 0o700 }); fs.chmodSync(root, 0o700);
+  for (const d of [sourceDir, destinationDir, productionRoot]) fs.mkdirSync(d);
+  fs.writeFileSync(archive, 'synthetic archive, not a real backup', { mode: 0o600 });
   fs.writeFileSync(path.join(root, 'index.html'), 'synthetic restored marker');
   const source = path.join(sourceDir, 'index.html');
   const destination = path.join(destinationDir, 'index.html');
