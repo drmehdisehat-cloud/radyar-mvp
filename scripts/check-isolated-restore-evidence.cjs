@@ -30,6 +30,20 @@ function canonicalPath(target, label) {
   if (real !== absolute) throw Error(label + ' path must be canonical and contain no symlink aliases');
   return real;
 }
+function assertPrivateOwnedPath(stat, label) {
+  if (process.platform === 'win32') return;
+  const serviceUid = typeof process.getuid === 'function' ? BigInt(process.getuid()) : null;
+  if (serviceUid === null || (stat.uid !== 0n && stat.uid !== serviceUid)) {
+    throw Error(label + ' must be owned by root or the current service user');
+  }
+  const mode = stat.mode & 0o7777n;
+  if ((mode & 0o077n) !== 0n) {
+    throw Error(label + ' must not be accessible by group or other users');
+  }
+  if ((mode & 0o7000n) !== 0n) {
+    throw Error(label + ' must not have special permission bits');
+  }
+}
 const ALLOWED_EVIDENCE_FIELDS = new Set([
   'archive',
   'restoredRoot',
@@ -58,7 +72,11 @@ function assertRestoreEvidence(input) {
   const productionRoot = canonicalPath(productionDocumentRoot, 'production document root');
   const checkoutRoot = canonicalPath(REPO_ROOT, 'Git checkout root');
   if (!fs.statSync(productionRoot).isDirectory()) throw Error('production document root must be a directory');
-  if (!fs.statSync(root).isDirectory()) throw Error('restored root is not a directory');
+  const restoredRootStatBefore = fs.lstatSync(root, { bigint: true });
+  if (!restoredRootStatBefore.isDirectory() || restoredRootStatBefore.isSymbolicLink()) {
+    throw Error('restored root is not a real directory');
+  }
+  assertPrivateOwnedPath(restoredRootStatBefore, 'restored root');
   // Keep all backup/restore material out of both the live web root and the Git checkout.
   // This prevents a real archive or restored client data from entering a repository tree.
   if (!pathsDisjoint(productionRoot, root)) throw Error('restored root must be outside production document root and must not contain it');
@@ -86,7 +104,19 @@ function assertRestoreEvidence(input) {
   // trust still depends on the isolated host and its permissions; Node path APIs do
   // not pin every ancestor with openat-style directory handles.
   const archiveEvidence = readStableRegularFile(archivePath, 'archive');
+  assertPrivateOwnedPath(archiveEvidence.stat, 'archive');
   const markerEvidence = readStableRegularFile(realMarker, 'restored marker');
+  const restoredRootStatAfter = fs.lstatSync(root, { bigint: true });
+  if (!restoredRootStatAfter.isDirectory() || restoredRootStatAfter.isSymbolicLink() ||
+      restoredRootStatAfter.dev !== restoredRootStatBefore.dev ||
+      restoredRootStatAfter.ino !== restoredRootStatBefore.ino ||
+      restoredRootStatAfter.mode !== restoredRootStatBefore.mode ||
+      restoredRootStatAfter.uid !== restoredRootStatBefore.uid ||
+      restoredRootStatAfter.mtimeNs !== restoredRootStatBefore.mtimeNs ||
+      restoredRootStatAfter.ctimeNs !== restoredRootStatBefore.ctimeNs) {
+    throw Error('restored root changed while evidence was read');
+  }
+  assertPrivateOwnedPath(restoredRootStatAfter, 'restored root');
   if (archiveEvidence.stat.dev === markerEvidence.stat.dev &&
       archiveEvidence.stat.ino === markerEvidence.stat.ino) {
     throw Error('restored marker must not be a hard link to archive');
