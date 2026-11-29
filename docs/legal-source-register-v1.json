@@ -59,8 +59,8 @@
           "sourceClass": "primary-official-qavanin",
           "discoverySource": "docs/check-law-source-handoff-20261026.json",
           "officialAttributeUrl": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131",
-          "lastDirectFetchAt": "2026-11-26",
-          "lastDirectFetchResult": "On 2026-11-26 the official Qavanin consolidated TreeText page and Attribute metadata page both rendered through browser retrieval. Visible consolidated text spans lines 42-113 and shows amendment labels including Article 7 amended 1403/03/30. Raw HTTP bytes, SHA-256, amendment Gazette issue bytes, independent human review and event-date versioning remain unavailable.",
+          "lastDirectFetchAt": "2026-11-29",
+          "lastDirectFetchResult": "Official Qavanin consolidated text and Attribute metadata pages both rendered on 2026-11-29; raw response bytes, SHA-256 and original Gazette issue bytes were not captured.",
           "originalGazetteNumberShown": "9210",
           "originalGazetteDateShown": "1355/05/19",
           "lastStatusShown": "اصلاحي 1403/03/30",
@@ -70,14 +70,14 @@
           "useInLegalAnswers": false,
           "note": "بازبینی مستقیم ۱۴۰۵/۰۹/۰۵: صفحه تجمیعی TreeText قانون صدور چک در بازیابی مرورگری نمایش داده شد و برچسب اصلاح ماده ۷ به تاریخ ۱۴۰۳/۰۳/۳۰ قابل مشاهده بود. صفحه Attribute نیز روزنامه رسمی ۹۲۱۰ و تاریخ‌های مربوط به قانون اولیه ۱۳۵۵ را نشان می‌دهد. این اطلاعات تاریخ انتشار یا لازم‌الاجراشدن اصلاحیه ۱۴۰۳ را اثبات نمی‌کند. بایت خام، SHA-256 بازتولیدپذیر، شماره و فایل روزنامه رسمی اصلاحیه‌ها و بازبینی حقوقی مستقل هنوز موجود نیست؛ استفاده در پاسخ حقوقی ممنوع می‌ماند.",
           "latestTextObservation": {
-            "observedAt": "2026-11-26",
-            "observationMethod": "browser-rendered-direct-page",
+            "observedAt": "2026-11-29",
+            "observationMethod": "web-rendered-direct-page",
             "textPageRendered": true,
             "visibleLineRange": [
               42,
-              113
+              119
             ],
-            "originalAdoptionDateShown": "1355/04/16",
+            "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
             "amendmentLabelsShown": [
               "الحاقی 11/08/1372",
               "اصلاحی 02/06/1382",
@@ -91,11 +91,11 @@
             "humanReviewStatus": "pending",
             "eventDateVersioningApproved": false,
             "useInLegalAnswers": false,
-            "observationFile": "docs/check-law-qavanin-browser-recheck-20261126.json"
+            "observationFile": "docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json"
           },
           "latestMetadataObservation": {
-            "observedAt": "2026-11-26",
-            "observationMethod": "web-rendered-page",
+            "observedAt": "2026-11-29",
+            "observationMethod": "web-rendered-direct-page",
             "metadataPageRendered": true,
             "visibleLines": [
               7,
@@ -131,8 +131,7 @@
             "primarySourceVerified": false,
             "humanReviewStatus": "pending",
             "useInLegalAnswers": false,
-            "originalGazetteNumberShown": "9210",
-            "originalGazettePublicationDateShown": "1355/05/19"
+            "observationFile": "docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json"
           },
           "primarySourceVerified": false,
           "latestRecheck": {
@@ -250,6 +249,50 @@
             "humanReviewStatus": "pending",
             "useInLegalAnswers": false,
             "decision": "research-only"
+          },
+          "latestConsolidatedTextObservation": {
+            "file": "docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json",
+            "observedAt": "2026-11-29",
+            "documentId": "11400475274213876131",
+            "sourceClass": "primary-official-qavanin-rendered-text-and-metadata-observation",
+            "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+            "directMetadataUrl": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131",
+            "textRendered": true,
+            "visibleTextLineRange": [
+              42,
+              119
+            ],
+            "metadataRendered": true,
+            "metadataVisibleLines": [
+              19,
+              34
+            ],
+            "originalAdoptionDateShown": "1355/04/16",
+            "amendmentLabelsShown": [
+              "الحاقی 11/08/1372",
+              "اصلاحی 02/06/1382",
+              "اصلاحی 13/08/1397",
+              "اصلاحی 29/01/1400",
+              "اصلاحی 30/03/1403"
+            ],
+            "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+            "article7BandsInRials": [
+              "less-than 780000000",
+              "780000000 through 3900000000",
+              "greater-than 3900000000"
+            ],
+            "officialGazetteNumberShown": "9210",
+            "officialGazettePublicationDateShown": "1355/05/19",
+            "originalPromulgationDateShown": "1355/05/09",
+            "originalEffectiveDateShown": "1355/06/04",
+            "latestStatusShown": "اصلاحي 1403/03/30",
+            "rawHttpResponseBytesCaptured": false,
+            "rawResponseSha256": null,
+            "officialGazetteIssueBytesRetrieved": false,
+            "primarySourceVerified": false,
+            "humanReviewStatus": "pending",
+            "eventDateVersioningApproved": false,
+            "useInLegalAnswers": false
           }
         },
         {
@@ -1476,33 +1519,49 @@
         "useInLegalAnswers": false
       },
       "latestConsolidatedTextObservation": {
-        "file": "docs/check-law-qavanin-consolidated-recheck-20261129.json",
+        "file": "docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json",
         "observedAt": "2026-11-29",
-        "status": "official consolidated text rendered; current metadata and separate 1403 regulation retrieval returned transfer interstitial",
         "documentId": "11400475274213876131",
+        "sourceClass": "primary-official-qavanin-rendered-text-and-metadata-observation",
         "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+        "directMetadataUrl": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131",
         "textRendered": true,
         "visibleTextLineRange": [
           42,
           119
         ],
+        "metadataRendered": true,
+        "metadataVisibleLines": [
+          19,
+          34
+        ],
+        "originalAdoptionDateShown": "1355/04/16",
+        "amendmentLabelsShown": [
+          "الحاقی 11/08/1372",
+          "اصلاحی 02/06/1382",
+          "اصلاحی 13/08/1397",
+          "اصلاحی 29/01/1400",
+          "اصلاحی 30/03/1403"
+        ],
         "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
         "article7BandsInRials": [
-          "less-than 780/000/000",
-          "780/000/000 through 3/900/000/000",
-          "greater-than 3/900/000/000"
+          "less-than 780000000",
+          "780000000 through 3900000000",
+          "greater-than 3900000000"
         ],
-        "metadataAttempted": true,
-        "metadataRendered": false,
-        "separate1403RegulationTextAttempted": true,
-        "separate1403RegulationTextRendered": false,
+        "officialGazetteNumberShown": "9210",
+        "officialGazettePublicationDateShown": "1355/05/19",
+        "originalPromulgationDateShown": "1355/05/09",
+        "originalEffectiveDateShown": "1355/06/04",
+        "latestStatusShown": "اصلاحي 1403/03/30",
         "rawHttpResponseBytesCaptured": false,
         "rawResponseSha256": null,
         "officialGazetteIssueBytesRetrieved": false,
         "primarySourceVerified": false,
         "humanReviewStatus": "pending",
         "eventDateVersioningApproved": false,
-        "useInLegalAnswers": false
+        "useInLegalAnswers": false,
+        "status": "official consolidated text and metadata rendered; raw bytes and Gazette issue bytes not captured"
       },
       "supplementalObservationAttempts": [
         {
@@ -1649,16 +1708,21 @@
         }
       ],
       "latestConsolidatedObservation": {
-        "file": "docs/check-law-qavanin-consolidated-recheck-20261129.json",
+        "file": "docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json",
         "observedAt": "2026-11-29",
-        "sourceClass": "primary-official-qavanin-rendered-observation-only",
-        "status": "official consolidated text rendered; current metadata and separate 1403 regulation retrieval returned transfer interstitial",
         "documentId": "11400475274213876131",
+        "sourceClass": "primary-official-qavanin-rendered-text-and-metadata-observation",
+        "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+        "directMetadataUrl": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131",
         "textRendered": true,
-        "metadataRendered": false,
         "visibleTextLineRange": [
           42,
           119
+        ],
+        "metadataRendered": true,
+        "metadataVisibleLines": [
+          19,
+          34
         ],
         "originalAdoptionDateShown": "1355/04/16",
         "amendmentLabelsShown": [
@@ -1668,29 +1732,25 @@
           "اصلاحی 29/01/1400",
           "اصلاحی 30/03/1403"
         ],
-        "originalGazetteNumberShown": "9210",
-        "originalGazettePublicationDateShown": "1355/05/19",
+        "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+        "article7BandsInRials": [
+          "less-than 780000000",
+          "780000000 through 3900000000",
+          "greater-than 3900000000"
+        ],
+        "officialGazetteNumberShown": "9210",
+        "officialGazettePublicationDateShown": "1355/05/19",
         "originalPromulgationDateShown": "1355/05/09",
         "originalEffectiveDateShown": "1355/06/04",
-        "latestStatusLabelShown": "اصلاحي 1403/03/30",
-        "rawHttpBytesCaptured": false,
+        "latestStatusShown": "اصلاحي 1403/03/30",
+        "rawHttpResponseBytesCaptured": false,
         "rawResponseSha256": null,
         "officialGazetteIssueBytesRetrieved": false,
         "primarySourceVerified": false,
         "humanReviewStatus": "pending",
         "eventDateVersioningApproved": false,
         "useInLegalAnswers": false,
-        "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
-        "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
-        "article7BandsInRials": [
-          "less-than 780/000/000",
-          "780/000/000 through 3/900/000/000",
-          "greater-than 3/900/000/000"
-        ],
-        "metadataAttempted": true,
-        "separate1403RegulationTextAttempted": true,
-        "separate1403RegulationTextRendered": false,
-        "rawHttpResponseBytesCaptured": false
+        "status": "official rendered observation only; not independently authenticated"
       },
       "latest1403Observation": {
         "file": "docs/check-law-qavanin-browser-recheck-20261126.json",
@@ -1792,6 +1852,50 @@
           "reverifiedOnLatestObservation": true
         },
         "rawHttpBytesCaptured": false,
+        "rawResponseSha256": null,
+        "officialGazetteIssueBytesRetrieved": false,
+        "primarySourceVerified": false,
+        "humanReviewStatus": "pending",
+        "eventDateVersioningApproved": false,
+        "useInLegalAnswers": false
+      },
+      "latestConsolidatedMetadataObservation": {
+        "file": "docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json",
+        "observedAt": "2026-11-29",
+        "documentId": "11400475274213876131",
+        "sourceClass": "primary-official-qavanin-rendered-text-and-metadata-observation",
+        "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+        "directMetadataUrl": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131",
+        "textRendered": true,
+        "visibleTextLineRange": [
+          42,
+          119
+        ],
+        "metadataRendered": true,
+        "metadataVisibleLines": [
+          19,
+          34
+        ],
+        "originalAdoptionDateShown": "1355/04/16",
+        "amendmentLabelsShown": [
+          "الحاقی 11/08/1372",
+          "اصلاحی 02/06/1382",
+          "اصلاحی 13/08/1397",
+          "اصلاحی 29/01/1400",
+          "اصلاحی 30/03/1403"
+        ],
+        "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+        "article7BandsInRials": [
+          "less-than 780000000",
+          "780000000 through 3900000000",
+          "greater-than 3900000000"
+        ],
+        "officialGazetteNumberShown": "9210",
+        "officialGazettePublicationDateShown": "1355/05/19",
+        "originalPromulgationDateShown": "1355/05/09",
+        "originalEffectiveDateShown": "1355/06/04",
+        "latestStatusShown": "اصلاحي 1403/03/30",
+        "rawHttpResponseBytesCaptured": false,
         "rawResponseSha256": null,
         "officialGazetteIssueBytesRetrieved": false,
         "primarySourceVerified": false,
@@ -2141,5 +2245,7 @@
   "latest1372TextObservationFile": "docs/check-law-qavanin-direct-observation-20261129.json",
   "last1372MetadataReverificationAt": "2026-11-29",
   "lastConsolidatedTextObservationAt": "2026-11-29",
-  "latestConsolidatedTextObservationFile": "docs/check-law-qavanin-consolidated-recheck-20261129.json"
+  "latestConsolidatedTextObservationFile": "docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json",
+  "lastConsolidatedMetadataObservationAt": "2026-11-29",
+  "latestConsolidatedMetadataObservationFile": "docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json"
 }
