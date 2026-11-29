@@ -54,13 +54,13 @@
       "officialDocumentUrlCandidates": [
         {
           "url": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
-          "candidateStatus": "official-consolidated-text-rendered-2026-11-26-raw-bytes-not-captured",
+          "candidateStatus": "official-consolidated-text-and-metadata-rendered-2026-11-29-raw-bytes-not-captured",
           "documentId": "11400475274213876131",
           "sourceClass": "primary-official-qavanin",
           "discoverySource": "docs/check-law-source-handoff-20261026.json",
           "officialAttributeUrl": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131",
           "lastDirectFetchAt": "2026-11-29",
-          "lastDirectFetchResult": "Official Qavanin consolidated text and Attribute metadata pages both rendered on 2026-11-29; raw response bytes, SHA-256 and original Gazette issue bytes were not captured.",
+          "lastDirectFetchResult": "Official Qavanin consolidated TreeText page and Attribute metadata page both rendered on 2026-11-29; raw response bytes, SHA-256 and original Gazette issue bytes were not captured.",
           "originalGazetteNumberShown": "9210",
           "originalGazetteDateShown": "1355/05/19",
           "lastStatusShown": "اصلاحي 1403/03/30",
