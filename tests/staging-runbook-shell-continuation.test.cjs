@@ -20,7 +20,7 @@ test('isolated staging copy command uses one shell continuation per wrapped line
   const lines = match[1].split('\n');
   assert.equal(lines.length, 5, 'command must contain the executable and four explicit arguments');
   for (const [index, line] of lines.slice(0, 4).entries()) {
-    const trailing = line.match(/\\\\+$/)?.[0] || '';
+    const trailing = line.match(/\\+$/)?.[0] || '';
     assert.equal(trailing.length, 1, `line ${index + 1} must end in exactly one shell continuation backslash`);
   }
   const argumentsWithoutContinuations = lines.map((line, index) => index < 4 ? line.slice(0, -1).trimEnd() : line);
