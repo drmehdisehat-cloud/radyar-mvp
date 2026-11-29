@@ -29,6 +29,47 @@ test('fails closed on Windows instead of skipping ownership and mode checks', ()
     /requires POSIX ownership and mode checks/);
   assert.doesNotThrow(() => assertSupportedEvidencePlatform('linux'));
 });
+
+test('rejects a group-writable ancestor of the backup archive even when its hash matches', t => {
+  const f = fixture(t, 'dadyar-restore-writable-archive-parent-');
+  const unsafeParent = path.join(f.dir, 'shared-archive-parent');
+  fs.mkdirSync(unsafeParent, { mode: 0o770 });
+  fs.chmodSync(unsafeParent, 0o770);
+  const archive = path.join(unsafeParent, 'backup.tar.gz');
+  fs.renameSync(f.archive, archive);
+  fs.chmodSync(archive, 0o600);
+  assert.throws(() => assertRestoreEvidence({
+    ...f.args,
+    archive,
+    expectedArchiveSha256: sha(archive)
+  }), /archive parent directory must not be writable by group or other users/);
+});
+
+test('rejects a world-writable non-sticky ancestor of the restored root', t => {
+  const f = fixture(t, 'dadyar-restore-writable-root-parent-');
+  const unsafeParent = path.join(f.dir, 'shared-restore-parent');
+  fs.mkdirSync(unsafeParent, { mode: 0o777 });
+  fs.chmodSync(unsafeParent, 0o777);
+  const restoredRoot = path.join(unsafeParent, 'restored');
+  fs.mkdirSync(restoredRoot, { mode: 0o700 });
+  fs.chmodSync(restoredRoot, 0o700);
+  const marker = path.join(restoredRoot, 'index.html');
+  fs.writeFileSync(marker, 'synthetic restored marker');
+  assert.throws(() => assertRestoreEvidence({
+    ...f.args,
+    restoredRoot,
+    expectedMarkerSha256: sha(marker)
+  }), /restored root parent directory must not be writable by group or other users/);
+});
+
+test('accepts a root-owned sticky temporary ancestor without treating it as a trusted private directory', t => {
+  const stickyRoot = fs.lstatSync(os.tmpdir(), { bigint: true });
+  assert.equal(stickyRoot.uid, 0n);
+  assert.notEqual(stickyRoot.mode & 0o1000n, 0n);
+  const f = fixture(t, 'dadyar-restore-sticky-parent-');
+  const evidence = assertRestoreEvidence(f.args);
+  assert.equal(evidence.restore_proven, false);
+});
 test('rejects a group/world-readable backup archive even when its hash matches', t => {
   const f = fixture(t);
   fs.chmodSync(f.archive, 0o644);
