@@ -49,6 +49,9 @@ test('only the pinned checkout, setup-node and upload-artifact actions are permi
   assert.deepEqual(actions, [
     'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a',
     'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1',
-    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',
+    'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a',
+    'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1',
+    'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
   ]);
 });

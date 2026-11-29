@@ -18,6 +18,8 @@ jobs:
   build-public-preview:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    outputs:
+      artifact-id: ${{ steps.upload-public-preview.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
@@ -117,6 +119,7 @@ jobs:
           )
           node scripts/verify-public-preview-artifact.cjs "$archive" "$GITHUB_SHA"
       - name: Upload only public HTML and integrity manifest for review (not deployment)
+        id: upload-public-preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dadyar-public-preview-review-${{ github.sha }}
@@ -125,3 +128,62 @@ jobs:
             ${{ runner.temp }}/dadyar-preview-handoff/public/INTEGRITY.json
           if-no-files-found: error
           retention-days: 7
+
+  roundtrip-verify:
+    if: github.event_name == 'push'
+    needs: build-public-preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Download uploaded artifact by exact ID after upload completes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.build-public-preview.outputs.artifact-id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.run_id }}
+          path: ${{ runner.temp }}/dadyar-public-preview-roundtrip
+      - name: Verify exact downloaded public payload and recheck its manifest
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+          PAYLOAD_DIR: ${{ runner.temp }}/dadyar-public-preview-roundtrip
+        run: |
+          set -euo pipefail
+          node - "$PAYLOAD_DIR" <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const input = process.argv[2];
+          if (!path.isAbsolute(input) || path.resolve(input) !== input) throw new Error('roundtrip_path_not_canonical');
+          const root = fs.lstatSync(input);
+          if (!root.isDirectory() || root.isSymbolicLink()) throw new Error('roundtrip_root_not_regular_directory');
+          if (fs.realpathSync(input) !== input) throw new Error('roundtrip_root_realpath_mismatch');
+          (async () => {
+            const names = (await fs.promises.readdir(input)).sort();
+            if (JSON.stringify(names) !== JSON.stringify(['INTEGRITY.json', 'index.html'])) throw new Error('roundtrip_exact_file_allowlist_mismatch');
+            for (const name of names) {
+              const file = path.join(input, name);
+              const stat = fs.lstatSync(file);
+              if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size <= 0 || stat.size > 1024 * 1024) {
+                throw new Error('roundtrip_file_type_link_or_size_rejected:' + name);
+              }
+            }
+          })().catch(error => {
+            process.stderr.write('roundtrip_payload_rejected: ' + error.message + '\\n');
+            process.exitCode = 1;
+          });
+          NODE
+          archive="$RUNNER_TEMP/dadyar-public-preview-roundtrip.zip"
+          rm -f "$archive"
+          (
+            cd "$PAYLOAD_DIR"
+            zip -q -X "$archive" index.html INTEGRITY.json
+          )
+          node scripts/verify-public-preview-artifact.cjs "$archive" "$EXPECTED_COMMIT"
