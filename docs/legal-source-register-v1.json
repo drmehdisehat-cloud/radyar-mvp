@@ -1476,14 +1476,26 @@
         "useInLegalAnswers": false
       },
       "latestConsolidatedTextObservation": {
-        "file": "docs/check-law-qavanin-browser-recheck-20261126.json",
-        "observedAt": "2026-11-26",
-        "status": "official-consolidated-text-rendered-unhashed",
+        "file": "docs/check-law-qavanin-consolidated-recheck-20261129.json",
+        "observedAt": "2026-11-29",
+        "status": "official consolidated text rendered; current metadata and separate 1403 regulation retrieval returned transfer interstitial",
         "documentId": "11400475274213876131",
+        "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+        "textRendered": true,
         "visibleTextLineRange": [
           42,
-          113
+          119
         ],
+        "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+        "article7BandsInRials": [
+          "less-than 780/000/000",
+          "780/000/000 through 3/900/000/000",
+          "greater-than 3/900/000/000"
+        ],
+        "metadataAttempted": true,
+        "metadataRendered": false,
+        "separate1403RegulationTextAttempted": true,
+        "separate1403RegulationTextRendered": false,
         "rawHttpResponseBytesCaptured": false,
         "rawResponseSha256": null,
         "officialGazetteIssueBytesRetrieved": false,
@@ -1637,16 +1649,16 @@
         }
       ],
       "latestConsolidatedObservation": {
-        "file": "docs/check-law-qavanin-browser-recheck-20261126.json",
-        "observedAt": "2026-11-26",
-        "sourceClass": "primary-official-qavanin-browser-rendered-observation",
-        "status": "official-consolidated-text-rendered-unhashed",
+        "file": "docs/check-law-qavanin-consolidated-recheck-20261129.json",
+        "observedAt": "2026-11-29",
+        "sourceClass": "primary-official-qavanin-rendered-observation-only",
+        "status": "official consolidated text rendered; current metadata and separate 1403 regulation retrieval returned transfer interstitial",
         "documentId": "11400475274213876131",
         "textRendered": true,
-        "metadataRendered": true,
+        "metadataRendered": false,
         "visibleTextLineRange": [
           42,
-          113
+          119
         ],
         "originalAdoptionDateShown": "1355/04/16",
         "amendmentLabelsShown": [
@@ -1667,7 +1679,18 @@
         "primarySourceVerified": false,
         "humanReviewStatus": "pending",
         "eventDateVersioningApproved": false,
-        "useInLegalAnswers": false
+        "useInLegalAnswers": false,
+        "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+        "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+        "article7BandsInRials": [
+          "less-than 780/000/000",
+          "780/000/000 through 3/900/000/000",
+          "greater-than 3/900/000/000"
+        ],
+        "metadataAttempted": true,
+        "separate1403RegulationTextAttempted": true,
+        "separate1403RegulationTextRendered": false,
+        "rawHttpResponseBytesCaptured": false
       },
       "latest1403Observation": {
         "file": "docs/check-law-qavanin-browser-recheck-20261126.json",
@@ -2116,5 +2139,7 @@
   "latestDirectObservationFile": "docs/check-law-qavanin-direct-observation-20261128.json",
   "last1372TextObservationAt": "2026-11-29",
   "latest1372TextObservationFile": "docs/check-law-qavanin-direct-observation-20261129.json",
-  "last1372MetadataReverificationAt": "2026-11-29"
+  "last1372MetadataReverificationAt": "2026-11-29",
+  "lastConsolidatedTextObservationAt": "2026-11-29",
+  "latestConsolidatedTextObservationFile": "docs/check-law-qavanin-consolidated-recheck-20261129.json"
 }
