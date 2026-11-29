@@ -25,9 +25,9 @@ test('isolated staging copy command uses one shell continuation per wrapped line
   }
   const argumentsWithoutContinuations = lines.map((line, index) => index < 4 ? line.slice(0, -1).trimEnd() : line);
   assert.equal(argumentsWithoutContinuations[0].trim(), 'node scripts/stage-preview-isolated.cjs');
-  assert.match(argumentsWithoutContinuations[1], /TRUSTED-CHECKOUT\\/dadyar-preview\\/index\\.html$/);
-  assert.match(argumentsWithoutContinuations[2], /ISOLATED-STAGING-ROOT$/);
-  assert.match(argumentsWithoutContinuations[3], /PRODUCTION-DOCUMENT-ROOT$/);
+  assert.ok(argumentsWithoutContinuations[1].endsWith('/TRUSTED-CHECKOUT/dadyar-preview/index.html'));
+  assert.ok(argumentsWithoutContinuations[2].endsWith('ISOLATED-STAGING-ROOT'));
+  assert.ok(argumentsWithoutContinuations[3].endsWith('PRODUCTION-DOCUMENT-ROOT'));
   assert.equal(argumentsWithoutContinuations[4], '  EXPECTED_REVIEWED_GIT_BLOB_SHA1', 'final argument must not continue onto another command');
 
   const syntax = spawnSync('bash', ['-n'], { input: lines.join('\n') + '\n', encoding: 'utf8' });
