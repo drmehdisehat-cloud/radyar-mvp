@@ -168,3 +168,7 @@ The evidence checker now rejects a backup archive or restored-root directory tha
 ### Minimum owner access bits (read-only verifier)
 
 On POSIX, the restored-root directory must be owned by root or the service user, grant that owner read and execute access (at least 0500), and deny all group/other access and special bits. The archive must be owner-readable (at least 0400), owner-owned by root/service, and deny all group/other access and special bits. The selected restored marker must be owner-readable and must not be group/world-writable; a 0644 marker is permitted only while its containing restore root remains private. The verifier checks these minimum access bits before opening each evidence file and compares the path snapshot with the opened descriptor snapshot. Do not relax these checks to accommodate a host permission model; request an isolated account or provider-managed restore environment instead.
+
+### Supported host platform
+
+The restore evidence verifier requires POSIX ownership and permission semantics. Windows is explicitly unsupported and the verifier must stop before reading evidence; it must never treat unavailable ACL checks as successful privacy checks. Use a Linux/POSIX isolated restore host for evidence collection. This is a verifier limitation, not evidence that any backup has been restored.
