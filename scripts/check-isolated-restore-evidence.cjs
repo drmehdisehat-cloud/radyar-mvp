@@ -73,6 +73,43 @@ function sameEvidenceSnapshot(a, b) {
     a.uid === b.uid && a.gid === b.gid && a.size === b.size &&
     a.nlink === b.nlink && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
 }
+function snapshotTrustedDirectoryChain(target, label, includeTarget = false) {
+  let current = includeTarget ? path.resolve(target) : path.dirname(path.resolve(target));
+  const snapshots = [];
+  while (true) {
+    const stat = fs.lstatSync(current, { bigint: true });
+    if (stat.isSymbolicLink() || !stat.isDirectory()) {
+      throw Error(label + ' parent path must contain only real directories');
+    }
+    assertTrustedOwner(stat, label + ' parent directory');
+    const mode = stat.mode & 0o7777n;
+    const writableByGroupOrOther = (mode & 0o022n) !== 0n;
+    const trustedStickyRootDirectory = stat.uid === 0n && (mode & 0o1000n) !== 0n;
+    if (writableByGroupOrOther && !trustedStickyRootDirectory) {
+      throw Error(label + ' parent directory must not be writable by group or other users');
+    }
+    snapshots.push({
+      path: current,
+      dev: stat.dev,
+      ino: stat.ino,
+      mode: stat.mode,
+      uid: stat.uid,
+      gid: stat.gid
+    });
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return snapshots;
+}
+function sameDirectoryChain(first, second) {
+  return first.length === second.length && first.every((entry, index) => {
+    const other = second[index];
+    return entry.path === other.path && entry.dev === other.dev &&
+      entry.ino === other.ino && entry.mode === other.mode &&
+      entry.uid === other.uid && entry.gid === other.gid;
+  });
+}
 const ALLOWED_EVIDENCE_FIELDS = new Set([
   'archive',
   'restoredRoot',
@@ -101,6 +138,15 @@ function assertRestoreEvidence(input) {
   const root = canonicalPath(restoredRoot, 'restored root');
   const productionRoot = canonicalPath(productionDocumentRoot, 'production document root');
   const checkoutRoot = canonicalPath(REPO_ROOT, 'Git checkout root');
+  const directoryChainsBefore = [
+    { path: archivePath, label: 'archive', includeTarget: false },
+    { path: root, label: 'restored root', includeTarget: true },
+    { path: productionRoot, label: 'production document root', includeTarget: true },
+    { path: checkoutRoot, label: 'Git checkout root', includeTarget: true }
+  ].map(item => ({
+    ...item,
+    snapshots: snapshotTrustedDirectoryChain(item.path, item.label, item.includeTarget)
+  }));
   if (!fs.statSync(productionRoot).isDirectory()) throw Error('production document root must be a directory');
   const restoredRootStatBefore = fs.lstatSync(root, { bigint: true });
   if (!restoredRootStatBefore.isDirectory() || restoredRootStatBefore.isSymbolicLink()) {
@@ -166,6 +212,12 @@ function assertRestoreEvidence(input) {
     throw Error('restored root changed while evidence was read');
   }
   assertPrivateOwnedPath(restoredRootStatAfter, 'restored root');
+  for (const item of directoryChainsBefore) {
+    const snapshotsAfter = snapshotTrustedDirectoryChain(item.path, item.label, item.includeTarget);
+    if (!sameDirectoryChain(item.snapshots, snapshotsAfter)) {
+      throw Error(item.label + ' parent directories changed while evidence was read');
+    }
+  }
   if (archiveEvidence.stat.dev === markerEvidence.stat.dev &&
       archiveEvidence.stat.ino === markerEvidence.stat.ino) {
     throw Error('restored marker must not be a hard link to archive');
