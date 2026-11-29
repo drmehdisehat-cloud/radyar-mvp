@@ -61,7 +61,7 @@ test('new official-page observations remain non-authorizing until raw bytes, Gaz
   assert.equal(candidate1372.latestTextObservation.observedAt, '2026-11-25');
   assert.equal(candidate1372.latestMetadataObservation.observedAt, '2026-11-25');
   assert.equal(candidate1372.useInLegalAnswers, false);
-  assert.equal(candidate1403.latestMetadataObservation.observedAt, '2026-11-26');
+  assert.equal(candidate1403.latestMetadataObservation.observedAt, '2026-11-29');
   assert.equal(candidate1403.latestTextObservation.observedAt, '2026-11-26');
   assert.equal(candidate1403.latestRecheck.textPageRendered, true);
   assert.deepEqual(candidate1403.latestRecheck.chequeArticle7TableLines, [787, 793]);
