@@ -165,15 +165,20 @@ jobs:
           const root = fs.lstatSync(input);
           if (!root.isDirectory() || root.isSymbolicLink()) throw new Error('roundtrip_root_not_regular_directory');
           if (fs.realpathSync(input) !== input) throw new Error('roundtrip_root_realpath_mismatch');
-          const names = fs.readdirSync(input).sort();
-          if (JSON.stringify(names) !== JSON.stringify(['INTEGRITY.json', 'index.html'])) throw new Error('roundtrip_exact_file_allowlist_mismatch');
-          for (const name of names) {
-            const file = path.join(input, name);
-            const stat = fs.lstatSync(file);
-            if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size <= 0 || stat.size > 1024 * 1024) {
-              throw new Error('roundtrip_file_type_link_or_size_rejected:' + name);
+          (async () => {
+            const names = (await fs.promises.readdir(input)).sort();
+            if (JSON.stringify(names) !== JSON.stringify(['INTEGRITY.json', 'index.html'])) throw new Error('roundtrip_exact_file_allowlist_mismatch');
+            for (const name of names) {
+              const file = path.join(input, name);
+              const stat = fs.lstatSync(file);
+              if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size <= 0 || stat.size > 1024 * 1024) {
+                throw new Error('roundtrip_file_type_link_or_size_rejected:' + name);
+              }
             }
-          }
+          })().catch(error => {
+            process.stderr.write('roundtrip_payload_rejected: ' + error.message + '\\n');
+            process.exitCode = 1;
+          });
           NODE
           archive="$RUNNER_TEMP/dadyar-public-preview-roundtrip.zip"
           rm -f "$archive"
