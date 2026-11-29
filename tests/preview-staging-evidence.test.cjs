@@ -81,6 +81,87 @@ function makeZip(entries, options = {}) {
   return Buffer.concat([...localRecords, centralBytes, end]);
 }
 
+function makeTarBytes(content = Buffer.from('synthetic backup payload\n')) {
+  const body = Buffer.from(content);
+  const header = Buffer.alloc(512);
+  function writeText(value, offset, length) {
+    Buffer.from(value, 'ascii').copy(header, offset, 0, length);
+  }
+  function writeOctal(value, offset, length) {
+    writeText(value.toString(8).padStart(length - 1, '0') + '\0', offset, length);
+  }
+  writeText('synthetic-backup.txt', 0, 100);
+  writeOctal(0o644, 100, 8);
+  writeOctal(0, 108, 8);
+  writeOctal(0, 116, 8);
+  writeOctal(body.length, 124, 12);
+  writeOctal(0, 136, 12);
+  header.fill(0x20, 148, 156);
+  writeText('0', 156, 1);
+  writeText('ustar\0', 257, 6);
+  writeText('00', 263, 2);
+  let checksum = 0;
+  for (const byte of header) checksum += byte;
+  writeText(checksum.toString(8).padStart(6, '0') + '\0 ', 148, 8);
+  const paddedBody = Buffer.alloc(Math.ceil(body.length / 512) * 512);
+  body.copy(paddedBody);
+  return Buffer.concat([header, paddedBody, Buffer.alloc(1024)]);
+}
+function makeTarBytesWithEntries(entries) {
+  const parts = [];
+  for (const entry of entries) {
+    const body = Buffer.from(entry.content || '');
+    const header = Buffer.alloc(512);
+    function writeText(value, offset, length) {
+      Buffer.from(value, 'utf8').copy(header, offset, 0, length);
+    }
+    function writeOctal(value, offset, length) {
+      writeText(value.toString(8).padStart(length - 1, '0') + '\0', offset, length);
+    }
+    writeText(entry.name, 0, 100);
+    writeOctal(0o644, 100, 8);
+    writeOctal(0, 108, 8);
+    writeOctal(0, 116, 8);
+    writeOctal(body.length, 124, 12);
+    writeOctal(0, 136, 12);
+    header.fill(0x20, 148, 156);
+    writeText(entry.typeflag || '0', 156, 1);
+    if (entry.linkname) writeText(entry.linkname, 157, 100);
+    writeText('ustar\0', 257, 6);
+    writeText('00', 263, 2);
+    let checksum = 0;
+    for (const byte of header) checksum += byte;
+    writeText(checksum.toString(8).padStart(6, '0') + '\0 ', 148, 8);
+    const paddedBody = Buffer.alloc(Math.ceil(body.length / 512) * 512);
+    body.copy(paddedBody);
+    parts.push(header, paddedBody);
+  }
+  return Buffer.concat([...parts, Buffer.alloc(1024)]);
+}
+function rewriteTarHeaderSize(bytes, size, offset = 0) {
+  const archive = Buffer.from(bytes);
+  const header = archive.subarray(offset, offset + 512);
+  header.fill(0, 124, 136);
+  Buffer.from(size.toString(8).padStart(11, '0') + '\0', 'ascii').copy(header, 124);
+  header.fill(0x20, 148, 156);
+  let checksum = 0;
+  for (let index = 0; index < 512; index += 1) checksum += header[index];
+  Buffer.from(checksum.toString(8).padStart(6, '0') + '\0 ', 'ascii').copy(header, 148);
+  return archive;
+}
+function makePaxRecord(key, value) {
+  const payload = key + '=' + value + '\n';
+  let length = Buffer.byteLength(payload, 'utf8') + 2;
+  while (true) {
+    const record = Buffer.from(String(length) + ' ' + payload, 'utf8');
+    if (record.length === length) return record;
+    length = record.length;
+  }
+}
+function makeTarGz(content) {
+  return zlib.gzipSync(makeTarBytes(content));
+}
+
 function makeFixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-restore-evidence-'));
   const production = path.join(root, 'production');
@@ -97,7 +178,8 @@ function makeFixture() {
   const integrityPath = path.join(destination, 'INTEGRITY.json');
   const sourceCommit = 'a'.repeat(40);
   const html = '<!doctype html><html lang="fa" dir="rtl"><title>synthetic</title></html>\n';
-  fs.writeFileSync(backupPath, 'synthetic backup archive bytes');
+  const backupBytes = makeTarGz(Buffer.from('synthetic backup payload\\n'));
+  fs.writeFileSync(backupPath, backupBytes);
   fs.writeFileSync(sentinelPath, 'restored into isolated staging only\n');
   fs.writeFileSync(artifactPath, 'synthetic preview artifact bytes');
   fs.writeFileSync(htmlPath, html);
@@ -135,9 +217,20 @@ function makeFixture() {
   const payload = {
     schemaVersion: 1,
     sourceCommit,
-    environment: { kind: 'isolated-staging', stagingRoot: staging, productionDocumentRoot: production, repositoryRoot: repository },
+    environment: {
+      kind: 'isolated-staging', stagingRoot: staging, productionDocumentRoot: production, repositoryRoot: repository,
+      isolation: {
+        mechanism: 'container',
+        stagingBoundaryFingerprint: 'd'.repeat(64),
+        productionBoundaryFingerprint: 'e'.repeat(64),
+        productionFilesystemAccess: 'none',
+        productionDatabaseAccess: 'none'
+      }
+    },
     backup: {
       archivePath: backupPath,
+      archiveFormat: 'tar.gz',
+      archiveBytes: fs.statSync(backupPath).size,
       sha256: hash(fs.readFileSync(backupPath)),
       restoreRoot: restore,
       sentinelPath,
@@ -166,6 +259,8 @@ function makeFixture() {
   }
   resign();
   const options = {
+    expectedSourceCommit: sourceCommit,
+    expectedPreviewArtifactSha256: hash(fs.readFileSync(artifactPath)),
     operatorPublicKeyPath: operatorPublicPath,
     operatorFingerprint: publicKeyFingerprint(operator.publicKey),
     reviewerPublicKeyPath: reviewerPublicPath,
@@ -177,11 +272,46 @@ function makeFixture() {
     cleanup() { fs.rmSync(root, { recursive: true, force: true }); }
   };
 }
+test('stale signed evidence from a previous commit is rejected against the exact current target commit', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  f.payload.sourceCommit = 'd'.repeat(40);
+  f.resign();
+  await assert.rejects(
+    () => verifyEvidence(f.evidence, f.options),
+    /source_commit_does_not_match_expected/
+  );
+});
+
+test('the CI artifact digest is pinned before any evidence-supplied path is opened', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  f.payload.backup.archivePath = path.join(f.root, 'missing-backup.tar');
+  f.options.expectedPreviewArtifactSha256 = 'f'.repeat(64);
+  await assert.rejects(
+    () => verifyEvidence(f.evidence, f.options),
+    /preview_artifact_sha256_does_not_match_expected/
+  );
+});
+
+test('staging verifier CLI and runbook require trusted expected commit and artifact digest', () => {
+  const verifier = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-preview-staging-evidence.cjs'), 'utf8');
+  const runbook = fs.readFileSync(path.join(__dirname, '..', 'docs', 'preview-staging-restore-runbook.md'), 'utf8');
+  for (const required of ['expectedSourceCommit', 'expectedPreviewArtifactSha256']) {
+    assert.ok(verifier.includes(required), 'verifier must require: ' + required);
+  }
+  for (const required of ['--expected-source-commit', '--expected-preview-artifact-sha256']) {
+    assert.ok(verifier.includes(required), 'verifier CLI must expose: ' + required);
+    assert.ok(runbook.includes(required), 'runbook must document: ' + required);
+  }
+});
+
 test('signed restore and staging evidence passes only for isolated, hash-matched preview files', async t => {
   const f = makeFixture(); t.after(f.cleanup);
   const result = await verifyEvidence(f.evidence, f.options);
   assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
   assert.equal(result.keyFingerprintsPinned, true);
+  assert.equal(result.environmentIsolationAttested, true);
+  assert.equal(result.environmentIsolationIndependentlyVerified, false);
+  assert.equal(result.environmentIsolationMechanism, 'container');
   assert.equal(result.signerIdentityIndependentlyVerified, false);
   assert.equal(result.restoreOperationIndependentlyVerified, false);
   assert.equal(result.deploymentAuthorized, false);
@@ -206,6 +336,7 @@ test('preview artifact ZIP with different HTML is rejected even when its archive
   ]);
   fs.writeFileSync(f.artifactPath, zip);
   f.payload.previewArtifact.sha256 = hash(zip);
+  f.options.expectedPreviewArtifactSha256 = f.payload.previewArtifact.sha256;
   f.resign();
   await assert.rejects(
     () => verifyEvidence(f.evidence, f.options),
@@ -221,6 +352,7 @@ test('preview artifact ZIP rejects an unexpected member', async t => {
   ]);
   fs.writeFileSync(f.artifactPath, zip);
   f.payload.previewArtifact.sha256 = hash(zip);
+  f.options.expectedPreviewArtifactSha256 = f.payload.previewArtifact.sha256;
   f.resign();
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /preview_artifact_member_set_mismatch/);
 });
@@ -232,6 +364,7 @@ test('preview artifact ZIP rejects a symlink member', async t => {
   ]);
   fs.writeFileSync(f.artifactPath, zip);
   f.payload.previewArtifact.sha256 = hash(zip);
+  f.options.expectedPreviewArtifactSha256 = f.payload.previewArtifact.sha256;
   f.resign();
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /preview_artifact_member_not_regular_file/);
 });
@@ -262,9 +395,210 @@ test('invalid attestation is rejected before any evidence-supplied path is opene
     /operator_signature_invalid/
   );
 });
+test('a non-archive file with a valid signed digest is rejected as a backup', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  fs.writeFileSync(f.backupPath, 'synthetic backup archive bytes');
+  f.payload.backup.archiveBytes = fs.statSync(f.backupPath).size;
+  f.payload.backup.sha256 = hash(fs.readFileSync(f.backupPath));
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_gzip_magic_invalid/);
+});
+test('a gzip stream that does not contain a POSIX tar archive is rejected', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const invalid = zlib.gzipSync(Buffer.from('not a tar archive'));
+  fs.writeFileSync(f.backupPath, invalid);
+  f.payload.backup.archiveBytes = invalid.length;
+  f.payload.backup.sha256 = hash(invalid);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_terminator_invalid|backup_archive_tar_header_invalid|backup_archive_tar_block_truncated/);
+});
+test('a gzip backup with a corrupted trailer is rejected even when its new digest is signed', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const corrupted = Buffer.from(fs.readFileSync(f.backupPath));
+  corrupted[corrupted.length - 1] ^= 0x01;
+  fs.writeFileSync(f.backupPath, corrupted);
+  f.payload.backup.archiveBytes = corrupted.length;
+  f.payload.backup.sha256 = hash(corrupted);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_container_invalid/);
+});
+test('a raw POSIX tar backup is accepted when the host confirms that exact format', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytes(Buffer.from('synthetic raw tar payload\n'));
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  const result = await verifyEvidence(f.evidence, f.options);
+  assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
+  assert.equal(result.restoreOperationIndependentlyVerified, false);
+});
+test('POSIX tar scanner validates every member and accepts an in-root symlink', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/account/cheque.txt', content: 'synthetic cheque' },
+    { name: 'home/account/public/link', typeflag: '2', linkname: '../cheque.txt' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  const result = await verifyEvidence(f.evidence, f.options);
+  assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
+});
+test('tar directory entries may contain ordinary descendants without ambiguity', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/', typeflag: '5' },
+    { name: 'home/account/', typeflag: '5' },
+    { name: 'home/account/cheque.txt', content: 'synthetic cheque' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  const result = await verifyEvidence(f.evidence, f.options);
+  assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
+});
+
+test('tar member cannot traverse an earlier in-root symlink', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/account/cheque.txt', content: 'synthetic cheque' },
+    { name: 'home/account/public/link', typeflag: '2', linkname: '../cheque.txt' },
+    { name: 'home/account/public/link/child.txt', content: 'must not be written through a link' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_member_parent_not_directory/);
+});
+
+test('tar member cannot replace a path that already has descendants', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/account/public/child.txt', content: 'synthetic child' },
+    { name: 'home/account/public', typeflag: '2', linkname: '../cheque.txt' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_non_directory_conflicts_with_descendant/);
+});
+
+test('tar paths that normalize to the same destination are rejected', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/account/./cheque.txt', content: 'first synthetic version' },
+    { name: 'home/account/cheque.txt', content: 'second synthetic version' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_duplicate_member_path/);
+});
+
+test('a later tar member with a bad checksum is rejected', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'first.txt', content: 'one' },
+    { name: 'second.txt', content: 'two' }
+  ]);
+  archive[1024 + 148] ^= 1;
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_checksum_invalid/);
+});
+test('tar header fields reject non-zero bytes after a NUL terminator', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([{ name: 'safe.txt\0../outside.txt', content: 'synthetic' }]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_name_invalid/);
+});
+test('tar member paths cannot escape the archive root', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([{ name: '../outside.txt', content: 'synthetic' }]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_member_path_invalid/);
+});
+test('tar symlink targets cannot escape the archive root', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'home/account/public/link', typeflag: '2', linkname: '../../../../outside' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_link_target_invalid/);
+});
+test('PAX path overrides cannot escape the archive root', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = makeTarBytesWithEntries([
+    { name: 'PaxHeaders/entry', typeflag: 'x', content: makePaxRecord('path', '../outside.txt') },
+    { name: 'safe.txt', content: 'synthetic' }
+  ]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_pax_path_invalid/);
+});
+test('tar entries cannot claim more data than the archive contains', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const archive = rewriteTarHeaderSize(makeTarBytesWithEntries([{ name: 'truncated.txt', content: 'x' }]), 2048);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_member_truncated/);
+});
+test('non-zero archive content after the tar terminator is rejected', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const valid = makeTarBytesWithEntries([{ name: 'one.txt', content: 'one' }]);
+  const prefix = valid.subarray(0, valid.length - 1024);
+  const archive = Buffer.concat([prefix, Buffer.alloc(1024), Buffer.alloc(512, 0x41), Buffer.alloc(1024)]);
+  fs.writeFileSync(f.backupPath, archive);
+  f.payload.backup.archiveFormat = 'tar';
+  f.payload.backup.archiveBytes = archive.length;
+  f.payload.backup.sha256 = hash(archive);
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_tar_data_after_terminator/);
+});
+test('backup archive byte count must match the actual file before it is accepted', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  f.payload.backup.archiveBytes += 1;
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_size_mismatch/);
+});
 test('tampered backup archive is rejected', async t => {
   const f = makeFixture(); t.after(f.cleanup);
   fs.appendFileSync(f.backupPath, 'tamper');
+  f.payload.backup.archiveBytes = fs.statSync(f.backupPath).size;
+  f.resign();
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /backup_archive_sha256_mismatch/);
 });
 test('tampered destination file is rejected', async t => {
@@ -318,6 +652,24 @@ test('hard-linked restore sentinel is rejected even when its bytes match', async
   fs.linkSync(external, f.sentinelPath);
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /restore_sentinel_hardlink_forbidden/);
 });
+test('empty restore sentinel is rejected even when its empty-file hash is correctly signed', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  fs.writeFileSync(f.sentinelPath, Buffer.alloc(0));
+  f.payload.backup.sentinelSha256 = hash(Buffer.alloc(0));
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /restore_sentinel_size_invalid/);
+});
+
+test('restore sentinel must use the documented fixed filename', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  const renamed = path.join(f.restore, 'operator-note.txt');
+  fs.renameSync(f.sentinelPath, renamed);
+  f.payload.backup.sentinelPath = renamed;
+  f.payload.backup.sentinelSha256 = hash(fs.readFileSync(renamed));
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /restore_sentinel_name_invalid/);
+});
+
 test('restore tree outside the isolated staging root is rejected', async t => {
   const f = makeFixture(); t.after(f.cleanup);
   f.payload.backup.restoreRoot = f.production;
@@ -382,6 +734,7 @@ test('pull_request merge-SHA artifact is not eligible for staging', async t => {
   ]);
   fs.writeFileSync(f.artifactPath, updatedArtifact);
   f.payload.previewArtifact.sha256 = hash(updatedArtifact);
+  f.options.expectedPreviewArtifactSha256 = f.payload.previewArtifact.sha256;
   f.resign();
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /destination_manifest_source_commit_mismatch/);
 });
@@ -398,6 +751,7 @@ test('review artifact cannot claim deployment readiness', async t => {
   ]);
   fs.writeFileSync(f.artifactPath, updatedArtifact);
   f.payload.previewArtifact.sha256 = hash(updatedArtifact);
+  f.options.expectedPreviewArtifactSha256 = f.payload.previewArtifact.sha256;
   f.resign();
   await assert.rejects(() => verifyEvidence(f.evidence, f.options), /review_artifact_release_boundary_invalid/);
 });
@@ -423,6 +777,9 @@ test('IranHost restore handoff confirms the account panel and archive format bef
   }
   assert.match(section, /Complete/);
   assert.match(section, /۱۴۰٫۳۸ مگابایت/);
+  for (const required of ['tar.gz', 'POSIX ustar', 'archiveFormat', 'archiveBytes', 'مسیرهای تکراری پس از نرمال‌سازی']) {
+    assert.ok(runbook.includes(required), 'restore runbook must document archive validation: ' + required);
+  }
 });
 
 
@@ -535,4 +892,57 @@ test('restore evidence accepts a valid explicit timezone offset and compares its
   f.resign();
   const result = await verifyEvidence(f.evidence, f.options);
   assert.equal(result.status, 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED');
+});
+
+
+test('signed evidence rejects missing or unsupported OS-level isolation metadata', async t => {
+  const f = makeFixture(); t.after(f.cleanup);
+  delete f.payload.environment.isolation;
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /environment_fields_mismatch/);
+  f.payload.environment.isolation = {
+    mechanism: 'shared-document-root',
+    stagingBoundaryFingerprint: 'd'.repeat(64),
+    productionBoundaryFingerprint: 'e'.repeat(64),
+    productionFilesystemAccess: 'none',
+    productionDatabaseAccess: 'none'
+  };
+  f.resign();
+  await assert.rejects(() => verifyEvidence(f.evidence, f.options), /environment_isolation_mechanism_unsupported/);
+});
+
+test('signed evidence rejects equal isolation boundaries and any staging access to production', async t => {
+  const cases = [
+    { mutate: isolation => { isolation.productionBoundaryFingerprint = isolation.stagingBoundaryFingerprint; }, expected: /environment_isolation_boundaries_must_differ/ },
+    { mutate: isolation => { isolation.productionFilesystemAccess = 'read-only'; }, expected: /staging_production_filesystem_access_forbidden/ },
+    { mutate: isolation => { isolation.productionDatabaseAccess = 'read-only'; }, expected: /staging_production_database_access_forbidden/ },
+    { mutate: isolation => { isolation.stagingBoundaryFingerprint = 'not-a-fingerprint'; }, expected: /environment_isolation_fingerprint_invalid/ }
+  ];
+  for (const item of cases) {
+    const f = makeFixture();
+    try {
+      item.mutate(f.payload.environment.isolation);
+      f.resign();
+      await assert.rejects(() => verifyEvidence(f.evidence, f.options), item.expected);
+    } finally {
+      f.cleanup();
+    }
+  }
+});
+
+test('restore runbook requires signed OS-boundary fingerprints and zero production access', () => {
+  const runbook = fs.readFileSync(path.join(__dirname, '..', 'docs', 'preview-staging-restore-runbook.md'), 'utf8');
+  for (const required of [
+    'stagingBoundaryFingerprint',
+    'productionBoundaryFingerprint',
+    'productionFilesystemAccess',
+    'productionDatabaseAccess',
+    'dedicated-os-user',
+    'container',
+    'separate-vm',
+    'environmentIsolationIndependentlyVerified',
+    'عمداً false می‌ماند'
+  ]) {
+    assert.ok(runbook.includes(required), 'restore runbook must document: ' + required);
+  }
 });

@@ -97,6 +97,8 @@ function readRegularFileNoFollow(filePath, label, encoding = null, maxBytes = nu
 
 
 const MAX_PREVIEW_ARCHIVE_BYTES = 10 * 1024 * 1024;
+const MAX_BACKUP_ARCHIVE_BYTES = 10 * 1024 * 1024 * 1024;
+const MAX_BACKUP_UNCOMPRESSED_BYTES = 20 * 1024 * 1024 * 1024;
 const MAX_PREVIEW_MEMBER_BYTES = 2 * 1024 * 1024;
 const CRC32_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -220,6 +222,288 @@ function readPreviewZipMembers(bytes) {
   return members;
 }
 
+
+function readTarFieldText(field, label) {
+  const end = field.indexOf(0);
+  if (end >= 0 && field.subarray(end).some(byte => byte !== 0)) {
+    fail((label || 'backup_archive_tar_field') + '_invalid');
+  }
+  return field.subarray(0, end < 0 ? field.length : end).toString('utf8');
+}
+function validateTarMemberPath(value, label = 'backup_archive_tar_member_path') {
+  if (typeof value !== 'string' || value.length === 0 || Buffer.byteLength(value, 'utf8') > 4096 ||
+      value.startsWith('/') || value.includes('\\') || value.includes('\0') || /^[A-Za-z]:/.test(value) ||
+      value.split('/').includes('..')) {
+    fail(label + '_invalid');
+  }
+  const normalized = path.posix.normalize(value);
+  if (normalized === '..' || normalized.startsWith('../') || normalized.startsWith('/')) {
+    fail(label + '_invalid');
+  }
+  return normalized;
+}
+function validateTarLinkTarget(value, memberPath, typeflag) {
+  if (typeof value !== 'string' || value.length === 0 || Buffer.byteLength(value, 'utf8') > 4096 ||
+      value.startsWith('/') || value.includes('\\') || value.includes('\0') || /^[A-Za-z]:/.test(value)) {
+    fail('backup_archive_tar_link_target_invalid');
+  }
+  const resolved = typeflag === '1'
+    ? path.posix.normalize(value)
+    : path.posix.normalize(path.posix.join(path.posix.dirname(memberPath), value));
+  if (resolved === '..' || resolved.startsWith('../') || resolved.startsWith('/')) {
+    fail('backup_archive_tar_link_target_invalid');
+  }
+}
+function parseTarOctal(field, label) {
+  const raw = field.toString('ascii');
+  const nul = raw.indexOf('\0');
+  const value = (nul < 0 ? raw : raw.slice(0, nul)).trim();
+  if (!value) return 0;
+  if (!/^[0-7]+$/.test(value)) fail(label + '_invalid');
+  const parsed = Number.parseInt(value, 8);
+  if (!Number.isSafeInteger(parsed)) fail(label + '_invalid');
+  return parsed;
+}
+function validateTarHeader(header) {
+  if (!Buffer.isBuffer(header) || header.length !== 512 ||
+      !header.subarray(257, 263).equals(Buffer.from('ustar\0', 'binary')) ||
+      !header.subarray(263, 265).equals(Buffer.from('00', 'ascii'))) {
+    fail('backup_archive_tar_header_invalid');
+  }
+  const checksumText = header.subarray(148, 156).toString('ascii').replace(/\0/g, ' ').trim();
+  if (!/^[0-7]{1,7}$/.test(checksumText)) fail('backup_archive_tar_checksum_invalid');
+  let checksum = 0;
+  for (let index = 0; index < 512; index += 1) {
+    checksum += index >= 148 && index < 156 ? 32 : header[index];
+  }
+  if (checksum !== Number.parseInt(checksumText, 8)) fail('backup_archive_tar_checksum_invalid');
+
+  const name = readTarFieldText(header.subarray(0, 100), 'backup_archive_tar_name');
+  const prefix = readTarFieldText(header.subarray(345, 500), 'backup_archive_tar_prefix');
+  if (!name) fail('backup_archive_tar_member_path_invalid');
+  const memberPath = validateTarMemberPath(prefix ? prefix + '/' + name : name);
+  const typeflag = header[156] === 0 ? '0' : String.fromCharCode(header[156]);
+  if (!['0', '1', '2', '3', '4', '5', '6', '7', 'x', 'g'].includes(typeflag)) {
+    fail('backup_archive_tar_type_unsupported');
+  }
+  const size = parseTarOctal(header.subarray(124, 136), 'backup_archive_tar_size');
+  const linkname = readTarFieldText(header.subarray(157, 257), 'backup_archive_tar_linkname');
+  if ((typeflag === '1' || typeflag === '2') && !linkname) fail('backup_archive_tar_link_target_invalid');
+  if (['1', '2', '3', '4', '5', '6'].includes(typeflag) && size !== 0) {
+    fail('backup_archive_tar_non_regular_member_size_invalid');
+  }
+  if (['3', '4', '6'].includes(typeflag)) fail('backup_archive_tar_special_file_forbidden');
+  return { memberPath, size, typeflag, linkname };
+}
+function parsePaxRecords(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length < 1 || bytes.length > 1024 * 1024) {
+    fail('backup_archive_tar_pax_size_invalid');
+  }
+  const records = Object.create(null);
+  let offset = 0;
+  while (offset < bytes.length) {
+    const space = bytes.indexOf(0x20, offset);
+    if (space < 0) fail('backup_archive_tar_pax_record_invalid');
+    const lengthText = bytes.subarray(offset, space).toString('ascii');
+    if (!/^[1-9][0-9]*$/.test(lengthText)) fail('backup_archive_tar_pax_record_invalid');
+    const recordLength = Number(lengthText);
+    const end = offset + recordLength;
+    if (!Number.isSafeInteger(recordLength) || recordLength <= space - offset + 2 ||
+        end > bytes.length || bytes[end - 1] !== 0x0a) {
+      fail('backup_archive_tar_pax_record_invalid');
+    }
+    const record = bytes.subarray(space + 1, end - 1).toString('utf8');
+    const equals = record.indexOf('=');
+    if (equals < 1) fail('backup_archive_tar_pax_record_invalid');
+    const key = record.slice(0, equals);
+    const value = record.slice(equals + 1);
+    if (key === 'path') validateTarMemberPath(value, 'backup_archive_tar_pax_path');
+    if (key === 'linkpath' && (value.length === 0 || value.length > 4096 ||
+        value.startsWith('/') || value.includes('\\') || value.includes('\0') || /^[A-Za-z]:/.test(value))) {
+      fail('backup_archive_tar_pax_linkpath_invalid');
+    }
+    if (key === 'size' && (!/^[0-9]+$/.test(value) ||
+        !Number.isSafeInteger(Number(value)) || Number(value) > MAX_BACKUP_UNCOMPRESSED_BYTES)) {
+      fail('backup_archive_tar_pax_size_invalid');
+    }
+    records[key] = value;
+    offset = end;
+  }
+  return records;
+}
+function createTarArchiveValidator() {
+  let pending = Buffer.alloc(0);
+  let total = 0;
+  let remainingData = 0;
+  let paddingRemaining = 0;
+  let currentEntry = null;
+  let metadataChunks = [];
+  let localPax = Object.create(null);
+  let globalPax = Object.create(null);
+  let zeroBlocks = 0;
+  let entryCount = 0;
+  const seenMemberPaths = new Set();
+  const nonDirectoryPaths = new Set();
+
+  function push(chunk) {
+    total += chunk.length;
+    if (!Number.isSafeInteger(total) || total > MAX_BACKUP_UNCOMPRESSED_BYTES) {
+      fail('backup_archive_uncompressed_too_large');
+    }
+    pending = pending.length ? Buffer.concat([pending, chunk]) : Buffer.from(chunk);
+    let offset = 0;
+    while (true) {
+      if (remainingData > 0) {
+        const take = Math.min(remainingData, pending.length - offset);
+        if (take === 0) break;
+        if (currentEntry && (currentEntry.typeflag === 'x' || currentEntry.typeflag === 'g')) {
+          metadataChunks.push(Buffer.from(pending.subarray(offset, offset + take)));
+        }
+        offset += take;
+        remainingData -= take;
+        if (remainingData === 0) {
+          if (currentEntry.typeflag === 'x' || currentEntry.typeflag === 'g') {
+            const records = parsePaxRecords(Buffer.concat(metadataChunks));
+            if (currentEntry.typeflag === 'x') localPax = Object.assign(Object.create(null), localPax, records);
+            else globalPax = Object.assign(Object.create(null), globalPax, records);
+          }
+          paddingRemaining = (512 - (currentEntry.size % 512)) % 512;
+          currentEntry = null;
+          metadataChunks = [];
+        }
+        continue;
+      }
+      if (paddingRemaining > 0) {
+        const take = Math.min(paddingRemaining, pending.length - offset);
+        if (take === 0) break;
+        const padding = pending.subarray(offset, offset + take);
+        if (padding.some(byte => byte !== 0)) fail('backup_archive_tar_member_padding_invalid');
+        offset += take;
+        paddingRemaining -= take;
+        continue;
+      }
+      if (pending.length - offset < 512) break;
+      const header = pending.subarray(offset, offset + 512);
+      offset += 512;
+      let isZero = true;
+      for (const byte of header) {
+        if (byte !== 0) { isZero = false; break; }
+      }
+      if (isZero) {
+        if (Object.keys(localPax).length) fail('backup_archive_tar_pax_without_member');
+        zeroBlocks += 1;
+        continue;
+      }
+      if (zeroBlocks > 0) fail('backup_archive_tar_data_after_terminator');
+      entryCount += 1;
+      if (entryCount > 1000000) fail('backup_archive_tar_entry_count_too_large');
+      const parsed = validateTarHeader(header);
+      if (parsed.typeflag === 'x' || parsed.typeflag === 'g') {
+        if (parsed.size < 1 || parsed.size > 1024 * 1024) fail('backup_archive_tar_pax_size_invalid');
+        currentEntry = parsed;
+        remainingData = parsed.size;
+        metadataChunks = [];
+        continue;
+      }
+      const pax = Object.assign(Object.create(null), globalPax, localPax);
+      localPax = Object.create(null);
+      const memberPath = validateTarMemberPath(
+        Object.prototype.hasOwnProperty.call(pax, 'path') ? pax.path : parsed.memberPath,
+        'backup_archive_tar_member_path'
+      );
+      const size = Object.prototype.hasOwnProperty.call(pax, 'size')
+        ? Number(pax.size)
+        : parsed.size;
+      if (memberPath === '.' && parsed.typeflag !== '5') fail('backup_archive_tar_root_must_be_directory');
+      const pathSegments = memberPath.split('/').filter(Boolean);
+      for (let segmentIndex = 1; segmentIndex < pathSegments.length; segmentIndex += 1) {
+        const parentPath = pathSegments.slice(0, segmentIndex).join('/');
+        if (nonDirectoryPaths.has(parentPath)) fail('backup_archive_tar_member_parent_not_directory');
+      }
+      if (seenMemberPaths.has(memberPath)) fail('backup_archive_tar_duplicate_member_path');
+      if (parsed.typeflag !== '5') {
+        for (const existingPath of seenMemberPaths) {
+          if (existingPath.startsWith(memberPath + '/')) fail('backup_archive_tar_non_directory_conflicts_with_descendant');
+        }
+        nonDirectoryPaths.add(memberPath);
+      }
+      seenMemberPaths.add(memberPath);
+      if (!Number.isSafeInteger(size) || size < 0 || size > MAX_BACKUP_UNCOMPRESSED_BYTES) {
+        fail('backup_archive_tar_size_invalid');
+      }
+      if (parsed.typeflag === '1' || parsed.typeflag === '2') {
+        const linkTarget = Object.prototype.hasOwnProperty.call(pax, 'linkpath') ? pax.linkpath : parsed.linkname;
+        validateTarLinkTarget(linkTarget, memberPath, parsed.typeflag);
+      }
+      if (['1', '2', '5'].includes(parsed.typeflag) && size !== 0) {
+        fail('backup_archive_tar_non_regular_member_size_invalid');
+      }
+      currentEntry = { ...parsed, memberPath, size };
+      remainingData = size;
+      if (size === 0) currentEntry = null;
+    }
+    pending = pending.subarray(offset);
+  }
+
+  function finish() {
+    if (remainingData > 0) fail('backup_archive_tar_member_truncated');
+    if (paddingRemaining > 0 || pending.length > 0) fail('backup_archive_tar_block_truncated');
+    if (Object.keys(localPax).length) fail('backup_archive_tar_pax_without_member');
+    if (zeroBlocks < 2 || total < 1536 || total % 512 !== 0) {
+      fail('backup_archive_tar_terminator_invalid');
+    }
+    return { uncompressedBytes: total, entries: entryCount };
+  }
+  return { push, finish };
+}
+async function verifyTarArchive(filePath, format) {
+  if (format !== 'tar' && format !== 'tar.gz') fail('backup_archive_format_unsupported');
+  const opened = openRegularFileNoFollow(filePath, 'backup_archive');
+  let source;
+  let decoder;
+  try {
+    if (format === 'tar.gz') {
+      const signature = Buffer.alloc(2);
+      const read = fs.readSync(opened.fd, signature, 0, 2, 0);
+      if (read !== 2 || signature[0] !== 0x1f || signature[1] !== 0x8b) {
+        fail('backup_archive_gzip_magic_invalid');
+      }
+    }
+    source = fs.createReadStream(filePath, { flags: fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW });
+    source.on('open', fd => {
+      try {
+        const streamed = fs.fstatSync(fd);
+        if (!streamed.isFile() || streamed.nlink !== 1 ||
+            streamed.dev !== opened.stat.dev || streamed.ino !== opened.stat.ino ||
+            streamed.size !== opened.stat.size) fail('backup_archive_file_changed_during_open');
+        assertNoSymlinkComponents(filePath, 'backup_archive');
+      } catch (error) {
+        source.destroy(error);
+      }
+    });
+    let stream = source;
+    if (format === 'tar.gz') {
+      decoder = zlib.createGunzip();
+      source.on('error', error => decoder.destroy(error));
+      stream = source.pipe(decoder);
+    }
+    const validator = createTarArchiveValidator();
+    try {
+      for await (const chunk of stream) validator.push(chunk);
+      const result = validator.finish();
+      assertFilePathStillMatches(filePath, 'backup_archive', opened.stat, opened.fd);
+      return result;
+    } catch (error) {
+      if (error && typeof error.message === 'string' && error.message.startsWith('backup_archive_')) throw error;
+      fail('backup_archive_container_invalid');
+    }
+  } finally {
+    if (source) source.destroy();
+    if (decoder) decoder.destroy();
+    fs.closeSync(opened.fd);
+  }
+}
+
 function requireStrictlyWithin(child, parent, code) {
   if (child === parent || !isWithin(child, parent)) fail(code);
 }
@@ -332,6 +616,13 @@ async function verifyEvidence(evidence, options) {
   assertExactKeys(payload, ['schemaVersion', 'sourceCommit', 'environment', 'backup', 'previewArtifact', 'databaseProbe', 'destination'], 'payload');
   if (payload.schemaVersion !== 1) fail('evidence_schema_version_unsupported');
   if (!isHex(payload.sourceCommit, 40)) fail('source_commit_invalid');
+  if (!options || !isHex(options.expectedSourceCommit, 40)) fail('expected_source_commit_required');
+  if (payload.sourceCommit !== options.expectedSourceCommit) fail('source_commit_does_not_match_expected');
+  const previewArtifact = payload.previewArtifact || {};
+  assertExactKeys(previewArtifact, ['archivePath', 'sha256'], 'preview_artifact');
+  if (!isHex(previewArtifact.sha256, 64)) fail('preview_artifact_sha256_invalid');
+  if (!isHex(options.expectedPreviewArtifactSha256, 64)) fail('expected_preview_artifact_sha256_required');
+  if (previewArtifact.sha256 !== options.expectedPreviewArtifactSha256) fail('preview_artifact_sha256_does_not_match_expected');
 
   // Authenticate the canonical payload before opening any evidence-supplied filesystem path.
   const attestations = evidence.attestations;
@@ -345,7 +636,14 @@ async function verifyEvidence(evidence, options) {
 
 
   const environment = payload.environment || {};
-  assertExactKeys(environment, ['kind', 'stagingRoot', 'productionDocumentRoot', 'repositoryRoot'], 'environment');
+  assertExactKeys(environment, ['kind', 'stagingRoot', 'productionDocumentRoot', 'repositoryRoot', 'isolation'], 'environment');
+  const isolation = environment.isolation || {};
+  assertExactKeys(isolation, ['mechanism', 'stagingBoundaryFingerprint', 'productionBoundaryFingerprint', 'productionFilesystemAccess', 'productionDatabaseAccess'], 'environment_isolation');
+  if (!['dedicated-os-user', 'container', 'separate-vm'].includes(isolation.mechanism)) fail('environment_isolation_mechanism_unsupported');
+  if (!isHex(isolation.stagingBoundaryFingerprint, 64) || !isHex(isolation.productionBoundaryFingerprint, 64)) fail('environment_isolation_fingerprint_invalid');
+  if (isolation.stagingBoundaryFingerprint === isolation.productionBoundaryFingerprint) fail('environment_isolation_boundaries_must_differ');
+  if (isolation.productionFilesystemAccess !== 'none') fail('staging_production_filesystem_access_forbidden');
+  if (isolation.productionDatabaseAccess !== 'none') fail('staging_production_database_access_forbidden');
   const stagingRoot = assertCanonicalExistingPath(environment.stagingRoot, 'staging_root', 'directory');
   const productionRoot = assertCanonicalExistingPath(environment.productionDocumentRoot, 'production_document_root', 'directory');
   const repositoryRoot = assertCanonicalExistingPath(environment.repositoryRoot, 'repository_root', 'directory');
@@ -355,23 +653,27 @@ async function verifyEvidence(evidence, options) {
   if (overlaps(productionRoot, repositoryRoot)) fail('production_document_root_overlaps_repository_checkout');
 
   const backup = payload.backup || {};
-  assertExactKeys(backup, ['archivePath', 'sha256', 'restoreRoot', 'sentinelPath', 'sentinelSha256', 'restoreExitCode', 'restoreCompletedAt'], 'backup');
+  assertExactKeys(backup, ['archivePath', 'archiveFormat', 'archiveBytes', 'sha256', 'restoreRoot', 'sentinelPath', 'sentinelSha256', 'restoreExitCode', 'restoreCompletedAt'], 'backup');
   if (backup.restoreExitCode !== 0) fail('backup_restore_exit_code_not_zero');
   assertTimestamp(backup.restoreCompletedAt, 'backup_restore');
   const archivePath = assertCanonicalExistingPath(backup.archivePath, 'backup_archive', 'file');
   if (overlaps(archivePath, stagingRoot) || overlaps(archivePath, productionRoot) || overlaps(archivePath, repositoryRoot)) fail('backup_archive_inside_protected_path');
+  const archiveStat = fs.lstatSync(archivePath);
+  if (!Number.isSafeInteger(backup.archiveBytes) || backup.archiveBytes < 1 || backup.archiveBytes > MAX_BACKUP_ARCHIVE_BYTES || backup.archiveBytes !== archiveStat.size) fail('backup_archive_size_mismatch');
+  if (backup.archiveFormat !== 'tar' && backup.archiveFormat !== 'tar.gz') fail('backup_archive_format_unsupported');
   const archiveHash = await sha256File(archivePath, 'backup_archive');
   if (!isHex(backup.sha256, 64) || archiveHash !== backup.sha256) fail('backup_archive_sha256_mismatch');
+  await verifyTarArchive(archivePath, backup.archiveFormat);
   const restoreRoot = assertCanonicalExistingPath(backup.restoreRoot, 'restore_root', 'directory');
   requireStrictlyWithin(restoreRoot, stagingRoot, 'restore_root_outside_staging');
   const sentinelPath = assertCanonicalExistingPath(backup.sentinelPath, 'restore_sentinel', 'file');
   requireStrictlyWithin(sentinelPath, restoreRoot, 'restore_sentinel_outside_restore_root');
+  if (path.basename(sentinelPath) !== '.dadyar-restore-proof') fail('restore_sentinel_name_invalid');
   const sentinelStat = fs.lstatSync(sentinelPath);
   if (!sentinelStat.isFile() || sentinelStat.nlink !== 1) fail('restore_sentinel_hardlink_forbidden');
+  if (!Number.isSafeInteger(sentinelStat.size) || sentinelStat.size < 1 || sentinelStat.size > 4096) fail('restore_sentinel_size_invalid');
   if (!isHex(backup.sentinelSha256, 64) || await sha256File(sentinelPath, 'restore_sentinel') !== backup.sentinelSha256) fail('restore_sentinel_sha256_mismatch');
 
-  const previewArtifact = payload.previewArtifact || {};
-  assertExactKeys(previewArtifact, ['archivePath', 'sha256'], 'preview_artifact');
   const artifactPath = assertCanonicalExistingPath(previewArtifact.archivePath, 'preview_artifact', 'file');
   if (overlaps(artifactPath, stagingRoot) || overlaps(artifactPath, productionRoot) || overlaps(artifactPath, repositoryRoot)) fail('preview_artifact_inside_protected_path');
   const artifactBytes = readRegularFileNoFollow(artifactPath, 'preview_artifact', null, MAX_PREVIEW_ARCHIVE_BYTES);
@@ -433,10 +735,15 @@ async function verifyEvidence(evidence, options) {
   return {
     status: 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED',
     keyFingerprintsPinned: true,
+    environmentIsolationAttested: true,
+    environmentIsolationIndependentlyVerified: false,
+    environmentIsolationMechanism: isolation.mechanism,
     signerIdentityIndependentlyVerified: false,
     restoreOperationIndependentlyVerified: false,
     deploymentAuthorized: false,
     sourceCommit: payload.sourceCommit,
+    expectedSourceCommit: options.expectedSourceCommit,
+    expectedPreviewArtifactSha256: options.expectedPreviewArtifactSha256,
     backupSha256: archiveHash,
     previewArtifactSha256: previewArtifact.sha256,
     previewArtifactMembersVerified: true,
@@ -461,10 +768,12 @@ function parseArgs(argv) {
 async function main() {
   const parsed = parseArgs(process.argv.slice(2));
   const evidencePath = parsed.positional[0];
-  if (!evidencePath || parsed.positional.length !== 1) fail('usage: node verify-preview-staging-evidence.cjs evidence.json --operator-public-key FILE --operator-fingerprint SHA256 --reviewer-public-key FILE --reviewer-fingerprint SHA256');
+  if (!evidencePath || parsed.positional.length !== 1) fail('usage: node verify-preview-staging-evidence.cjs evidence.json --expected-source-commit SHA40 --expected-preview-artifact-sha256 SHA256 --operator-public-key FILE --operator-fingerprint SHA256 --reviewer-public-key FILE --reviewer-fingerprint SHA256');
   const evidenceFile = assertCanonicalExistingPath(evidencePath, 'evidence_file', 'file');
   const evidence = JSON.parse(readRegularFileNoFollow(evidenceFile, 'evidence_file', 'utf8'));
   const result = await verifyEvidence(evidence, {
+    expectedSourceCommit: parsed.flags['expected-source-commit'],
+    expectedPreviewArtifactSha256: parsed.flags['expected-preview-artifact-sha256'],
     operatorPublicKeyPath: parsed.flags['operator-public-key'],
     operatorFingerprint: parsed.flags['operator-fingerprint'],
     reviewerPublicKeyPath: parsed.flags['reviewer-public-key'],

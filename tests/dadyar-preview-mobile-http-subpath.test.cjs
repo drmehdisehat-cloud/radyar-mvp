@@ -114,6 +114,18 @@ test('mobile preview is served at the exact HTTP subpath and accepts real touch 
   const requests = [];
   const server = http.createServer((request, response) => {
     requests.push({ method: request.method, url: request.url });
+    if (request.method === 'GET' && request.url === '/dadyar-preview/__lifecycle_probe__') {
+      response.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Content-Security-Policy': "default-src 'none'; base-uri 'none'; form-action 'none'",
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+        'X-Robots-Tag': 'noindex, nofollow, noarchive'
+      });
+      response.end('<!doctype html><html><head><meta charset="utf-8"><title>Lifecycle probe</title></head><body>same-origin lifecycle probe</body></html>');
+      return;
+    }
     if (request.method !== 'GET' || request.url !== '/dadyar-preview/') {
       response.writeHead(404, { 'Cache-Control': 'no-store' });
       response.end('not found');
@@ -386,11 +398,155 @@ test('mobile preview is served at the exact HTTP subpath and accepts real touch 
   assert.equal(reset.downloadDisabled, true);
   assert.equal(reset.questionCleared, true);
   assert.equal(reset.evidenceCleared, true);
+
+  // Treat free-form input as text, never as markup. This synthetic XSS probe
+  // must not create DOM nodes, execute handlers, or trigger an extra request.
+  const xssPayload = 'چک فرضی <img src="/dadyar-preview/xss-probe" onerror="window.__dadyarXssExecuted=true">';
+  await evaluate('(() => {'
+    + ' const cheque = Array.from(document.querySelectorAll("#evidence-list input[type=checkbox]")).find(item => item.value === "تصویر چک نمونه با شماره ساختگی");'
+    + ' cheque.checked = true; cheque.dispatchEvent(new Event("change", { bubbles: true }));'
+    + ' const question = document.getElementById("free-question");'
+    + ' question.value = ' + JSON.stringify(xssPayload) + ';'
+    + ' question.dispatchEvent(new Event("input", { bubbles: true }));'
+    + ' return true;'
+    + '})()');
+  await tap('generate');
+  const xssState = await evaluate('(() => {'
+    + ' const report = document.getElementById("report");'
+    + ' const question = document.getElementById("free-question");'
+    + ' return { inputCleared: question.value === "",'
+    + ' reportDoesNotEchoPayload: !report.textContent.includes(' + JSON.stringify(xssPayload) + '),'
+    + ' privacyNoticeVisible: report.textContent.includes("متن خام پرسش آزاد برای حفظ حریم خصوصی در گزارش درج نمی‌شود"),'
+    + ' parsedActiveNodes: report.querySelectorAll("img,svg,iframe,script,object,embed").length,'
+    + ' handlerExecuted: window.__dadyarXssExecuted === true };'
+    + '})()');
+  assert.equal(xssState.inputCleared, true, 'free-form XSS probe remained in the editable field');
+  assert.equal(xssState.reportDoesNotEchoPayload, true, 'raw free-form markup must not be echoed into the report');
+  assert.equal(xssState.privacyNoticeVisible, true, 'report must explain that raw free-form text was omitted');
+  assert.equal(xssState.parsedActiveNodes, 0, 'free-form markup was parsed into active DOM nodes');
+  assert.equal(xssState.handlerExecuted, false, 'free-form event-handler payload executed');
+
+  // Exercise the registered pagehide listener in the real mobile Chromium document,
+  // not only through the isolated VM harness. This catches stale case/review state
+  // that could otherwise survive when the browser places this page in BFCache.
+  await evaluate(`(() => {
+    document.getElementById('free-question').value = 'پرونده ساختگی هنگام خروج از صفحه';
+    document.getElementById('event-date').value = '1405-09-03';
+    document.getElementById('report').textContent = 'گزارش ساختگی که نباید در حافظه بماند';
+    document.getElementById('review-note').value = 'یادداشت ساختگی برای آزمون خروج';
+    document.getElementById('review-decision').value = 'approved';
+    for (const item of document.querySelectorAll('#review-checklist input[type=checkbox]')) item.checked = true;
+    document.getElementById('export-ack').checked = true;
+    return true;
+  })()`);
+  const pagehideCleanup = await evaluate(`(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    return {
+      resultHidden: document.getElementById('result').hidden,
+      reportCleared: document.getElementById('report').textContent === '',
+      questionCleared: document.getElementById('free-question').value === '',
+      eventDateCleared: document.getElementById('event-date').value === '',
+      reviewNoteCleared: document.getElementById('review-note').value === '',
+      decisionReset: document.getElementById('review-decision').value === 'pending',
+      checklistCleared: Array.from(document.querySelectorAll('#review-checklist input[type=checkbox]')).every(item => !item.checked),
+      acknowledgementCleared: !document.getElementById('export-ack').checked,
+      downloadDisabled: document.getElementById('download').disabled,
+      reviewerLabelReset: document.getElementById('reviewer-name').value === 'بازبین آزمون'
+    };
+  })()`);
+  assert.deepEqual(pagehideCleanup, {
+    resultHidden: true,
+    reportCleared: true,
+    questionCleared: true,
+    eventDateCleared: true,
+    reviewNoteCleared: true,
+    decisionReset: true,
+    checklistCleared: true,
+    acknowledgementCleared: true,
+    downloadDisabled: true,
+    reviewerLabelReset: true
+  }, 'pagehide cleanup must clear the live Chromium document before a possible BFCache entry');
+
+  // Exercise a real same-origin navigation away and back. window.name is used
+  // only by this test to retain proof that the browser fired pagehide even if
+  // Chromium chooses a full reload instead of a BFCache restore.
+  await evaluate(`(() => {
+    window.name = '';
+    window.addEventListener('pagehide', event => {
+      window.name = JSON.stringify({ pagehide: true, pagehidePersisted: event.persisted });
+    });
+    window.addEventListener('pageshow', event => {
+      let prior = {};
+      try { prior = JSON.parse(window.name || '{}'); } catch {}
+      window.name = JSON.stringify({ ...prior, pageshow: true, pageshowPersisted: event.persisted });
+    });
+    document.getElementById('free-question').value = 'پرسش ساختگی پیش از پیمایش واقعی';
+    document.getElementById('event-date').value = '1405-09-03';
+    document.getElementById('report').textContent = 'گزارش ساختگی پیش از پیمایش واقعی';
+    document.getElementById('review-note').value = 'یادداشت ساختگی پیش از پیمایش واقعی';
+    document.getElementById('review-decision').value = 'approved';
+    for (const item of document.querySelectorAll('#review-checklist input[type=checkbox]')) item.checked = true;
+    document.getElementById('export-ack').checked = true;
+    return true;
+  })()`);
+
+  const beforeAway = await client.command('Page.getNavigationHistory');
+  const originalEntry = beforeAway.entries.filter(entry => entry.url === baseUrl + '/dadyar-preview/').slice(-1)[0];
+  assert.ok(originalEntry, 'current preview history entry must exist before leaving');
+  const away = await client.command('Page.navigate', { url: baseUrl + '/dadyar-preview/__lifecycle_probe__' });
+  assert.ok(!away.errorText, away.errorText || 'same-origin lifecycle probe navigation failed');
+
+  async function waitForPath(expectedPath) {
+    const until = Date.now() + 8000;
+    while (Date.now() < until) {
+      try {
+        const state = await evaluate('({path:location.pathname,ready:document.readyState})');
+        if (state.path === expectedPath && state.ready === 'complete') return state;
+      } catch {}
+      await delay(50);
+    }
+    throw Error('Timed out waiting for browser path ' + expectedPath);
+  }
+  await waitForPath('/dadyar-preview/__lifecycle_probe__');
+  await client.command('Page.navigateToHistoryEntry', { entryId: originalEntry.id });
+  await waitForPath('/dadyar-preview/');
+
+  const lifecycleReturn = await evaluate(`(() => {
+    let events = {};
+    try { events = JSON.parse(window.name || '{}'); } catch {}
+    return {
+      pagehide: events.pagehide === true,
+      pagehidePersisted: events.pagehidePersisted,
+      pageshow: events.pageshow === true,
+      pageshowPersisted: events.pageshowPersisted,
+      resultHidden: document.getElementById('result').hidden,
+      reportCleared: document.getElementById('report').textContent === '',
+      questionCleared: document.getElementById('free-question').value === '',
+      eventDateCleared: document.getElementById('event-date').value === '',
+      reviewNoteCleared: document.getElementById('review-note').value === '',
+      decisionReset: document.getElementById('review-decision').value === 'pending',
+      checklistCleared: Array.from(document.querySelectorAll('#review-checklist input[type=checkbox]')).every(item => !item.checked),
+      acknowledgementCleared: !document.getElementById('export-ack').checked,
+      downloadDisabled: document.getElementById('download').disabled
+    };
+  })()`);
+  assert.equal(lifecycleReturn.pagehide, true, 'real navigation must fire pagehide');
+  assert.equal(typeof lifecycleReturn.pagehidePersisted, 'boolean');
+  if (lifecycleReturn.pageshow) {
+    assert.equal(lifecycleReturn.pageshowPersisted, true, 'a BFCache-restored page must report persisted=true');
+  }
+  for (const key of ['resultHidden','reportCleared','questionCleared','eventDateCleared','reviewNoteCleared','decisionReset','checklistCleared','acknowledgementCleared','downloadDisabled']) {
+    assert.equal(lifecycleReturn[key], true, 'real navigation must not restore stale sensitive state: ' + key);
+  }
+
   assert.deepEqual(remoteRequests, [], 'preview must not make external HTTP(S), WebSocket or API requests');
   const unexpectedLocalRequests = requests.filter(item =>
-    !(item.method === 'GET' && (item.url === '/dadyar-preview/' || item.url === '/favicon.ico'))
+    !(item.method === 'GET' && (item.url === '/dadyar-preview/' || item.url === '/dadyar-preview/__lifecycle_probe__' || item.url === '/favicon.ico'))
   );
   assert.deepEqual(unexpectedLocalRequests, [], 'preview must not make same-origin API or other unexpected requests');
-  assert.equal(requests.filter(item => item.method === 'GET' && item.url === '/dadyar-preview/').length, 2,
-    'only the initial fetch and the mobile page navigation may request the preview document');
+  const previewRequests = requests.filter(item => item.method === 'GET' && item.url === '/dadyar-preview/').length;
+  assert.ok(previewRequests >= 2 && previewRequests <= 3,
+    'preview document should be fetched for the initial probe and at most one full reload after back navigation');
+  assert.equal(requests.filter(item => item.method === 'GET' && item.url === '/dadyar-preview/__lifecycle_probe__').length, 1,
+    'exactly one same-origin lifecycle probe navigation is expected');
 });
