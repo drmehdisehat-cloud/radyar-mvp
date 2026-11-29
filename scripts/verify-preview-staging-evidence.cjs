@@ -636,7 +636,14 @@ async function verifyEvidence(evidence, options) {
 
 
   const environment = payload.environment || {};
-  assertExactKeys(environment, ['kind', 'stagingRoot', 'productionDocumentRoot', 'repositoryRoot'], 'environment');
+  assertExactKeys(environment, ['kind', 'stagingRoot', 'productionDocumentRoot', 'repositoryRoot', 'isolation'], 'environment');
+  const isolation = environment.isolation || {};
+  assertExactKeys(isolation, ['mechanism', 'stagingBoundaryFingerprint', 'productionBoundaryFingerprint', 'productionFilesystemAccess', 'productionDatabaseAccess'], 'environment_isolation');
+  if (!['dedicated-os-user', 'container', 'separate-vm'].includes(isolation.mechanism)) fail('environment_isolation_mechanism_unsupported');
+  if (!isHex(isolation.stagingBoundaryFingerprint, 64) || !isHex(isolation.productionBoundaryFingerprint, 64)) fail('environment_isolation_fingerprint_invalid');
+  if (isolation.stagingBoundaryFingerprint === isolation.productionBoundaryFingerprint) fail('environment_isolation_boundaries_must_differ');
+  if (isolation.productionFilesystemAccess !== 'none') fail('staging_production_filesystem_access_forbidden');
+  if (isolation.productionDatabaseAccess !== 'none') fail('staging_production_database_access_forbidden');
   const stagingRoot = assertCanonicalExistingPath(environment.stagingRoot, 'staging_root', 'directory');
   const productionRoot = assertCanonicalExistingPath(environment.productionDocumentRoot, 'production_document_root', 'directory');
   const repositoryRoot = assertCanonicalExistingPath(environment.repositoryRoot, 'repository_root', 'directory');
@@ -728,6 +735,9 @@ async function verifyEvidence(evidence, options) {
   return {
     status: 'EVIDENCE_MATCHED_NOT_RELEASE_AUTHORIZED',
     keyFingerprintsPinned: true,
+    environmentIsolationAttested: true,
+    environmentIsolationIndependentlyVerified: false,
+    environmentIsolationMechanism: isolation.mechanism,
     signerIdentityIndependentlyVerified: false,
     restoreOperationIndependentlyVerified: false,
     deploymentAuthorized: false,
