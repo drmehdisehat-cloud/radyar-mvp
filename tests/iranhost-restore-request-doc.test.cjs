@@ -75,3 +75,16 @@ test('owner handoff confirms the actual IranHost control panel and backup format
   assert.match(content, /فایل بکاپ ۱۴۰٫۳۸ مگابایتی دقیقاً چه قالب و نوعی دارد/);
   assert.match(content, /تا دریافت پاسخ کتبی، دستورهای مخصوص cPanel را روی پنل دیگری اجرا نکنید/);
 });
+
+
+test('staging copy command in owner handoff uses exactly one shell continuation on each wrapped line', () => {
+  const block = content.match(/```sh\n(node scripts\/stage-preview-isolated\.cjs[\s\S]*?)\n```/);
+  assert.ok(block, 'isolated staging copy command block missing');
+  const lines = block[1].split(/\r?\n/);
+  assert.equal(lines.length, 5, 'staging copy command must contain one command and four arguments');
+  for (const line of lines.slice(0, 4)) {
+    const trailingBackslashes = line.match(/\\+$/)?.[0] || '';
+    assert.equal(trailingBackslashes.length, 1, 'each wrapped shell line must end with exactly one backslash');
+  }
+  assert.equal(lines[4].match(/\\+$/)?.[0] || '', '', 'final argument must not continue the command');
+});
