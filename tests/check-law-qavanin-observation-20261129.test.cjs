@@ -64,3 +64,14 @@ test('registry adds a separate 1372 text observation without replacing the prior
   assert.equal(record.useInLegalAnswers, false);
   assert.equal(registry.policy.defaultUseInLegalAnswers, false);
 });
+
+test('top-level Qavanin observation summary agrees with both rendered endpoint records', () => {
+  const item = observation.records.find(record => record.id === 'check-amendment-1372');
+  assert.ok(item);
+  assert.equal(item.textPage.rendered, true);
+  assert.equal(item.metadataPage.rendered, true);
+  assert.equal(observation.observationMethod, item.observationMethod);
+  assert.equal(observation.scope, item.scope);
+  assert.match(observation.observationMethod, /TreeText and Attribute pages; both endpoints rendered separately/);
+  assert.match(observation.scope, /no raw HTTP response bytes/);
+});
