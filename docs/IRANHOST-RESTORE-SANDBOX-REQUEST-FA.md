@@ -68,10 +68,10 @@ node scripts/verify-preview-destination.cjs \
 پس از آنکه میزبان محیط staging جداگانه را ایجاد کرد و اپراتور Document Root تولید را به‌صورت canonical ثبت کرد، می‌توان فقط فایل پیش‌نمایش را در ریشه staging کپی کرد. این فرمان Restore انجام نمی‌دهد، مقصد تولید را نمی‌نویسد و مجوز انتشار صادر نمی‌کند:
 
 ```sh
-node scripts/stage-preview-isolated.cjs \\
-  /ABSOLUTE/TRUSTED-CHECKOUT/dadyar-preview/index.html \\
-  /ABSOLUTE/ISOLATED-STAGING-ROOT \\
-  /ABSOLUTE/PRODUCTION-DOCUMENT-ROOT \\
+node scripts/stage-preview-isolated.cjs \
+  /ABSOLUTE/TRUSTED-CHECKOUT/dadyar-preview/index.html \
+  /ABSOLUTE/ISOLATED-STAGING-ROOT \
+  /ABSOLUTE/PRODUCTION-DOCUMENT-ROOT \
   EXPECTED_REVIEWED_GIT_BLOB_SHA1
 ```
 
