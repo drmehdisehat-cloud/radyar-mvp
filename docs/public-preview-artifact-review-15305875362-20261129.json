@@ -109,10 +109,11 @@
     "publicAiEnabled": false
   },
   "backup": {
-    "iranhostArchiveClaimedBytes": 147198894,
     "independentRestore": "not-performed",
     "restoreEvidenceReceived": false,
-    "note": "Archive presence, size, or Complete status is not proof of restoration."
+    "note": "Archive presence, size, or Complete status is not proof of restoration.",
+    "reportedSizeMiB": 140.38,
+    "actualArchiveBytesVerified": false
   },
   "ownerActions": [
     "Ask IranHost in an authenticated support ticket to confirm the control panel and exact backup format for this hosting account.",
