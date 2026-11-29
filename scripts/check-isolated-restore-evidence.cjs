@@ -30,7 +30,23 @@ function canonicalPath(target, label) {
   if (real !== absolute) throw Error(label + ' path must be canonical and contain no symlink aliases');
   return real;
 }
-function assertRestoreEvidence({ archive, restoredRoot, productionDocumentRoot, marker, expectedArchiveSha256, expectedMarkerSha256 }) {
+const ALLOWED_EVIDENCE_FIELDS = new Set([
+  'archive',
+  'restoredRoot',
+  'productionDocumentRoot',
+  'marker',
+  'expectedArchiveSha256',
+  'expectedMarkerSha256'
+]);
+function assertRestoreEvidence(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw Error('restore evidence input must be an object');
+  }
+  const unsupported = Object.keys(input).filter(key => !ALLOWED_EVIDENCE_FIELDS.has(key)).sort();
+  if (unsupported.length) {
+    throw Error('unsupported restore evidence fields: ' + unsupported.join(', '));
+  }
+  const { archive, restoredRoot, productionDocumentRoot, marker, expectedArchiveSha256, expectedMarkerSha256 } = input;
   if (!/^[a-f0-9]{64}$/i.test(expectedArchiveSha256 || '')) throw Error('expected archive SHA-256 required');
   if (!/^[a-f0-9]{64}$/i.test(expectedMarkerSha256 || '')) throw Error('expected restored marker SHA-256 required');
   for (const [value, label] of [[archive, 'archive'], [restoredRoot, 'restored root'], [productionDocumentRoot, 'production document root']]) {
