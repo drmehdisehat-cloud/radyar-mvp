@@ -56,7 +56,9 @@ test('raw bytes and independent human review remain mandatory before legal-answe
   assert.equal(candidate.humanReviewStatus, 'pending');
   assert.equal(candidate.useInLegalAnswers, false);
   assert.equal(record.latestConsolidatedTextObservation.file,
-    'docs/check-law-qavanin-browser-recheck-20261126.json');
+    'docs/check-law-qavanin-consolidated-recheck-20261129.json');
+  assert.equal(record.latestConsolidatedTextObservation.observedAt, '2026-11-29');
+  assert.equal(record.latestConsolidatedTextObservation.useInLegalAnswers, false);
   assert.equal(record.latestConsolidatedTextObservation.useInLegalAnswers, false);
   assert.equal(register.policy.defaultUseInLegalAnswers, false);
 });
