@@ -5,6 +5,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { readStableRegularFile } = require('./stable-file-integrity.cjs');
 const REPO_ROOT = path.resolve(__dirname, '..');
+function assertSupportedEvidencePlatform(platform = process.platform) {
+  if (platform === 'win32') {
+    throw Error('restore evidence verification requires POSIX ownership and mode checks; Windows is unsupported');
+  }
+}
 
 function rejectSymlinkComponents(target, label) {
   let current = path.resolve(target);
@@ -31,14 +36,12 @@ function canonicalPath(target, label) {
   return real;
 }
 function assertTrustedOwner(stat, label) {
-  if (process.platform === 'win32') return;
   const serviceUid = typeof process.getuid === 'function' ? BigInt(process.getuid()) : null;
   if (serviceUid === null || (stat.uid !== 0n && stat.uid !== serviceUid)) {
     throw Error(label + ' must be owned by root or the current service user');
   }
 }
 function assertPrivateOwnedPath(stat, label, requiredOwnerBits = 0) {
-  if (process.platform === 'win32') return;
   assertTrustedOwner(stat, label);
   const mode = stat.mode & 0o7777n;
   const required = BigInt(requiredOwnerBits);
@@ -53,7 +56,6 @@ function assertPrivateOwnedPath(stat, label, requiredOwnerBits = 0) {
   }
 }
 function assertOwnerReadableNoPublicWrite(stat, label) {
-  if (process.platform === 'win32') return;
   assertTrustedOwner(stat, label);
   const mode = stat.mode & 0o7777n;
   if ((mode & 0o400n) === 0n) {
@@ -80,6 +82,7 @@ const ALLOWED_EVIDENCE_FIELDS = new Set([
   'expectedMarkerSha256'
 ]);
 function assertRestoreEvidence(input) {
+  assertSupportedEvidencePlatform();
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw Error('restore evidence input must be an object');
   }
@@ -194,4 +197,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { assertRestoreEvidence, pathsDisjoint };
+module.exports = { assertRestoreEvidence, assertSupportedEvidencePlatform, pathsDisjoint };
