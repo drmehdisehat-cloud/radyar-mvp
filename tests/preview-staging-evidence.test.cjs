@@ -940,7 +940,8 @@ test('restore runbook requires signed OS-boundary fingerprints and zero producti
     'dedicated-os-user',
     'container',
     'separate-vm',
-    'environmentIsolationIndependentlyVerified = false'
+    'environmentIsolationIndependentlyVerified',
+    'عمداً false می‌ماند'
   ]) {
     assert.ok(runbook.includes(required), 'restore runbook must document: ' + required);
   }
