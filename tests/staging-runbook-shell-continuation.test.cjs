@@ -32,6 +32,6 @@ test('isolated staging copy command uses one shell continuation per wrapped line
 
   const syntax = spawnSync('bash', ['-n'], { input: lines.join('\n') + '\n', encoding: 'utf8' });
   assert.equal(syntax.status, 0, syntax.stderr || 'shell syntax check failed');
-  assert.match(documentText, /deployment_authorized: `false`/);
-  assert.match(documentText, /restore_proven: `false`/);
+  assert.match(documentText, /deployment_authorized: false/);
+  assert.match(documentText, /restore_proven: false/);
 });
