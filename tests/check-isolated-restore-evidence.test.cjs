@@ -91,7 +91,8 @@ test('rejects archive stored within purported independent restore tree', t => {
 test('rejects a restore root placed inside the production document root', t => {
   const f = fixture(t, 'dadyar-restore-webroot-');
   const nestedRoot = path.join(f.productionDocumentRoot, 'restore');
-  fs.mkdirSync(nestedRoot);
+  fs.mkdirSync(nestedRoot, { mode: 0o700 });
+  fs.chmodSync(nestedRoot, 0o700);
   fs.writeFileSync(path.join(nestedRoot, 'index.html'), 'synthetic restored marker');
   assert.throws(() => assertRestoreEvidence({ ...f.args, restoredRoot: nestedRoot,
     expectedMarkerSha256: sha(path.join(nestedRoot, 'index.html')) }), /restored root must be outside production document root/);
