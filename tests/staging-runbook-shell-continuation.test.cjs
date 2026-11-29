@@ -19,15 +19,16 @@ test('isolated staging copy command uses one shell continuation per wrapped line
 
   const lines = match[1].split('\n');
   assert.equal(lines.length, 5, 'command must contain the executable and four explicit arguments');
-  assert.equal(lines[0].replace(/\\+$/, ''), 'node scripts/stage-preview-isolated.cjs ');
   for (const [index, line] of lines.slice(0, 4).entries()) {
-    const trailing = line.match(/\\+$/)?.[0] || '';
+    const trailing = line.match(/\\\\+$/)?.[0] || '';
     assert.equal(trailing.length, 1, `line ${index + 1} must end in exactly one shell continuation backslash`);
   }
-  assert.match(lines[1], /TRUSTED-CHECKOUT\/dadyar-preview\/index\.html$/);
-  assert.match(lines[2], /ISOLATED-STAGING-ROOT$/);
-  assert.match(lines[3], /PRODUCTION-DOCUMENT-ROOT$/);
-  assert.equal(lines[4], '  EXPECTED_REVIEWED_GIT_BLOB_SHA1', 'final argument must not continue onto another command');
+  const argumentsWithoutContinuations = lines.map((line, index) => index < 4 ? line.slice(0, -1) : line);
+  assert.equal(argumentsWithoutContinuations[0].trim(), 'node scripts/stage-preview-isolated.cjs');
+  assert.match(argumentsWithoutContinuations[1], /TRUSTED-CHECKOUT\\/dadyar-preview\\/index\\.html$/);
+  assert.match(argumentsWithoutContinuations[2], /ISOLATED-STAGING-ROOT$/);
+  assert.match(argumentsWithoutContinuations[3], /PRODUCTION-DOCUMENT-ROOT$/);
+  assert.equal(argumentsWithoutContinuations[4], '  EXPECTED_REVIEWED_GIT_BLOB_SHA1', 'final argument must not continue onto another command');
 
   const syntax = spawnSync('bash', ['-n'], { input: lines.join('\n') + '\n', encoding: 'utf8' });
   assert.equal(syntax.status, 0, syntax.stderr || 'shell syntax check failed');
