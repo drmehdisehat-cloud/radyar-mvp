@@ -10,8 +10,9 @@ const { createPublicPreviewIntegrityManifest, gitBlobSha1, sha256 } =
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const BRANCH = 'dadyar/ai-chat-private-20261101';
+const CANDIDATE_BRANCH = 'dadyar/public-preview-artifact-gate-20261130';
 
-function fixture(t) {
+function fixture(t, branch = BRANCH) {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-public-integrity-'));
   fs.chmodSync(parent, 0o700);
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
@@ -19,7 +20,7 @@ function fixture(t) {
   const commit = 'a'.repeat(40);
   const workflowCommit = 'b'.repeat(40);
   buildOfflinePreviewPackage(packageRoot, {
-    commit, workflowCommit, workflowEvent: 'push', branch: BRANCH
+    commit, workflowCommit, workflowEvent: 'push', branch
   });
   return {
     parent,
@@ -58,6 +59,22 @@ test('creates a public integrity sidecar bound to exact HTML bytes and source co
   assert.match(manifest.notice, /does not prove backup restoration/);
   assert.equal(result.manifest_sha256, sha256(fs.readFileSync(f.manifestPath)));
   assert.equal(fs.statSync(f.manifestPath).mode & 0o777, 0o644);
+});
+
+
+test('integrity manifest preserves the explicitly allowlisted candidate branch identity', t => {
+  const f = fixture(t, CANDIDATE_BRANCH);
+  const result = createPublicPreviewIntegrityManifest(f.packageRoot);
+  const manifest = JSON.parse(fs.readFileSync(f.manifestPath, 'utf8'));
+  assert.equal(result.deployment_authorized, false);
+  assert.equal(manifest.source_branch, CANDIDATE_BRANCH);
+  assert.equal(manifest.source_commit, f.commit);
+  assert.equal(manifest.api_enabled, false);
+  assert.equal(manifest.public_ai_enabled, false);
+  assert.equal(manifest.backup_restore_verified, false);
+  assert.equal(manifest.destination_verified, false);
+  assert.equal(manifest.deployment_authorized, false);
+  assert.deepEqual(result.public_files, ['INTEGRITY.json', 'index.html']);
 });
 
 test('rejects HTML modified after the package builder pinned its hashes', t => {

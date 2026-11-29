@@ -5,6 +5,10 @@ const crypto = require('node:crypto');
 const { readStableRegularFile } = require('./stable-file-integrity.cjs');
 
 const MAX_PREVIEW_BYTES = 1024 * 1024;
+const APPROVED_PREVIEW_BRANCHES = new Set([
+  'dadyar/ai-chat-private-20261101',
+  'dadyar/public-preview-artifact-gate-20261130'
+]);
 
 function fail(message) { throw new Error(message); }
 function inside(parent, candidate) {
@@ -144,8 +148,8 @@ function buildOfflinePreviewPackage(destinationArg, options = {}) {
   if (typeof workflowEvent !== 'string' || !/^(push|pull_request|local-test)$/.test(workflowEvent)) {
     fail('A supported workflow event identity is required.');
   }
-  if (branch !== 'dadyar/ai-chat-private-20261101') {
-    fail('The handoff package is restricted to the approved experimental branch.');
+  if (!APPROVED_PREVIEW_BRANCHES.has(branch)) {
+    fail('The handoff package is restricted to an explicitly approved preview branch.');
   }
   if (inside(repoRoot, destination)) {
     fail('The package destination must be outside the repository.');

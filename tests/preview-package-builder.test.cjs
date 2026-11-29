@@ -11,6 +11,7 @@ const repoRoot = path.resolve(__dirname, '..');
 const sourcePath = path.join(repoRoot, 'dadyar-preview', 'index.html');
 const commit = 'e1210a4059cb29f7775afe63c6a3e59db9ede01d';
 const branch = 'dadyar/ai-chat-private-20261101';
+const candidateBranch = 'dadyar/public-preview-artifact-gate-20261130';
 function hash(bytes) { return crypto.createHash('sha256').update(bytes).digest('hex'); }
 function gitBlobSha1(bytes) {
   const digest = crypto.createHash('sha1');
@@ -111,8 +112,30 @@ test('builder refuses any branch other than the named experimental branch', t =>
   withTemp(t, root => {
     const destination = path.join(root, 'bundle');
     assert.throws(() => buildOfflinePreviewPackage(destination, { repoRoot, sourcePath, commit, branch: 'main' }),
-      /restricted to the approved experimental branch/);
+      /restricted to an explicitly approved preview branch/);
     assert.equal(fs.existsSync(destination), false);
+  });
+});
+
+
+test('builder accepts the explicitly allowlisted public-artifact candidate branch', t => {
+  withTemp(t, root => {
+    const destination = path.join(root, 'candidate-bundle');
+    const result = buildOfflinePreviewPackage(destination, {
+      repoRoot, sourcePath, commit, branch: candidateBranch
+    });
+    const metadata = JSON.parse(fs.readFileSync(
+      path.join(destination, 'handoff', 'PREVIEW-METADATA.json'), 'utf8'
+    ));
+    assert.equal(result.checksums_verified, true);
+    assert.equal(result.release_authorized, false);
+    assert.equal(metadata.source_branch, candidateBranch);
+    assert.equal(metadata.api_enabled, false);
+    assert.equal(metadata.public_ai_enabled, false);
+    assert.equal(metadata.backup_restore_verified, false);
+    assert.equal(metadata.destination_verified, false);
+    assert.equal(metadata.deployment_authorized, false);
+    assert.deepEqual(fs.readdirSync(path.join(destination, 'public')).sort(), ['index.html']);
   });
 });
 

@@ -21,6 +21,28 @@ test('public preview artifact pins PR source SHA separately from workflow merge 
 });
 
 
+
+test('public candidate branch can upload only the two audited public payload files', () => {
+  const candidate = 'dadyar/public-preview-artifact-gate-20261130';
+  assert.ok(workflow.includes(candidate), 'candidate branch must be explicitly listed');
+  assert.match(builder, /APPROVED_PREVIEW_BRANCHES/);
+  assert.ok(builder.includes(candidate), 'builder must allow the exact candidate branch');
+  const buildStart = workflow.indexOf('- name: Build offline preview handoff package (not deployment)');
+  const manifestStart = workflow.indexOf('- name: Create public preview integrity manifest (not deployment)');
+  const uploadStart = workflow.indexOf('- name: Create public-only preview payload artifact');
+  const auditStart = workflow.indexOf('# Observe repository posture');
+  assert.ok(buildStart >= 0 && manifestStart > buildStart && uploadStart > manifestStart && auditStart > uploadStart);
+  const buildBlock = workflow.slice(buildStart, manifestStart);
+  const uploadBlock = workflow.slice(uploadStart, auditStart);
+  assert.ok(buildBlock.includes(candidate), 'candidate PR head must be eligible for package build');
+  assert.ok(buildBlock.includes('DADYAR_PREVIEW_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}'));
+  assert.ok(uploadBlock.includes(candidate), 'candidate PR head must be eligible for upload');
+  assert.doesNotMatch(uploadBlock, /github\.event\.repository\.private\s*==\s*true/);
+  assert.match(uploadBlock, /public\/index\.html/);
+  assert.match(uploadBlock, /public\/INTEGRITY\.json/);
+  assert.doesNotMatch(uploadBlock, /handoff\//);
+});
+
 test('handoff metadata cannot claim authenticated review, restored backup or an approved destination', () => {
   assert.match(builder, /reviewer_authentication: 'not-configured'/);
   assert.match(builder, /reviewer_record_type: 'local-self-attestation-only'/);

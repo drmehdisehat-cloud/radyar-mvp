@@ -7,7 +7,10 @@ const crypto = require('node:crypto');
 const { readStableRegularFile } = require('./stable-file-integrity.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
-const BRANCH = 'dadyar/ai-chat-private-20261101';
+const APPROVED_PREVIEW_BRANCHES = new Set([
+  'dadyar/ai-chat-private-20261101',
+  'dadyar/public-preview-artifact-gate-20261130'
+]);
 const EXPECTED_PUBLIC_FILES_BEFORE = ['index.html'];
 const EXPECTED_HANDOFF_FILES = ['PREVIEW-METADATA.json', 'README-fa.txt', 'SHA256SUMS'];
 const MAX_HTML_BYTES = 512 * 1024;
@@ -96,7 +99,7 @@ function createPublicPreviewIntegrityManifest(packageRootArg) {
   const sourceSha256 = sha256(htmlRead.bytes);
   const sourceBlobSha1 = gitBlobSha1(htmlRead.bytes);
   if (metadata.package !== 'dadyar-offline-preview-handoff') fail('unexpected_package_type');
-  if (metadata.source_branch !== BRANCH) fail('unexpected_source_branch');
+  if (!APPROVED_PREVIEW_BRANCHES.has(metadata.source_branch)) fail('unexpected_source_branch');
   if (!/^[a-f0-9]{40}$/i.test(metadata.source_commit || '') || /^0{40}$/i.test(metadata.source_commit)) {
     fail('source_commit_must_be_full_nonzero_sha');
   }
@@ -129,7 +132,7 @@ function createPublicPreviewIntegrityManifest(packageRootArg) {
     schema: 'dadyar-public-preview-integrity-v1',
     source_commit: metadata.source_commit,
     workflow_commit: metadata.workflow_commit,
-    source_branch: BRANCH,
+    source_branch: metadata.source_branch,
     source_file: 'public/index.html',
     target_subpath: '/dadyar-preview/',
     sha256: sourceSha256,
