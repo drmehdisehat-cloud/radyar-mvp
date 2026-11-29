@@ -264,15 +264,15 @@ function stagePreviewIsolated({ source, stagingRoot, productionDocumentRoot, exp
 if (require.main === module) {
   const [source, stagingRoot, productionDocumentRoot, expectedSourceBlobSha1] = process.argv.slice(2);
   if (![source, stagingRoot, productionDocumentRoot, expectedSourceBlobSha1].every(Boolean)) {
-    process.stderr.write('Usage: node scripts/stage-preview-isolated.cjs SOURCE/index.html ISOLATED_STAGING_ROOT PRODUCTION_DOCUMENT_ROOT EXPECTED_REVIEWED_GIT_BLOB_SHA1\\n');
+    process.stderr.write('Usage: node scripts/stage-preview-isolated.cjs SOURCE/index.html ISOLATED_STAGING_ROOT PRODUCTION_DOCUMENT_ROOT EXPECTED_REVIEWED_GIT_BLOB_SHA1\n');
     process.exitCode = 2;
   } else {
     try {
       process.stdout.write(JSON.stringify(stagePreviewIsolated({
         source, stagingRoot, productionDocumentRoot, expectedSourceBlobSha1
-      }), null, 2) + '\\n');
+      }), null, 2) + '\n');
     } catch (error) {
-      process.stderr.write('STAGING_REFUSED: ' + String(error.message || 'verification_failed') + '\\n');
+      process.stderr.write('STAGING_REFUSED: ' + String(error.message || 'verification_failed') + '\n');
       process.exitCode = 1;
     }
   }
