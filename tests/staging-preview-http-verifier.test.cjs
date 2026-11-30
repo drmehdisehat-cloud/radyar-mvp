@@ -216,7 +216,7 @@ test('rejects redirects, non-200 status, non-HTML responses and cookies', async 
 test('rejects mismatched bytes and a response served from another URL', async () => {
   const bytes = Buffer.from(htmlWith());
   await assert.rejects(verify(target, 'b'.repeat(64), { fetchImpl: fakeFetch(response(bytes)) }), /SHA-256/);
-  const redirected = new Response(bytes, { status: 200, headers: { 'content-type': 'text/html' } });
+  const redirected = response(bytes);
   Object.defineProperty(redirected, 'url', { value: 'https://staging.example.invalid/other/' });
   await assert.rejects(verify(target, sha256(bytes), { fetchImpl: fakeFetch(redirected) }), /differs from the requested staging path/);
 });
