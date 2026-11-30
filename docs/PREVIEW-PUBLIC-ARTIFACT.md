@@ -1,6 +1,6 @@
 # بسته عمومی پیش‌نمایش دادیار، صرفاً برای بازبینی
 
-این Workflow فقط روی push شاخه آزمایشی `dadyar/ai-chat-private-20261101` اجرا می‌شود. ZIP نهایی Artifact دقیقاً **دو فایل** در ریشه آرشیو دارد:
+این Workflow فقط روی push دو شاخه آزمایشی `dadyar/ai-chat-private-20261101` و `dadyar/public-preview-artifact-gate-20261130` اجرا می‌شود. شاخه دوم صرفاً برای بازبینی Artifact است؛ اجرای آن مجوز استقرار یا فعال‌سازی API ایجاد نمی‌کند. ZIP نهایی Artifact دقیقاً **دو فایل** در ریشه آرشیو دارد:
 
 - `index.html`: نسخه ایستای پیش‌نمایش از `dadyar-preview/index.html`.
 - `INTEGRITY.json`: manifest عمومی که SHA-256 فایل HTML، شناسه commit مبدأ و مسیر هدف را ثبت می‌کند.
