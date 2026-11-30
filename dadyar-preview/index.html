@@ -556,6 +556,7 @@ const downloadButton=document.getElementById('download');
 const exportStatus=document.getElementById('export-status');
 const exportAck=document.getElementById('export-ack');
 const reviewerName=document.getElementById('reviewer-name');
+const fixedReviewerLabel='بازبین آزمون';
 const reviewDecision=document.getElementById('review-decision');
 const reviewNote=document.getElementById('review-note');
 const recordReviewButton=document.getElementById('record-review');
@@ -578,16 +579,20 @@ function hasSensitiveIdentifier(value) {
   /(?:نشانی|آدرس|خیابان|کوچه|بلوار|بزرگراه|میدان|پلاک|واحد|طبقه|کد[\s\u200c]*پستی|شهرک|روستا|محله)\s*[:：#\-]?\s*[\p{L}\p{N}]/iu.test(normalizedText);
 }
 function reviewerDetailsAreSafe() {
- return !hasSensitiveIdentifier(safeReviewText(reviewerName.value,80)) &&
+ return reviewerName.value===fixedReviewerLabel &&
+  !hasSensitiveIdentifier(safeReviewText(reviewerName.value,80)) &&
   !hasSensitiveIdentifier(safeReviewText(reviewNote.value,300));
 }
 function showReviewerPrivacyWarning() {
+ const changedLabel=reviewerName.value!==fixedReviewerLabel;
  const unsafeName=hasSensitiveIdentifier(safeReviewText(reviewerName.value,80));
  const unsafeNote=hasSensitiveIdentifier(safeReviewText(reviewNote.value,300));
- if(unsafeName || unsafeNote) {
-  if(unsafeName) reviewerName.value='';
+ if(changedLabel || unsafeName || unsafeNote) {
+  if(changedLabel || unsafeName) reviewerName.value=fixedReviewerLabel;
   if(unsafeNote) reviewNote.value='';
-  invalidateHumanReview('اطلاعات بازبین احتمالاً شامل شناسه حساس بود؛ فیلد آلوده پاک شد. فقط داده ساختگی وارد کنید.');
+  invalidateHumanReview(changedLabel
+   ? 'برچسب بازبین آزمون ثابت است؛ تغییر برنامه‌ای آن رد شد و بازبینی قبلی باطل شد.'
+   : 'اطلاعات بازبین احتمالاً شامل شناسه حساس بود؛ فیلد آلوده پاک شد. فقط داده ساختگی وارد کنید.');
   recordReviewButton.disabled=true;
  }
 }
@@ -597,8 +602,15 @@ function safeReviewText(value,max){
   .replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u206f\ufeff]/g,'')
   .replace(/\s+/g,' ').trim().slice(0,max);
 }
+function approvedReviewIsCurrent(){
+ return Boolean(reviewRecord && reviewRecord.reviewer===fixedReviewerLabel && reviewerName.value===fixedReviewerLabel &&
+  reviewRecord.decision==='approved' && reviewDecision.value==='approved' &&
+  reviewRecord.note===safeReviewText(reviewNote.value,300) && reviewerDetailsAreSafe() &&
+  reviewRecord.reportSnapshot===report && Array.isArray(reviewRecord.checklist) &&
+  reviewRecord.checklist.length===4 && reviewRecord.checklist.every(item=>item.checked===true) && reviewChecklistComplete());
+}
 function updateExportPermission(){
- const approvedReview=Boolean(reviewRecord && reviewRecord.decision==='approved' && reviewRecord.reportSnapshot===report && Array.isArray(reviewRecord.checklist) && reviewRecord.checklist.length===4 && reviewRecord.checklist.every(item=>item.checked===true));
+ const approvedReview=approvedReviewIsCurrent();
  downloadButton.disabled=!exportEligible || !exportAck.checked || !approvedReview;
  recordReviewButton.disabled=!exportEligible || !report || safeReviewText(reviewerName.value,80).length<2 || safeReviewText(reviewNote.value,300).length<12 || !['approved','rejected'].includes(reviewDecision.value) || !reviewerDetailsAreSafe() || !reviewChecklistComplete() || !exportAck.checked || Boolean(reviewRecord);
 }
@@ -748,7 +760,12 @@ document.getElementById('generate').addEventListener('click',()=>{
 });
 document.getElementById('download').addEventListener('click',()=>{
  if(!report || downloadButton.disabled)return;
- if(!reviewRecord || reviewRecord.reportSnapshot!==report)return;
+ if(!approvedReviewIsCurrent() || !exportEligible || !exportAck.checked){
+  if(reviewerName.value!==fixedReviewerLabel || !reviewerDetailsAreSafe()) showReviewerPrivacyWarning();
+  else invalidateHumanReview('اطلاعات بازبینی از زمان ثبت تغییر کرده است؛ گزارش صادر نشد و باید بازبینی تازه ثبت شود.');
+  updateExportPermission();
+  return;
+ }
  const reviewText=[
   'ثبت بازبینی انسانی (اظهار محلی؛ هویت احراز نشده)',
   'نام بازبین: '+reviewRecord.reviewer,
