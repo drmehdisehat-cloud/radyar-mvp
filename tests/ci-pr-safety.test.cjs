@@ -8,7 +8,7 @@ const workflow = fs.readFileSync(path.join(__dirname, '../.github/workflows/ci.y
 const artifactWorkflow = fs.readFileSync(path.join(__dirname, '../.github/workflows/public-preview-review-artifact.yml'), 'utf8');
 
 test('review CI covers PRs to main and experimental branch, not pushes to main', () => {
-  assert.match(workflow, /\bon:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*- dadyar\/mvp-sync-028\s*\n\s*- dadyar\/preview-auth-policy-20261030\s*\n\s*- dadyar\/ai-chat-private-20261101\s*\n\s*pull_request:\s*\n\s*branches:\s*\n\s*- main\s*\n\s*- dadyar\/ai-chat-private-20261101\s*\n\s*- dadyar\/mvp-sync-028/);
+  assert.match(workflow, /\bon:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*- dadyar\/mvp-sync-028\s*\n\s*- dadyar\/preview-auth-policy-20261030\s*\n\s*- dadyar\/ai-chat-private-20261101\s*\n\s*- dadyar\/public-preview-artifact-gate-20261130\s*\n\s*pull_request:\s*\n\s*branches:\s*\n\s*- main\s*\n\s*- dadyar\/ai-chat-private-20261101\s*\n\s*- dadyar\/mvp-sync-028/);
   assert.match(workflow, /github\.event_name == 'pull_request'/);
   assert.match(workflow, /github\.base_ref == 'main'/);
   assert.match(workflow, /github\.base_ref == 'dadyar\/ai-chat-private-20261101'/);
