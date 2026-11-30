@@ -27,7 +27,7 @@ function htmlWith(scriptBody = script, styleBody = style) {
 }
 function response(body, { status = 200, contentType = 'text/html; charset=utf-8', headers = {} } = {}) {
   const text = Buffer.isBuffer(body) ? body.toString('utf8') : String(body);
-  const metaCsp = text.match(/<meta\\b[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]*)"/i)?.[1] || '';
+  const metaCsp = text.match(/<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]*)"/i)?.[1] || '';
   const securityHeaders = {
     'cache-control': 'no-store',
     'x-content-type-options': 'nosniff',
@@ -199,7 +199,7 @@ test('rejects missing or weakened staging security headers and a CSP header that
     'x-frame-options', 'x-robots-tag', 'content-security-policy']) {
     await assert.rejects(
       verify(target, digest, { fetchImpl: fakeFetch(response(bytes, { headers: { [name]: '' } })) }),
-      new RegExp(name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'))
+      new RegExp('missing the ' + name + ' security header')
     );
   }
 });
