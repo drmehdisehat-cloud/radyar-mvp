@@ -57,9 +57,9 @@ test('new official-page observations remain non-authorizing until raw bytes, Gaz
   assert.equal(observation.verification.humanReviewStatus, 'pending');
   assert.equal(observation.verification.eventDateVersioningApproved, false);
   assert.equal(observation.verification.legalAnswerUsePermitted, false);
-  assert.equal(candidate1372.lastDirectFetchAt, '2026-11-25');
-  assert.equal(candidate1372.latestTextObservation.observedAt, '2026-11-25');
-  assert.equal(candidate1372.latestMetadataObservation.observedAt, '2026-11-25');
+  assert.equal(candidate1372.lastDirectFetchAt, '2026-11-30');
+  assert.equal(candidate1372.latestTextObservation.observedAt, '2026-11-30');
+  assert.equal(candidate1372.latestMetadataObservation.observedAt, '2026-11-30');
   assert.equal(candidate1372.useInLegalAnswers, false);
   assert.equal(candidate1403.latestMetadataObservation.observedAt, '2026-11-29');
   assert.equal(candidate1403.latestTextObservation.observedAt, '2026-11-26');
@@ -67,8 +67,8 @@ test('new official-page observations remain non-authorizing until raw bytes, Gaz
   assert.deepEqual(candidate1403.latestRecheck.chequeArticle7TableLines, [787, 793]);
   assert.equal(candidate1403.latestMetadataObservation.effectiveDateShown, '1403/05/08');
   assert.equal(candidate1403.useInLegalAnswers, false);
-  assert.equal(cheque.latest1372Observation.file, 'docs/check-law-qavanin-recheck-20261125.json');
-  assert.equal(cheque.latest1372Observation.observedAt, '2026-11-25');
+  assert.equal(cheque.latest1372Observation.file, 'docs/check-law-qavanin-direct-observation-20261130.json');
+  assert.equal(cheque.latest1372Observation.observedAt, '2026-11-30');
   assert.equal(cheque.primarySourceVerified, false);
   assert.equal(cheque.humanReviewStatus, 'pending');
   assert.equal(cheque.useInLegalAnswers, false);
