@@ -59,7 +59,7 @@ test('requires one active CSP meta policy in the head before styles, scripts and
 
   const afterStyle = base.replace(cspTag, '').replace('</head>', cspTag + '</head>');
   assert.throws(() => assertOfflinePreviewHtml(afterStyle),
-    /CSP meta policy must precede all inline style, script and body content/);
+    /CSP meta policy must precede all title, style, script, noscript, template and body content/);
 
   const outsideHead = base.replace(cspTag, '').replace('</head>', '</head>' + cspTag);
   assert.throws(() => assertOfflinePreviewHtml(outsideHead),
@@ -68,6 +68,17 @@ test('requires one active CSP meta policy in the head before styles, scripts and
   const commentedOut = base.replace(cspTag, '<!--' + cspTag + '-->');
   assert.throws(() => assertOfflinePreviewHtml(commentedOut),
     /deny-by-default CSP meta policy is missing/);
+
+  const fakeTitleTag = base.replace(cspTag, '').replace('<head>',
+    '<head><title>' + cspTag + '</title>');
+  assert.throws(() => assertOfflinePreviewHtml(fakeTitleTag),
+    /CSP meta policy must precede all title, style, script, noscript, template and body content/);
+
+  const duplicateAttribute = base.replace(cspTag, cspTag.replace(
+    'http-equiv="Content-Security-Policy"',
+    'http-equiv="Content-Security-Policy" HTTP-EQUIV="Content-Security-Policy"'));
+  assert.throws(() => assertOfflinePreviewHtml(duplicateAttribute),
+    /CSP meta tag must not contain duplicate attributes: http-equiv/);
 
   const duplicate = base.replace('</head>', cspTag + '</head>');
   assert.throws(() => assertOfflinePreviewHtml(duplicate),
