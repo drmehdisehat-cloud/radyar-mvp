@@ -334,7 +334,7 @@ test('accepts only globally routable DNS answers and rejects reserved IPv4/IPv6 
 
 test('pins the HTTPS socket lookup to the exact public A/AAAA answers checked before connection', async () => {
   const html = Buffer.from(currentPreview);
-  const metaCsp = currentPreview.match(/<meta\\b(?=[^>]*\\bhttp-equiv="Content-Security-Policy")[^>]*\\bcontent="([^"]*)"/i)?.[1];
+  const metaCsp = currentPreview.match(/<meta\b(?=[^>]*\bhttp-equiv="Content-Security-Policy")[^>]*\bcontent="([^"]*)"/i)?.[1];
   assert.ok(metaCsp);
   const records = [
     { address: '8.8.8.8', family: 4 },
