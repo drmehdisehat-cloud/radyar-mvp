@@ -1,8 +1,8 @@
 {
   "schema": "dadyar-qavanin-direct-observation-v1",
   "observedAt": "2026-11-30",
-  "observationMethod": "direct browser-rendered retrieval of the official Qavanin TreeText page, followed by its own 'اطلاعات پایه' link to the matching official Attribute page",
-  "scope": "Rendered official-portal page evidence only. No raw HTTP response bytes, reproducible document hash, or Official Gazette issue file were captured.",
+  "observationMethod": "direct browser-rendered retrieval of the official Qavanin TreeText page, followed by its own 'اطلاعات پایه' link to the matching official Attribute page; the matching official ImageText page was then opened through the TreeText page's own 'تصویر' link",
+  "scope": "Rendered official-portal page evidence only. No raw HTTP response bytes, reproducible document hash, or Official Gazette issue file were captured. The official ImageText page rendered its image/PDF controls, but neither image bytes nor the print-PDF file bytes were retrieved.",
   "records": [
     {
       "id": "check-amendment-1372",
@@ -11,7 +11,8 @@
       "documentId": "16863897128756457315",
       "directUrls": {
         "text": "https://qavanin.ir/Law/TreeText/?IDS=16863897128756457315",
-        "metadata": "https://qavanin.ir/Law/Attribute/?IDS=16863897128756457315"
+        "metadata": "https://qavanin.ir/Law/Attribute/?IDS=16863897128756457315",
+        "image": "https://qavanin.ir/Law/ImageText/?IDS=16863897128756457315"
       },
       "textPage": {
         "attempted": true,
@@ -53,12 +54,30 @@
         "rawResponseSha256": null,
         "officialGazetteIssueBytesRetrieved": false,
         "primarySourceVerified": false,
-        "eventDateVersioningApproved": false
+        "eventDateVersioningApproved": false,
+        "officialGazetteImageBytesRetrieved": false,
+        "officialGazettePdfBytesRetrieved": false
       },
       "humanReviewStatus": "pending",
       "useInLegalAnswers": false,
       "decision": "research-only",
-      "note": "Both matching official Qavanin pages rendered on 2026-11-30. The approval, Guardian Council confirmation, Gazette number/date, promulgation and effective dates were re-observed. No raw HTTP bytes, reproducible SHA-256, Official Gazette issue bytes or independent human review are available; this record must not support a legal answer."
+      "note": "Both matching official Qavanin pages rendered on 2026-11-30. The approval, Guardian Council confirmation, Gazette number/date, promulgation and effective dates were re-observed. No raw HTTP bytes, reproducible SHA-256, Official Gazette issue bytes or independent human review are available; this record must not support a legal answer. The matching official ImageText page was also rendered and its image/PDF controls were observed; no underlying image or PDF bytes were retrieved.",
+      "imagePage": {
+        "attempted": true,
+        "rendered": true,
+        "navigation": "Reached by clicking the official 'تصویر' link on the matching TreeText page",
+        "visibleLineRange": [
+          7,
+          22
+        ],
+        "documentTitleShown": "قانون اصلاح موادي از قانون صدور چك مصوب تيرماه 1355",
+        "documentApprovalDateShown": "1372/08/11",
+        "allImagesActionVisible": true,
+        "printPdfActionVisible": true,
+        "officialGazetteImageBytesRetrieved": false,
+        "officialGazettePdfBytesRetrieved": false,
+        "note": "The rendered ImageText page exposed 'مشاهده همه تصاویر' and 'نسخه pdf (چاپ کلی)' controls, but this observation did not retrieve a direct PDF URL or any image/PDF bytes."
+      }
     }
   ]
 }
