@@ -1,0 +1,180 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { validateHostInspection, readOwnerEvidenceFile } = require('../scripts/validate-iranhost-host-inspection.cjs');
+
+function validRecord() {
+  return {
+    evidence: 'iranhost-host-inspection-v1',
+    provider: 'iranhost',
+    account_domain: 'mehdisehat.ir',
+    host_ticket_reference: 'IH-2026-1130-042',
+    panel_type: 'solidcp',
+    panel_name: 'SolidCP 1.5.1',
+    panel_confirmed_for_account: true,
+    backup_format: 'provider-full-account-archive',
+    restore_tool: 'IranHost isolated restore service',
+    restore_tool_version: 'provider-confirmed-2026-11',
+    restore_mode: 'provider-managed-sandbox',
+    inspection_completed_at: '2026-11-30T17:00:00Z',
+    sandbox: {
+      sandbox_id: 'sandbox-2026-11-30-01',
+      separate_account: true,
+      production_document_root_realpath: '/srv/www/mehdisehat/public_html',
+      sandbox_document_root_realpath: '/srv/staging/mehdisehat',
+      separate_database: true,
+      separate_database_user: true,
+      access_restricted_before_content: true,
+      tls_valid: true,
+      outbound_integrations_disabled: true,
+      rollback_available: true
+    }
+  };
+}
+
+test('complete synthetic host report is only ready for independent review, never release', () => {
+  const report = validateHostInspection(validRecord());
+  assert.equal(report.status, 'HOST_INSPECTION_READY_FOR_INDEPENDENT_REVIEW', JSON.stringify(report));
+  assert.equal(report.host_inspection_ready_for_independent_review, true);
+  assert.equal(report.restore_proven, false);
+  assert.equal(report.destination_validated, false);
+  assert.equal(report.deployment_authorized, false);
+  assert.deepEqual(report.issues, []);
+});
+
+test('rejects unknown fields, including credentials and private-key material', () => {
+  for (const field of ['password', 'api_key', 'access_token', 'private_key', 'database_password']) {
+    const record = validRecord();
+    record[field] = 'synthetic-secret-must-never-be-accepted';
+    const report = validateHostInspection(record);
+    assert.equal(report.host_inspection_ready_for_independent_review, false, field);
+    assert.ok(report.issues.includes('record_unsupported_field:' + field), field);
+  }
+});
+
+test('rejects secret-like material embedded in otherwise allowed evidence fields without echoing it', () => {
+  const cases = [
+    record => { record.panel_name = 'SolidCP Bearer syntheticBearerTokenValue123456789'; },
+    record => { record.restore_tool_version = 'sk-proj-syntheticProjectKeyValue123456789'; },
+    record => { record.host_ticket_reference = 'Bearer syntheticTicketBearerValue123456789'; },
+    record => { record.sandbox.sandbox_id = 'sandbox-password=syntheticValue123'; },
+    record => { record.restore_tool = 'mysql://synthetic-user:synthetic-password@db.invalid/name'; }
+  ];
+  for (const mutate of cases) {
+    const record = validRecord();
+    mutate(record);
+    const report = validateHostInspection(record);
+    assert.equal(report.host_inspection_ready_for_independent_review, false);
+    assert.ok(report.issues.includes('record_secret_like_material_detected'));
+    assert.doesNotMatch(JSON.stringify(report), /syntheticBearerTokenValue|syntheticProjectKeyValue|syntheticTicketBearerValue|syntheticValue123/);
+  }
+});
+
+test('rejects backup Complete status or an unspecified backup format', () => {
+  for (const backupFormat of ['Complete', 'unknown', 'unspecified']) {
+    const report = validateHostInspection({ ...validRecord(), backup_format: backupFormat });
+    assert.ok(report.issues.includes('backup_format_not_identified'));
+    assert.equal(report.restore_proven, false);
+  }
+});
+
+test('requires the control panel to be confirmed for the exact hosting account', () => {
+  const report = validateHostInspection({ ...validRecord(), panel_confirmed_for_account: false });
+  assert.ok(report.issues.includes('control_panel_not_confirmed_for_this_account'));
+  assert.equal(report.host_inspection_ready_for_independent_review, false);
+});
+
+test('rejects in-place restore even when every other host field is complete', () => {
+  const report = validateHostInspection({ ...validRecord(), restore_mode: 'in-place' });
+  assert.ok(report.issues.includes('restore_must_target_an_isolated_sandbox'));
+});
+
+test('requires a separate account, database, and database user', () => {
+  for (const key of ['separate_account', 'separate_database', 'separate_database_user']) {
+    const record = validRecord();
+    record.sandbox[key] = false;
+    const report = validateHostInspection(record);
+    assert.ok(report.issues.includes('sandbox_requirement_not_confirmed:' + key));
+  }
+});
+
+test('requires access restriction, TLS, disabled outbound integrations, and rollback', () => {
+  for (const key of ['access_restricted_before_content', 'tls_valid', 'outbound_integrations_disabled', 'rollback_available']) {
+    const record = validRecord();
+    record.sandbox[key] = false;
+    const report = validateHostInspection(record);
+    assert.ok(report.issues.includes('sandbox_requirement_not_confirmed:' + key));
+  }
+});
+
+test('rejects nested, overlapping, noncanonical, relative, and backslash host paths', () => {
+  const cases = [
+    ['/srv/www/mehdisehat/public_html', '/srv/www/mehdisehat/public_html/restore'],
+    ['/srv/staging/mehdisehat', '/srv/staging/mehdisehat/restore'],
+    ['/srv/www//public_html', '/srv/staging/mehdisehat'],
+    ['/srv/www/../public_html', '/srv/staging/mehdisehat'],
+    ['relative/public_html', '/srv/staging/mehdisehat'],
+    ['/srv/www/mehdisehat/public_html', 'C:\\\\staging\\\\preview']
+  ];
+  for (const [production, staging] of cases) {
+    const record = validRecord();
+    record.sandbox.production_document_root_realpath = production;
+    record.sandbox.sandbox_document_root_realpath = staging;
+    const report = validateHostInspection(record);
+    assert.equal(report.host_inspection_ready_for_independent_review, false, production + ' | ' + staging);
+  }
+});
+
+test('rejects malformed, non-UTC, impossible, and future inspection timestamps', () => {
+  for (const inspection_completed_at of [
+    '2026-11-30',
+    '2026-11-30T17:00:00+03:30',
+    '2026-02-30T17:00:00Z',
+    '2999-01-01T00:00:00Z'
+  ]) {
+    const report = validateHostInspection({ ...validRecord(), inspection_completed_at });
+    assert.ok(report.issues.includes('invalid_or_future_inspection_timestamp'));
+  }
+});
+
+test('rejects wrong account, wrong provider, and missing evidence fields', () => {
+  const wrongAccount = validateHostInspection({ ...validRecord(), account_domain: 'example.invalid' });
+  assert.ok(wrongAccount.issues.includes('account_domain_mismatch'));
+  const wrongProvider = validateHostInspection({ ...validRecord(), provider: 'other-host' });
+  assert.ok(wrongProvider.issues.includes('provider_must_be_iranhost'));
+  const missing = validRecord();
+  delete missing.restore_tool_version;
+  const missingReport = validateHostInspection(missing);
+  assert.ok(missingReport.issues.includes('record_missing_field:restore_tool_version'));
+});
+
+test('owner evidence reader requires an absolute path outside the checkout', () => {
+  assert.throws(() => readOwnerEvidenceFile('relative.json'), /absolute path/);
+  assert.throws(() => readOwnerEvidenceFile(__filename), /outside the Git checkout/);
+});
+
+test('owner evidence reader accepts only a small private regular file outside the checkout', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'host-inspection.json');
+  fs.writeFileSync(file, JSON.stringify(validRecord()), { mode: 0o600 });
+  assert.equal(readOwnerEvidenceFile(file).evidence, 'iranhost-host-inspection-v1');
+  fs.chmodSync(file, 0o666);
+  assert.throws(() => readOwnerEvidenceFile(file), /group or world writable/);
+});
+
+test('owner evidence reader rejects symlinked files and oversized reports', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-link-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const real = path.join(dir, 'real.json');
+  const link = path.join(dir, 'link.json');
+  fs.writeFileSync(real, JSON.stringify(validRecord()), { mode: 0o600 });
+  fs.symlinkSync(real, link);
+  assert.throws(() => readOwnerEvidenceFile(link), /symlinks/);
+  const large = path.join(dir, 'large.json');
+  fs.writeFileSync(large, ' '.repeat(16 * 1024 + 1), { mode: 0o600 });
+  assert.throws(() => readOwnerEvidenceFile(large), /16 KiB/);
+});
