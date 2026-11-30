@@ -238,7 +238,7 @@ function assertStagingSecurityHeaders(response, metaCsp) {
   }
 
   const robots = requireResponseHeader(response, 'x-robots-tag')
-    .split(/[,;\\s]+/)
+    .split(/[,;\s]+/)
     .map(value => value.trim().toLowerCase())
     .filter(Boolean);
   for (const directive of ['noindex', 'nofollow', 'noarchive']) {
