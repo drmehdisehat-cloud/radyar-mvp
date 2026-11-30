@@ -36,17 +36,20 @@ function fakeFetch(result, inspect) {
   };
 }
 const target = 'https://staging.example.invalid/dadyar-preview/';
+const expectedOrigin = 'https://staging.example.invalid';
 const currentPreview = fs.readFileSync(path.join(__dirname, '../dadyar-preview/index.html'), 'utf8');
+const verify = (url, digest, options = {}) =>
+  verifyStagingPreviewHttp(url, digest, { expectedOrigin, ...options });
 
 test('current repository preview satisfies the strict live HTTP contract', () => {
   assert.doesNotThrow(() => assertOfflinePreviewHtml(currentPreview));
 });
 
-test('verifies an exact offline preview served from the isolated HTTPS subpath', async () => {
+test('verifies an exact offline preview served from the owner-pinned HTTPS origin', async () => {
   const html = htmlWith();
   const bytes = Buffer.from(html);
   let requested = false;
-  const result = await verifyStagingPreviewHttp(target, sha256(bytes), {
+  const result = await verify(target, sha256(bytes), {
     fetchImpl: fakeFetch(response(bytes), (url, init) => {
       requested = true;
       assert.equal(url, target);
@@ -67,6 +70,40 @@ test('verifies an exact offline preview served from the isolated HTTPS subpath',
   assert.equal(result.restore_proven, false);
 });
 
+test('fails closed before network access when the owner has not pinned a staging origin', async () => {
+  const prior = process.env.DADYAR_STAGING_ORIGIN;
+  delete process.env.DADYAR_STAGING_ORIGIN;
+  try {
+    await assert.rejects(
+      verifyStagingPreviewHttp(target, 'a'.repeat(64), {
+        fetchImpl: async () => { throw new Error('fetch must not run without owner pin'); }
+      }),
+      /DADYAR_STAGING_ORIGIN must be explicitly configured/
+    );
+  } finally {
+    if (prior === undefined) delete process.env.DADYAR_STAGING_ORIGIN;
+    else process.env.DADYAR_STAGING_ORIGIN = prior;
+  }
+});
+
+test('requires an exact owner-pinned origin including host and port before network access', async () => {
+  const fetchImpl = async () => { throw new Error('fetch must not run for an unpinned origin'); };
+  for (const pinnedOrigin of [
+    'https://other-staging.example.invalid',
+    'https://staging.example.invalid:8443',
+    'http://staging.example.invalid',
+    'https://staging.example.invalid/private-path',
+    'https://user:pass@staging.example.invalid',
+    'https://mehdisehat.ir',
+    'https://preview.mehdisehat.ir',
+    'https://staging.example.invalid.'
+  ]) {
+    await assert.rejects(
+      verifyStagingPreviewHttp(target, 'a'.repeat(64), { expectedOrigin: pinnedOrigin, fetchImpl })
+    );
+  }
+});
+
 test('rejects HTTP, production hosts, credentials, query strings, fragments and wrong paths before network access', async () => {
   const fetchImpl = async () => { throw new Error('fetch must not run'); };
   for (const url of [
@@ -82,25 +119,25 @@ test('rejects HTTP, production hosts, credentials, query strings, fragments and 
     'https://staging.example.invalid/dadyar-preview/#x',
     'https://staging.example.invalid/'
   ]) {
-    await assert.rejects(verifyStagingPreviewHttp(url, 'a'.repeat(64), { fetchImpl }));
+    await assert.rejects(verify(url, 'a'.repeat(64), { fetchImpl }));
   }
 });
 
 test('rejects redirects, non-200 status, non-HTML responses and cookies', async () => {
   const bytes = Buffer.from(htmlWith());
   const digest = sha256(bytes);
-  await assert.rejects(verifyStagingPreviewHttp(target, digest, { fetchImpl: fakeFetch(response(bytes, { status: 302, headers: { location: '/elsewhere' } })) }), /redirected/);
-  await assert.rejects(verifyStagingPreviewHttp(target, digest, { fetchImpl: fakeFetch(response(bytes, { status: 404 })) }), /HTTP 200/);
-  await assert.rejects(verifyStagingPreviewHttp(target, digest, { fetchImpl: fakeFetch(response(bytes, { contentType: 'application/octet-stream' })) }), /Content-Type/);
-  await assert.rejects(verifyStagingPreviewHttp(target, digest, { fetchImpl: fakeFetch(response(bytes, { headers: { 'set-cookie': 'sid=synthetic' } })) }), /must not set cookies/);
+  await assert.rejects(verify(target, digest, { fetchImpl: fakeFetch(response(bytes, { status: 302, headers: { location: '/elsewhere' } })) }), /redirected/);
+  await assert.rejects(verify(target, digest, { fetchImpl: fakeFetch(response(bytes, { status: 404 })) }), /HTTP 200/);
+  await assert.rejects(verify(target, digest, { fetchImpl: fakeFetch(response(bytes, { contentType: 'application/octet-stream' })) }), /Content-Type/);
+  await assert.rejects(verify(target, digest, { fetchImpl: fakeFetch(response(bytes, { headers: { 'set-cookie': 'sid=synthetic' } })) }), /must not set cookies/);
 });
 
 test('rejects mismatched bytes and a response served from another URL', async () => {
   const bytes = Buffer.from(htmlWith());
-  await assert.rejects(verifyStagingPreviewHttp(target, 'b'.repeat(64), { fetchImpl: fakeFetch(response(bytes)) }), /SHA-256/);
+  await assert.rejects(verify(target, 'b'.repeat(64), { fetchImpl: fakeFetch(response(bytes)) }), /SHA-256/);
   const redirected = new Response(bytes, { status: 200, headers: { 'content-type': 'text/html' } });
   Object.defineProperty(redirected, 'url', { value: 'https://staging.example.invalid/other/' });
-  await assert.rejects(verifyStagingPreviewHttp(target, sha256(bytes), { fetchImpl: fakeFetch(redirected) }), /differs from the requested staging path/);
+  await assert.rejects(verify(target, sha256(bytes), { fetchImpl: fakeFetch(redirected) }), /differs from the requested staging path/);
 });
 
 test('rejects remote script sinks and browser persistence even if their digest is pinned', async () => {
@@ -110,7 +147,7 @@ test('rejects remote script sinks and browser persistence even if their digest i
     "'use strict'; localStorage.setItem('x','y');"
   ]) {
     const bytes = Buffer.from(htmlWith(unsafe));
-    await assert.rejects(verifyStagingPreviewHttp(target, sha256(bytes), { fetchImpl: fakeFetch(response(bytes)) }), /forbidden network or storage API/);
+    await assert.rejects(verify(target, sha256(bytes), { fetchImpl: fakeFetch(response(bytes)) }), /forbidden network or storage API/);
   }
 });
 
@@ -139,24 +176,24 @@ test('rejects page navigation and embedded-document escape paths', () => {
 test('rejects a CSP hash mismatch, external resource and missing mobile/report controls', async () => {
   const base = htmlWith();
   const badCsp = Buffer.from(base.replace(/script-src 'sha256-[^']+'/, "script-src 'sha256-AAAA'"));
-  await assert.rejects(verifyStagingPreviewHttp(target, sha256(badCsp), { fetchImpl: fakeFetch(response(badCsp)) }), /CSP script hash/);
+  await assert.rejects(verify(target, sha256(badCsp), { fetchImpl: fakeFetch(response(badCsp)) }), /CSP script hash/);
   for (const unsafe of [
     base.replace('</head>', '<img src="https://example.invalid/x"></head>'),
     base.replace('id="download" disabled', 'id="download"'),
     base.replace('id="free-question"', 'id="question"')
   ]) {
     const bytes = Buffer.from(unsafe);
-    await assert.rejects(verifyStagingPreviewHttp(target, sha256(bytes), { fetchImpl: fakeFetch(response(bytes)) }));
+    await assert.rejects(verify(target, sha256(bytes), { fetchImpl: fakeFetch(response(bytes)) }));
   }
 });
 
 test('rejects an oversized response and invalid expected digests', async () => {
   const large = Buffer.alloc(1024 * 1024 + 1, 65);
-  await assert.rejects(verifyStagingPreviewHttp(target, sha256(large), { fetchImpl: fakeFetch(response(large)) }), /1 MiB/);
-  await assert.rejects(verifyStagingPreviewHttp(target, '0'.repeat(64), { fetchImpl: fakeFetch(response(Buffer.from(htmlWith()))) }), /non-zero expected/);
-  await assert.rejects(verifyStagingPreviewHttp(target, 'not-a-hash', { fetchImpl: fakeFetch(response(Buffer.from(htmlWith()))) }), /non-zero expected/);
+  await assert.rejects(verify(target, sha256(large), { fetchImpl: fakeFetch(response(large)) }), /1 MiB/);
+  await assert.rejects(verify(target, '0'.repeat(64), { fetchImpl: fakeFetch(response(Buffer.from(htmlWith()))) }), /non-zero expected/);
+  await assert.rejects(verify(target, 'not-a-hash', { fetchImpl: fakeFetch(response(Buffer.from(htmlWith()))) }), /non-zero expected/);
 });
 
 test('rejects a failed HTTPS request without leaking transport details', async () => {
-  await assert.rejects(verifyStagingPreviewHttp(target, 'a'.repeat(64), { fetchImpl: fakeFetch(new Error('synthetic transport detail')) }), /request failed or timed out/);
+  await assert.rejects(verify(target, 'a'.repeat(64), { fetchImpl: fakeFetch(new Error('synthetic transport detail')) }), /request failed or timed out/);
 });
