@@ -38,7 +38,7 @@ test('public preview artifact accepts pushes only from the exact experimental br
 
   const branches = [...push[1].matchAll(/^      - ([^\s#]+)\s*$/gm)]
     .map(match => match[1]);
-  assert.deepEqual(branches, ['dadyar/ai-chat-private-20261101']);
+  assert.deepEqual(branches, ['dadyar/ai-chat-private-20261101', 'dadyar/public-preview-artifact-gate-20261130']);
   assert.doesNotMatch(push[1], /^\s*(?:tags|tags-ignore|branches-ignore):/m);
 });
 
