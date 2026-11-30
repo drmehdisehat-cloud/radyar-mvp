@@ -139,14 +139,24 @@ async function waitForRequiredCi({
   throw new Error('required_ci_did_not_complete_within_wait_window');
 }
 
+function branchFromWorkflowRef(ref) {
+  const prefix = 'refs/heads/';
+  if (typeof ref !== 'string' || !ref.startsWith(prefix)) {
+    throw new Error('unexpected_workflow_ref');
+  }
+  const branch = ref.slice(prefix.length);
+  if (!APPROVED_BRANCHES.includes(branch)) {
+    throw new Error('unexpected_workflow_ref');
+  }
+  return branch;
+}
+
 async function main(env = process.env) {
   try {
-    if (!APPROVED_BRANCHES.some(branch => env.GITHUB_REF === 'refs/heads/' + branch)) {
-      throw new Error('unexpected_workflow_ref');
-    }
+    const branch = branchFromWorkflowRef(env.GITHUB_REF);
     const result = await waitForRequiredCi({
       repository: env.GITHUB_REPOSITORY,
-      branch: EXPECTED_BRANCH,
+      branch,
       sha: env.GITHUB_SHA,
       token: env.GITHUB_TOKEN
     });
@@ -175,5 +185,6 @@ module.exports = {
   REQUIRED_JOB,
   latestExactRun,
   waitForRequiredCi,
+  branchFromWorkflowRef,
   main
 };
