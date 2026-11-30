@@ -58,6 +58,7 @@ CHROME_BIN=/path/to/chromium node --test tests/real-browser-smoke.cjs
 - `dadyar/mvp-sync-028`
 - `dadyar/preview-auth-policy-20261030`
 - `dadyar/ai-chat-private-20261101`
+- `dadyar/public-preview-artifact-gate-20261130` (شاخه مستقل بازبینی Artifact عمومی؛ بدون استقرار)
 
 رویداد `pull_request` فقط برای PRهایی فعال است که مقصدشان یکی از شاخه‌های زیر باشد:
 - `main`
