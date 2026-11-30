@@ -6,7 +6,7 @@
 
 ## پیش‌نیازهای میزبان
 
-- یک hostname آزمایشی مستقل از mehdisehat.ir با TLS معتبر.
+- یک hostname آزمایشی مستقل از mehdisehat.ir با TLS معتبر؛ IP literal، localhost، دامنه‌های `.local`، `.internal`، `.test` و `home.arpa` رد می‌شوند.
 - محدودیت دسترسی در لایه میزبان یا شبکه، پیش از سرو فایل؛ مانند allowlist یا VPN. این ابزار احراز هویت ایجاد نمی‌کند.
 - مسیر دقیق و بدون redirect برابر /dadyar-preview/.
 - فایل سرو‌شده باید همان بایت‌های فایل مقصد اعتبارسنجی‌شده باشد.
