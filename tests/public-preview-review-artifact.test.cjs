@@ -14,6 +14,8 @@ const workflow = fs.readFileSync(
 
 test('public review artifact is push-only, read-only and uploads exactly two public review files', () => {
   assert.match(workflow, /^on:\s*\n  push:\s*\n    branches:\s*\n      - dadyar\/ai-chat-private-20261101\s*\n      - dadyar\/public-preview-artifact-gate-20261130\s*$/m);
+  assert.ok(workflow.includes('group: dadyar-public-preview-review-${{ github.ref }}-${{ github.sha }}'),
+    'each exact-head artifact run must have an isolated concurrency group');
   assert.doesNotMatch(workflow, /^\s*(?:pull_request|pull_request_target|workflow_dispatch|schedule):/m);
   assert.match(workflow, /^permissions:\s*\n  contents: read\s*$/m);
   assert.match(workflow, /persist-credentials: false/);
