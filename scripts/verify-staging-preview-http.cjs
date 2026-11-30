@@ -20,7 +20,7 @@ function sha256(bytes) {
 
 
 function rejectLocalOnlyHostname(hostname, label) {
-  const normalized = hostname.replace(/^\\[|\\]$/g, '').toLowerCase();
+  const normalized = hostname.replace(/^\[|\]$/g, '').toLowerCase();
   const localOnly = isIP(normalized) !== 0 ||
     normalized === 'localhost' || normalized.endsWith('.localhost') ||
     normalized === 'local' || normalized.endsWith('.local') ||
