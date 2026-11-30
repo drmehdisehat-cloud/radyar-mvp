@@ -17,8 +17,28 @@ function sha256(bytes) {
   return crypto.createHash('sha256').update(bytes).digest('hex');
 }
 
-function parseStagingUrl(value) {
+function parseCanonicalHttpsOrigin(value, label) {
+  if (typeof value !== 'string' || !value.trim()) fail(label + ' must be explicitly configured');
+  let url;
+  try { url = new URL(value); }
+  catch { fail(label + ' is invalid'); }
+  if (url.protocol !== 'https:') fail(label + ' must use HTTPS');
+  if (url.username || url.password) fail(label + ' must not contain credentials');
+  if (url.pathname !== '/' || url.search || url.hash) fail(label + ' must contain only an HTTPS origin, without path, query or fragment');
+  const hostname = url.hostname.toLowerCase();
+  if (hostname.endsWith('.') || hostname.split('.').some(labelPart => !labelPart)) {
+    fail(label + ' hostname must use canonical DNS form without empty labels or a trailing root dot');
+  }
+  if (PRODUCTION_HOSTS.has(hostname) || hostname.endsWith('.mehdisehat.ir')) {
+    fail(label + ' must not identify the production mehdisehat.ir host');
+  }
+  if (!hostname.includes('.')) fail(label + ' must be a fully-qualified staging hostname');
+  return url;
+}
+
+function parseStagingUrl(value, expectedOriginValue) {
   if (typeof value !== 'string' || !value.trim()) fail('an isolated staging HTTPS URL is required');
+  const expectedOrigin = parseCanonicalHttpsOrigin(expectedOriginValue, 'DADYAR_STAGING_ORIGIN');
   let url;
   try { url = new URL(value); }
   catch { fail('staging URL is invalid'); }
@@ -27,14 +47,14 @@ function parseStagingUrl(value) {
   if (url.search || url.hash) fail('staging URL must not contain a query or fragment');
   if (url.pathname !== PREVIEW_PATH) fail('staging URL path must be exactly ' + PREVIEW_PATH);
   const hostname = url.hostname.toLowerCase();
-  // A trailing DNS root dot (including Unicode dot separators normalized by URL)
-  // can name the same production host while bypassing a naive suffix comparison.
-  // Require one canonical hostname spelling before applying the production denylist.
-  if (hostname.endsWith('.') || hostname.split('.').some(label => !label)) {
+  if (hostname.endsWith('.') || hostname.split('.').some(labelPart => !labelPart)) {
     fail('staging URL hostname must use canonical DNS form without empty labels or a trailing root dot');
   }
   if (PRODUCTION_HOSTS.has(hostname) || hostname.endsWith('.mehdisehat.ir')) {
     fail('production mehdisehat.ir is not an isolated staging target');
+  }
+  if (url.origin !== expectedOrigin.origin) {
+    fail('staging URL origin does not exactly match the owner-pinned DADYAR_STAGING_ORIGIN');
   }
   return url;
 }
@@ -141,7 +161,8 @@ async function readBodyLimited(response, limit) {
 }
 
 async function verifyStagingPreviewHttp(target, expectedSha256, options = {}) {
-  const url = parseStagingUrl(target);
+  const expectedOrigin = options.expectedOrigin || process.env.DADYAR_STAGING_ORIGIN;
+  const url = parseStagingUrl(target, expectedOrigin);
   if (typeof expectedSha256 !== 'string' || !HEX_SHA256.test(expectedSha256) || /^0{64}$/i.test(expectedSha256)) {
     fail('a non-zero expected preview SHA-256 is required');
   }
@@ -191,8 +212,8 @@ async function verifyStagingPreviewHttp(target, expectedSha256, options = {}) {
 
 if (require.main === module) {
   const [url, expectedSha256] = process.argv.slice(2);
-  if (!url || !expectedSha256) {
-    process.stderr.write('Usage: node scripts/verify-staging-preview-http.cjs https://STAGING-HOST/dadyar-preview/ EXPECTED_REVIEWED_SHA256\n');
+  if (!url || !expectedSha256 || !process.env.DADYAR_STAGING_ORIGIN) {
+    process.stderr.write('Usage: DADYAR_STAGING_ORIGIN=https://STAGING-HOST node scripts/verify-staging-preview-http.cjs https://STAGING-HOST/dadyar-preview/ EXPECTED_REVIEWED_SHA256\n');
     process.exitCode = 2;
   } else {
     verifyStagingPreviewHttp(url, expectedSha256)
