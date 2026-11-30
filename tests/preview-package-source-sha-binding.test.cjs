@@ -22,9 +22,9 @@ test('public preview artifact pins PR source SHA separately from workflow merge 
 
 
 
-test('public candidate branch can upload only the two audited public payload files', () => {
+test('public candidate branch builds a review package and uploads only through the dedicated push workflow', () => {
   const candidate = 'dadyar/public-preview-artifact-gate-20261130';
-  assert.ok(workflow.includes(candidate), 'candidate branch must be explicitly listed');
+  assert.ok(workflow.includes(candidate), 'candidate branch must be explicitly listed for package build');
   assert.match(builder, /APPROVED_PREVIEW_BRANCHES/);
   assert.ok(builder.includes(candidate), 'builder must allow the exact candidate branch');
   const buildStart = workflow.indexOf('- name: Build offline preview handoff package (not deployment)');
@@ -33,14 +33,19 @@ test('public candidate branch can upload only the two audited public payload fil
   const auditStart = workflow.indexOf('# Observe repository posture');
   assert.ok(buildStart >= 0 && manifestStart > buildStart && uploadStart > manifestStart && auditStart > uploadStart);
   const buildBlock = workflow.slice(buildStart, manifestStart);
-  const uploadBlock = workflow.slice(uploadStart, auditStart);
-  assert.ok(buildBlock.includes(candidate), 'candidate PR head must be eligible for package build');
+  const ciUploadBlock = workflow.slice(uploadStart, auditStart);
+  assert.ok(buildBlock.includes(candidate), 'candidate push must be eligible for package build');
   assert.ok(buildBlock.includes('DADYAR_PREVIEW_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}'));
-  assert.ok(uploadBlock.includes(candidate), 'candidate PR head must be eligible for upload');
-  assert.doesNotMatch(uploadBlock, /github\.event\.repository\.private\s*==\s*true/);
-  assert.match(uploadBlock, /public\/index\.html/);
-  assert.match(uploadBlock, /public\/INTEGRITY\.json/);
-  assert.doesNotMatch(uploadBlock, /handoff\//);
+  assert.ok(ciUploadBlock.includes('github.event.repository.private == true'), 'legacy CI upload remains private-only');
+  assert.ok(!ciUploadBlock.includes(candidate), 'candidate upload must not be enabled in PR CI');
+  const publicWorkflow = fs.readFileSync(path.join(root, '.github/workflows/public-preview-review-artifact.yml'), 'utf8');
+  assert.ok(publicWorkflow.includes('      - ' + candidate), 'dedicated workflow must allow candidate push');
+  assert.ok(publicWorkflow.includes('DADYAR_PREVIEW_BRANCH: ${{ github.ref_name }}'), 'artifact metadata must bind to actual pushed branch');
+  const publicUploadStart = publicWorkflow.indexOf('- name: Upload only public HTML and integrity manifest for review (not deployment)');
+  assert.ok(publicUploadStart >= 0);
+  const publicUploadBlock = publicWorkflow.slice(publicUploadStart);
+  assert.ok(publicUploadBlock.includes('public/index.html') && publicUploadBlock.includes('public/INTEGRITY.json'));
+  assert.ok(!publicUploadBlock.includes('handoff/'), 'operator handoff must not be uploaded');
 });
 
 test('handoff metadata cannot claim authenticated review, restored backup or an approved destination', () => {
