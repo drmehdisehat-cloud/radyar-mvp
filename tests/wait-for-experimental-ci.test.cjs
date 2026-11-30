@@ -8,7 +8,8 @@ const {
   REQUIRED_WORKFLOW_ID,
   REQUIRED_WORKFLOW_PATH,
   REQUIRED_JOB,
-  waitForRequiredCi
+  waitForRequiredCi,
+  branchFromWorkflowRef
 } = require('../scripts/wait-for-experimental-ci.cjs');
 
 const SHA = 'b'.repeat(40);
@@ -47,6 +48,16 @@ function apiFor(runPayload, jobsPayload = { total_count: 1, jobs: [job()] }) {
     throw new Error('unexpected test URL');
   };
 }
+
+test('maps workflow refs to only the two explicitly approved branches', () => {
+  assert.equal(branchFromWorkflowRef('refs/heads/' + EXPECTED_BRANCH), EXPECTED_BRANCH);
+  const candidate = 'dadyar/public-preview-artifact-gate-20261130';
+  assert.ok(APPROVED_BRANCHES.includes(candidate));
+  assert.equal(branchFromWorkflowRef('refs/heads/' + candidate), candidate);
+  assert.throws(() => branchFromWorkflowRef('refs/heads/dadyar/unapproved'), /unexpected_workflow_ref/);
+  assert.throws(() => branchFromWorkflowRef('refs/tags/release'), /unexpected_workflow_ref/);
+  assert.throws(() => branchFromWorkflowRef(undefined), /unexpected_workflow_ref/);
+});
 
 test('accepts only the exact push workflow and required job after completion', async () => {
   const result = await waitForRequiredCi({
