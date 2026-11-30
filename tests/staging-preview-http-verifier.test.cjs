@@ -45,6 +45,10 @@ test('current repository preview satisfies the strict live HTTP contract', () =>
   assert.doesNotThrow(() => assertOfflinePreviewHtml(currentPreview));
 });
 
+test('rejects duplicate CSP directives instead of accepting a misleading last value', () => {
+  const unsafe = htmlWith().replace("connect-src 'none'", "connect-src *; CONNECT-SRC 'none'");
+  assert.throws(() => assertOfflinePreviewHtml(unsafe), /CSP directive must not be duplicated: connect-src/);
+});
 test('verifies an exact offline preview served from the owner-pinned HTTPS origin', async () => {
   const html = htmlWith();
   const bytes = Buffer.from(html);
