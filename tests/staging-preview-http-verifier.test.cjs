@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { verifyStagingPreviewHttp, assertOfflinePreviewHtml, sha256 } = require('../scripts/verify-staging-preview-http.cjs');
+const { EventEmitter } = require('node:events');
+const { verifyStagingPreviewHttp, assertOfflinePreviewHtml, sha256, isPublicStagingAddress, resolvePublicStagingAddresses, createPinnedLookup } = require('../scripts/verify-staging-preview-http.cjs');
 
 const script = "'use strict'; document.getElementById('download').disabled = true;";
 const style = 'body{direction:rtl}';
@@ -309,4 +310,144 @@ test('rejects IP literals and local-only staging hostnames before network access
       /public DNS hostname/
     );
   }
+});
+
+
+test('accepts only globally routable DNS answers and rejects reserved IPv4/IPv6 ranges', async () => {
+  assert.equal(isPublicStagingAddress('8.8.8.8', 4), true);
+  assert.equal(isPublicStagingAddress('2606:4700:4700::1111', 6), true);
+  const blocked = [
+    ['0.1.2.3', 4], ['10.0.0.1', 4], ['100.64.0.1', 4], ['127.0.0.1', 4],
+    ['169.254.1.1', 4], ['172.16.0.1', 4], ['192.0.2.1', 4], ['192.168.1.1', 4],
+    ['198.18.0.1', 4], ['198.51.100.1', 4], ['203.0.113.1', 4], ['224.0.0.1', 4],
+    ['240.0.0.1', 4], ['::', 6], ['::1', 6], ['fc00::1', 6], ['fe80::1', 6],
+    ['ff02::1', 6], ['2001:db8::1', 6], ['2001:0::1', 6], ['2002::1', 6], ['3fff::1', 6]
+  ];
+  for (const [address, family] of blocked) {
+    assert.equal(isPublicStagingAddress(address, family), false, address);
+  }
+  await assert.rejects(resolvePublicStagingAddresses('staging.example.invalid', async () => [
+    { address: '8.8.8.8', family: 4 },
+    { address: '127.0.0.1', family: 4 }
+  ]), /non-public or reserved/);
+});
+
+test('pins the HTTPS socket lookup to the exact public A/AAAA answers checked before connection', async () => {
+  const html = Buffer.from(currentPreview);
+  const metaCsp = currentPreview.match(/<meta\\b(?=[^>]*\\bhttp-equiv="Content-Security-Policy")[^>]*\\bcontent="([^"]*)"/i)?.[1];
+  assert.ok(metaCsp);
+  const records = [
+    { address: '8.8.8.8', family: 4 },
+    { address: '2606:4700:4700::1111', family: 6 }
+  ];
+  let requested = false;
+  const requestImpl = (url, requestOptions, onResponse) => {
+    assert.equal(url.hostname, 'staging.example.invalid');
+    assert.equal(requestOptions.agent, false);
+    assert.equal(requestOptions.servername, 'staging.example.invalid');
+    assert.equal(requestOptions.headers['accept-encoding'], 'identity');
+    const request = new EventEmitter();
+    request.setTimeout = () => request;
+    request.destroy = () => {};
+    request.end = () => {
+      requestOptions.lookup(url.hostname, { all: true }, (error, pinned) => {
+        assert.ifError(error);
+        assert.deepEqual(pinned, records);
+        requested = true;
+        const response = new EventEmitter();
+        response.statusCode = 200;
+        response.headers = {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'no-store',
+          'x-content-type-options': 'nosniff',
+          'referrer-policy': 'no-referrer',
+          'x-robots-tag': 'noindex, nofollow, noarchive',
+          'x-frame-options': 'DENY',
+          'content-security-policy': metaCsp
+        };
+        response.destroy = () => {};
+        onResponse(response);
+        process.nextTick(() => {
+          response.emit('data', html);
+          response.emit('end');
+        });
+      });
+    };
+    return request;
+  };
+  const result = await verifyStagingPreviewHttp(target, sha256(html), {
+    expectedOrigin,
+    lookupImpl: async (hostname, options) => {
+      assert.equal(hostname, 'staging.example.invalid');
+      assert.equal(options.all, true);
+      return records;
+    },
+    requestImpl
+  });
+  assert.equal(requested, true);
+  assert.equal(result.status, 'STAGING_HTTP_VERIFIED_NOT_DEPLOYED');
+  assert.equal(result.source_sha256, sha256(html));
+  assert.equal(result.deployment_authorized, false);
+  assert.equal(result.restore_proven, false);
+});
+
+test('refuses mixed public/private DNS answers before creating an HTTPS request', async () => {
+  const privateAnswers = [
+    ['127.0.0.1', 4], ['10.1.2.3', 4], ['100.64.0.2', 4], ['169.254.10.1', 4],
+    ['172.20.0.1', 4], ['192.168.0.2', 4], ['::1', 6], ['fc00::2', 6],
+    ['fe80::2', 6], ['2001:db8::2', 6]
+  ];
+  const bytes = Buffer.from(currentPreview);
+  for (const [address, family] of privateAnswers) {
+    let requestCount = 0;
+    await assert.rejects(
+      verifyStagingPreviewHttp(target, sha256(bytes), {
+        expectedOrigin,
+        lookupImpl: async () => [{ address: '8.8.8.8', family: 4 }, { address, family }],
+        requestImpl: () => { requestCount += 1; throw new Error('socket must not be created'); }
+      }),
+      /request failed or timed out/
+    );
+    assert.equal(requestCount, 0, address);
+  }
+});
+
+test('pinned lookup never performs a second DNS query for another hostname or family', async () => {
+  const lookup = createPinnedLookup('staging.example.invalid', [
+    { address: '8.8.8.8', family: 4 }
+  ]);
+  await assert.rejects(new Promise((resolve, reject) => {
+    lookup('other.example.invalid', {}, error => error ? reject(error) : resolve());
+  }), /unexpected hostname lookup/);
+  await assert.rejects(new Promise((resolve, reject) => {
+    lookup('staging.example.invalid', { family: 6 }, error => error ? reject(error) : resolve());
+  }), /no pinned address for requested family/);
+});
+
+test('pinned HTTPS transport rejects compressed response bodies instead of hashing transformed bytes', async () => {
+  const bytes = Buffer.from(currentPreview);
+  const requestImpl = (url, requestOptions, onResponse) => {
+    const request = new EventEmitter();
+    request.setTimeout = () => request;
+    request.destroy = () => {};
+    request.end = () => {
+      requestOptions.lookup(url.hostname, { all: true }, error => {
+        assert.ifError(error);
+        const response = new EventEmitter();
+        response.statusCode = 200;
+        response.headers = { 'content-encoding': 'gzip' };
+        response.destroy = () => {};
+        onResponse(response);
+      });
+    };
+    return request;
+  };
+  await assert.rejects(
+    verifyStagingPreviewHttp(target, sha256(bytes), {
+      expectedOrigin,
+      lookupImpl: async () => [{ address: '8.8.8.8', family: 4 }],
+      requestImpl
+    }),
+    /request failed or timed out/
+  );
 });
