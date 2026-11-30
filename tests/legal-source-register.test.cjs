@@ -103,6 +103,13 @@ test('Qavanin cheque-law URLs remain non-authorizing research candidates until t
   assert.equal(amendment1372.promulgationDateShown, '1372/08/25');
   assert.equal(amendment1372.effectiveFromShown, '1372/09/17');
   assert.equal(amendment1372.metadataLastDirectFetchAt, '2026-11-30');
+  assert.equal(amendment1372.metadataRetrievedAt, '2026-11-30');
+  assert.equal(amendment1372.latestTextObservation.observedAt, '2026-11-30');
+  assert.deepEqual(amendment1372.latestTextObservation.visibleLines, [7,9,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68]);
+  assert.equal(amendment1372.latestMetadataObservation.observedAt, '2026-11-30');
+  assert.deepEqual(amendment1372.latestMetadataObservation.visibleLines, [7,9,19,21,22,24,26,30,32,33,34]);
+  assert.equal(amendment1372.latestMetadataObservation.officialGazetteNumberShown, '14189');
+  assert.equal(amendment1372.latestMetadataObservation.effectiveDateShown, '1372/09/17');
   assert.equal(amendment1372.rawHttpBytesCaptured, false);
   assert.equal(amendment1372.rawResponseSha256, null);
   assert.equal(amendment1372.officialGazetteIssueBytesRetrieved, false);
