@@ -10,7 +10,7 @@ test('experimental preview branch must trigger push CI without deploy permission
   assert.ok(workflow.includes('- dadyar/ai-chat-private-20261101'));
   assert.ok(workflow.includes("github.ref == 'refs/heads/dadyar/ai-chat-private-20261101'"));
   assert.ok(workflow.includes("github.event.pull_request.head.ref == 'dadyar/ai-chat-private-20261101'"));
-  assert.ok(workflow.includes('DADYAR_PREVIEW_BRANCH: dadyar/ai-chat-private-20261101'));
+  assert.ok(workflow.includes('DADYAR_PREVIEW_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}'));
   assert.ok(workflow.includes('DADYAR_PREVIEW_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}'));
   assert.ok(workflow.includes('DADYAR_PREVIEW_WORKFLOW_SHA: ${{ github.sha }}'));
   assert.ok(workflow.includes('DADYAR_PREVIEW_EVENT: ${{ github.event_name }}'));
