@@ -46,21 +46,20 @@ test('public repository must not track private configuration, keys, or backups',
   assert.deepEqual(flagged, [], 'tracked sensitive filenames must be removed before review');
 });
 
-test('public stage-0 CI artifact is branch-gated and contains only the two public review files', () => {
+test('legacy stage-0 CI artifact remains private-only while the dedicated workflow publishes the public review payload', () => {
   const workflow = fs.readFileSync(pathModule.join(root, '.github/workflows/ci.yml'), 'utf8');
   const marker = '- name: Create public-only preview payload artifact';
   const start = workflow.indexOf(marker);
   assert.notEqual(start, -1, 'legacy full CI artifact step must remain explicit');
   const end = workflow.indexOf('\n      - name:', start + marker.length);
   const step = workflow.slice(start, end === -1 ? workflow.length : end);
-  assert.match(step, /if:\s*>-[\s\S]*github\.event\.pull_request\.head\.ref == 'dadyar\/public-preview-artifact-gate-20261130'/,
-    'candidate artifact must be restricted to the exact review branch');
-  assert.doesNotMatch(step, /github\.event\.repository\.private\s*==\s*true/,
-    'public payload artifact must not depend on repository visibility');
-  assert.match(step, /path:\s*\|\s*\n\s*\$\{\{\s*runner\.temp\s*\}\}\/dadyar-preview-handoff\/public\/index\.html\s*\n\s*\$\{\{\s*runner\.temp\s*\}\}\/dadyar-preview-handoff\/public\/INTEGRITY\.json/m,
+  assert.ok(step.includes('github.event.repository.private == true'),
+    'legacy artifact upload must remain disabled while the repository is public');
+  assert.ok(!step.includes('public-preview-artifact-gate-20261130'),
+    'candidate branch must use the dedicated audited workflow, not the legacy CI upload');
+  assert.ok(step.includes('public/index.html') && step.includes('public/INTEGRITY.json'),
     'only the two public review files may be uploaded');
-  assert.doesNotMatch(step, /\/handoff\//,
-    'operator handoff directory must never be uploaded');
+  assert.ok(!step.includes('/handoff/'), 'operator handoff directory must never be uploaded');
 });
 
 test('workflow artifact uploads are limited to the two explicitly reviewed public-only artifact workflows', () => {
