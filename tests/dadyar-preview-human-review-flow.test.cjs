@@ -29,6 +29,7 @@ function harness() {
       if (!elements.has(id)) {
         const defaults = {
           role: 'وکیل',
+          'reviewer-name': 'بازبین آزمون',
           'review-decision': 'pending',
           'free-question': ''
         };
@@ -184,8 +185,6 @@ function completeReviewChecklist(h) {
 }
 
 function approveLocalReview(h) {
-  h.get('reviewer-name').value = 'بازبین آزمایشی';
-  h.fire('reviewer-name', 'input');
   h.get('review-decision').value = 'approved';
   h.fire('review-decision', 'change');
   h.get('review-note').value = 'بررسی تعارض مدارک و محدودیت منبع';
@@ -269,13 +268,33 @@ test('rejected local review never enables report download', () => {
   assert.equal(h.downloads.length, 0);
 });
 
-test('changing reviewer identity, decision or note invalidates a previously approved review', () => {
+test('reviewer label is fixed synthetic text and is not an identity field', () => {
+  assert.match(html, /id="reviewer-name"[^>]*value="بازبین آزمون" readonly aria-readonly="true"/);
+  assert.match(html, /برچسب ثابت بازبین آزمون \(قابل تغییر نیست/);
+  assert.doesNotMatch(html, /بازبین می‌تواند نام/);
+  const h = harness();
+  assert.equal(h.get('reviewer-name').value, 'بازبین آزمون');
+});
+
+test('tampering with the fixed reviewer label invalidates a previously approved local review', () => {
   const h = harness();
   generateEligibleDraft(h);
   approveLocalReview(h);
   assert.equal(h.get('download').disabled, false);
-  h.get('review-note').value = 'بازبینی دوباره لازم است';
-  h.fire('review-note', 'input');
+  h.get('reviewer-name').value = 'برچسب دستکاری‌شده';
+  h.fire('reviewer-name', 'input');
+  assert.equal(h.get('download').disabled, true);
+  assert.equal(h.get('export-ack').checked, false);
+  assert.equal(h.downloads.length, 0);
+});
+
+test('changing the review decision invalidates a previously approved local review', () => {
+  const h = harness();
+  generateEligibleDraft(h);
+  approveLocalReview(h);
+  assert.equal(h.get('download').disabled, false);
+  h.get('review-decision').value = 'rejected';
+  h.fire('review-decision', 'change');
   assert.equal(h.get('download').disabled, true);
   assert.equal(h.get('export-ack').checked, false);
   assert.equal(h.downloads.length, 0);
