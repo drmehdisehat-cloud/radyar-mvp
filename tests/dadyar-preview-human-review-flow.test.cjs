@@ -371,3 +371,34 @@ test('raw free-question and derived identifier strings are released after local 
   assert.match(handler, /normalizedQuestionDigits='';\s*compactIdentifierDigits='';/);
   assert.match(handler, /freeQuestion='';/);
 });
+
+
+test('reviewer label tampering before approval is reset and cannot be recorded', () => {
+  const h = harness();
+  generateEligibleDraft(h);
+  h.get('reviewer-name').value = 'بازبین جعلی';
+  h.get('review-decision').value = 'approved';
+  h.fire('review-decision', 'change');
+  h.get('review-note').value = 'بازبینی داده ساختگی و محدودیت منبع';
+  h.fire('review-note', 'input');
+  completeReviewChecklist(h);
+  h.get('export-ack').checked = true;
+  h.fire('export-ack', 'change');
+  assert.equal(h.get('reviewer-name').value, 'بازبین آزمون');
+  assert.equal(h.get('record-review').disabled, true);
+  assert.equal(h.get('download').disabled, true);
+  assert.equal(h.downloads.length, 0);
+});
+
+test('reviewer label tampering without an input event is rechecked at download time', () => {
+  const h = harness();
+  generateEligibleDraft(h);
+  approveLocalReview(h);
+  assert.equal(h.get('download').disabled, false);
+  h.get('reviewer-name').value = 'بازبین جعلی';
+  h.fire('download', 'click');
+  assert.equal(h.downloads.length, 0, 'tampered reviewer label must never be exported');
+  assert.equal(h.get('reviewer-name').value, 'بازبین آزمون');
+  assert.equal(h.get('download').disabled, true);
+  assert.match(h.get('review-status').textContent, /برچسب بازبین آزمون ثابت است/);
+});
