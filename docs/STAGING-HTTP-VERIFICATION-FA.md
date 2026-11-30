@@ -7,6 +7,7 @@
 ## پیش‌نیازهای میزبان
 
 - یک hostname آزمایشی مستقل از mehdisehat.ir با TLS معتبر؛ IP literal، localhost، دامنه‌های `.local`، `.internal`، `.test` و `home.arpa` رد می‌شوند.
+- پیش از اتصال، تمام پاسخ‌های A/AAAA با DNS سیستم بررسی می‌شوند؛ هر پاسخ خصوصی، loopback، link-local، multicast، documentation یا reserved باعث توقف می‌شود. همان آدرس‌های عمومیِ بررسی‌شده مستقیماً به callback مربوط به socket داده می‌شوند تا درخواست HTTPS دوباره DNS را resolve نکند؛ نام میزبان همچنان برای TLS SNI و اعتبارسنجی گواهی حفظ می‌شود.
 - محدودیت دسترسی در لایه میزبان یا شبکه، پیش از سرو فایل؛ مانند allowlist یا VPN. این ابزار احراز هویت ایجاد نمی‌کند.
 - مسیر دقیق و بدون redirect برابر /dadyar-preview/.
 - فایل سرو‌شده باید همان بایت‌های فایل مقصد اعتبارسنجی‌شده باشد.
@@ -27,7 +28,7 @@ DADYAR_STAGING_ORIGIN=https://STAGING-HOST \
   EXPECTED_REVIEWED_SHA256
 ~~~~
 
-آدرس باید HTTPS باشد و نباید شامل username/password، query یا fragment باشد. origin درخواست باید دقیقاً با origin pin شده، شامل hostname و port، برابر باشد. دامنه اصلی mehdisehat.ir و همه زیردامنه‌های آن عمداً رد می‌شوند. از pin کردن origin تولید، localhost، دامنه‌های نامرتبط یا میزبان کنترل‌نشده خودداری کنید. hostname و TLS staging باید از کانال مستقل مالک تأیید شوند.
+آدرس باید HTTPS باشد و نباید شامل username/password، query یا fragment باشد. origin درخواست باید دقیقاً با origin pin شده، شامل hostname و port، برابر باشد. دامنه اصلی mehdisehat.ir و همه زیردامنه‌های آن عمداً رد می‌شوند. از pin کردن origin تولید، localhost، دامنه‌های نامرتبط یا میزبان کنترل‌نشده خودداری کنید. hostname و TLS staging باید از کانال مستقل مالک تأیید شوند. انتقال با `Accept-Encoding: identity` انجام می‌شود؛ پاسخ فشرده‌شده پذیرفته نمی‌شود تا SHA-256 دقیقاً روی بایت‌های خام HTML سرو‌شده محاسبه شود.
 
 ## معیار موفقیت
 
