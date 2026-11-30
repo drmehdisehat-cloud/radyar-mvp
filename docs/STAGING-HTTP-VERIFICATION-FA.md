@@ -11,32 +11,35 @@
 - مسیر دقیق و بدون redirect برابر /dadyar-preview/.
 - فایل سرو‌شده باید همان بایت‌های فایل مقصد اعتبارسنجی‌شده باشد.
 - هیچ cookie، داده موکل، کلید API، سرویس backend یا اتصال خروجی به API لازم نیست.
+- اپراتور باید origin دقیق staging را از کانال مورد اعتماد مالک دریافت و در متغیر محیطی DADYAR_STAGING_ORIGIN pin کند. ابزار بدون این pin هیچ درخواست شبکه‌ای نمی‌فرستد و origin ورودی CLI را به‌تنهایی قابل اعتماد نمی‌داند.
 
 ## اجرا
 
-SHA-256 فایل مقصدِ قبلاً اعتبارسنجی‌شده را در محیط staging محاسبه کنید و سپس اجرا کنید:
+SHA-256 فایل مقصدِ قبلاً اعتبارسنجی‌شده را در محیط staging محاسبه کنید. مقدار DADYAR_STAGING_ORIGIN باید فقط scheme و authority میزبان staging باشد، بدون مسیر، query، fragment یا credential:
 
 ~~~~sh
 sha256sum /ABSOLUTE/ISOLATED-STAGING/dadyar-preview/index.html
-node scripts/verify-staging-preview-http.cjs \
+DADYAR_STAGING_ORIGIN=https://STAGING-HOST \
+  node scripts/verify-staging-preview-http.cjs \
   https://STAGING-HOST/dadyar-preview/ \
   EXPECTED_REVIEWED_SHA256
 ~~~~
 
-آدرس باید HTTPS باشد و نباید شامل username/password، query یا fragment باشد. دامنه اصلی mehdisehat.ir و همه زیردامنه‌های آن عمداً رد می‌شوند تا این بررسی فقط روی محیط جداگانه انجام شود.
+آدرس باید HTTPS باشد و نباید شامل username/password، query یا fragment باشد. origin درخواست باید دقیقاً با origin pin شده، شامل hostname و port، برابر باشد. دامنه اصلی mehdisehat.ir و همه زیردامنه‌های آن عمداً رد می‌شوند. از pin کردن origin تولید، localhost، دامنه‌های نامرتبط یا میزبان کنترل‌نشده خودداری کنید. hostname و TLS staging باید از کانال مستقل مالک تأیید شوند.
 
 ## معیار موفقیت
 
 ابزار فقط در صورت تحقق هم‌زمان موارد زیر موفق می‌شود:
 
-1. پاسخ HTTP دقیقاً 200 باشد و هیچ redirect رخ ندهد.
-2. Content-Type برابر text/html باشد و پاسخ cookie تنظیم نکند.
-3. اندازه پاسخ از یک مگابایت بیشتر نباشد.
-4. SHA-256 بایت‌های دریافتی دقیقاً با فایل مقصد بازبینی‌شده برابر باشد.
-5. صفحه فارسی RTL، viewport موبایل، noindex و no-referrer داشته باشد.
-6. CSP با default-src و connect-src بسته باشد و هش دقیق اسکریپت و stylesheet با بایت‌های inline تطبیق کند.
-7. هیچ API شبکه‌ای، ذخیره‌سازی مرورگر یا منبع خارجی در اسکریپت و صفحه وجود نداشته باشد.
-8. کنترل پرسش آزاد و دریافت گزارشِ غیرفعال تا زمان تأیید بازبینی در صفحه موجود باشد.
+1. origin درخواست دقیقاً با DADYAR_STAGING_ORIGIN مورد اعتماد مالک برابر باشد؛ بدون pin، درخواست شبکه ممنوع است.
+2. پاسخ HTTP دقیقاً 200 باشد و هیچ redirect رخ ندهد.
+3. Content-Type برابر text/html باشد و پاسخ cookie تنظیم نکند.
+4. اندازه پاسخ از یک مگابایت بیشتر نباشد.
+5. SHA-256 بایت‌های دریافتی دقیقاً با فایل مقصد بازبینی‌شده برابر باشد.
+6. صفحه فارسی RTL، viewport موبایل، noindex و no-referrer داشته باشد.
+7. CSP با default-src و connect-src بسته باشد و هش دقیق اسکریپت و stylesheet با بایت‌های inline تطبیق کند.
+8. هیچ API شبکه‌ای، ذخیره‌سازی مرورگر یا منبع خارجی در اسکریپت و صفحه وجود نداشته باشد.
+9. کنترل پرسش آزاد و دریافت گزارشِ غیرفعال تا زمان تأیید بازبینی در صفحه موجود باشد.
 
 خروجی موفق با وضعیت STAGING_HTTP_VERIFIED_NOT_DEPLOYED پایان می‌یابد و صریحاً deployment_authorized=false و restore_proven=false باقی می‌ماند.
 
