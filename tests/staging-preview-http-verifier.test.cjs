@@ -1,0 +1,136 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { verifyStagingPreviewHttp, assertOfflinePreviewHtml, sha256 } = require('../scripts/verify-staging-preview-http.cjs');
+
+const script = "'use strict'; document.getElementById('download').disabled = true;";
+const style = 'body{direction:rtl}';
+const hash = value => crypto.createHash('sha256').update(value).digest('base64');
+function htmlWith(scriptBody = script, styleBody = style) {
+  const csp = [
+    "default-src 'none'", "connect-src 'none'", "img-src 'none'", "font-src 'none'",
+    "object-src 'none'", "frame-src 'none'", "media-src 'none'", "manifest-src 'none'",
+    "worker-src 'none'", "child-src 'none'", "script-src 'sha256-" + hash(scriptBody) + "'",
+    "style-src 'sha256-" + hash(styleBody) + "'", "form-action 'none'", "base-uri 'none'"
+  ].join('; ');
+  return '<!doctype html><html lang="fa" dir="rtl"><head>' +
+    '<meta name="robots" content="noindex,nofollow,noarchive">' +
+    '<meta name="referrer" content="no-referrer">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta http-equiv="Content-Security-Policy" content="' + csp + '">' +
+    '<style>' + styleBody + '</style></head><body>' +
+    '<textarea id="free-question"></textarea><input id="export-ack" type="checkbox">' +
+    '<button id="download" disabled>گزارش</button><script>' + scriptBody + '</script></body></html>';
+}
+function response(body, { status = 200, contentType = 'text/html; charset=utf-8', headers = {} } = {}) {
+  return new Response(body, { status, headers: { 'content-type': contentType, ...headers } });
+}
+function fakeFetch(result, inspect) {
+  return async (url, init) => {
+    inspect?.(url, init);
+    if (result instanceof Error) throw result;
+    return result;
+  };
+}
+const target = 'https://staging.example.invalid/dadyar-preview/';
+const currentPreview = fs.readFileSync(path.join(__dirname, '../dadyar-preview/index.html'), 'utf8');
+
+test('current repository preview satisfies the strict live HTTP contract', () => {
+  assert.doesNotThrow(() => assertOfflinePreviewHtml(currentPreview));
+});
+
+test('verifies an exact offline preview served from the isolated HTTPS subpath', async () => {
+  const html = htmlWith();
+  const bytes = Buffer.from(html);
+  let requested = false;
+  const result = await verifyStagingPreviewHttp(target, sha256(bytes), {
+    fetchImpl: fakeFetch(response(bytes), (url, init) => {
+      requested = true;
+      assert.equal(url, target);
+      assert.equal(init.method, 'GET');
+      assert.equal(init.redirect, 'manual');
+      assert.equal(init.cache, 'no-store');
+      assert.equal(init.headers.accept, 'text/html');
+    })
+  });
+  assert.equal(requested, true);
+  assert.equal(result.status, 'STAGING_HTTP_VERIFIED_NOT_DEPLOYED');
+  assert.equal(result.http_status, 200);
+  assert.equal(result.source_sha256, sha256(bytes));
+  assert.equal(result.no_redirects, true);
+  assert.equal(result.no_cookies, true);
+  assert.equal(result.offline_preview_contract_verified, true);
+  assert.equal(result.deployment_authorized, false);
+  assert.equal(result.restore_proven, false);
+});
+
+test('rejects HTTP, production hosts, credentials, query strings, fragments and wrong paths before network access', async () => {
+  const fetchImpl = async () => { throw new Error('fetch must not run'); };
+  for (const url of [
+    'http://staging.example.invalid/dadyar-preview/',
+    'https://mehdisehat.ir/dadyar-preview/',
+    'https://preview.mehdisehat.ir/dadyar-preview/',
+    'https://user:pass@staging.example.invalid/dadyar-preview/',
+    'https://staging.example.invalid/dadyar-preview/?x=1',
+    'https://staging.example.invalid/dadyar-preview/#x',
+    'https://staging.example.invalid/'
+  ]) {
+    await assert.rejects(verifyStagingPreviewHttp(url, 'a'.repeat(64), { fetchImpl }));
+  }
+});
+
+test('rejects redirects, non-200 status, non-HTML responses and cookies', async () => {
+  const bytes = Buffer.from(htmlWith());
+  const digest = sha256(bytes);
+  await assert.rejects(verifyStagingPreviewHttp(target, digest, { fetchImpl: fakeFetch(response(bytes, { status: 302, headers: { location: '/elsewhere' } })) }), /redirected/);
+  await assert.rejects(verifyStagingPreviewHttp(target, digest, { fetchImpl: fakeFetch(response(bytes, { status: 404 })) }), /HTTP 200/);
+  await assert.rejects(verifyStagingPreviewHttp(target, digest, { fetchImpl: fakeFetch(response(bytes, { contentType: 'application/octet-stream' })) }), /Content-Type/);
+  await assert.rejects(verifyStagingPreviewHttp(target, digest, { fetchImpl: fakeFetch(response(bytes, { headers: { 'set-cookie': 'sid=synthetic' } })) }), /must not set cookies/);
+});
+
+test('rejects mismatched bytes and a response served from another URL', async () => {
+  const bytes = Buffer.from(htmlWith());
+  await assert.rejects(verifyStagingPreviewHttp(target, 'b'.repeat(64), { fetchImpl: fakeFetch(response(bytes)) }), /SHA-256/);
+  const redirected = new Response(bytes, { status: 200, headers: { 'content-type': 'text/html' } });
+  Object.defineProperty(redirected, 'url', { value: 'https://staging.example.invalid/other/' });
+  await assert.rejects(verifyStagingPreviewHttp(target, sha256(bytes), { fetchImpl: fakeFetch(redirected) }), /differs from the requested staging path/);
+});
+
+test('rejects remote script sinks and browser persistence even if their digest is pinned', async () => {
+  for (const unsafe of [
+    "'use strict'; fetch('/api');",
+    "'use strict'; new WebSocket('wss://example.invalid');",
+    "'use strict'; localStorage.setItem('x','y');"
+  ]) {
+    const bytes = Buffer.from(htmlWith(unsafe));
+    await assert.rejects(verifyStagingPreviewHttp(target, sha256(bytes), { fetchImpl: fakeFetch(response(bytes)) }), /forbidden network or storage API/);
+  }
+});
+
+test('rejects a CSP hash mismatch, external resource and missing mobile/report controls', async () => {
+  const base = htmlWith();
+  const badCsp = Buffer.from(base.replace(/script-src 'sha256-[^']+'/, "script-src 'sha256-AAAA'"));
+  await assert.rejects(verifyStagingPreviewHttp(target, sha256(badCsp), { fetchImpl: fakeFetch(response(badCsp)) }), /CSP script hash/);
+  for (const unsafe of [
+    base.replace('</head>', '<img src="https://example.invalid/x"></head>'),
+    base.replace('id="download" disabled', 'id="download"'),
+    base.replace('id="free-question"', 'id="question"')
+  ]) {
+    const bytes = Buffer.from(unsafe);
+    await assert.rejects(verifyStagingPreviewHttp(target, sha256(bytes), { fetchImpl: fakeFetch(response(bytes)) }));
+  }
+});
+
+test('rejects an oversized response and invalid expected digests', async () => {
+  const large = Buffer.alloc(1024 * 1024 + 1, 65);
+  await assert.rejects(verifyStagingPreviewHttp(target, sha256(large), { fetchImpl: fakeFetch(response(large)) }), /1 MiB/);
+  await assert.rejects(verifyStagingPreviewHttp(target, '0'.repeat(64), { fetchImpl: fakeFetch(response(Buffer.from(htmlWith()))) }), /non-zero expected/);
+  await assert.rejects(verifyStagingPreviewHttp(target, 'not-a-hash', { fetchImpl: fakeFetch(response(Buffer.from(htmlWith()))) }), /non-zero expected/);
+});
+
+test('rejects a failed HTTPS request without leaking transport details', async () => {
+  await assert.rejects(verifyStagingPreviewHttp(target, 'a'.repeat(64), { fetchImpl: fakeFetch(new Error('synthetic transport detail')) }), /request failed or timed out/);
+});
