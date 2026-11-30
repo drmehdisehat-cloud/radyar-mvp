@@ -399,6 +399,11 @@ function assertOfflinePreviewHtml(html) {
   }
 
   const directives = cspDirectives(html);
+  for (const name of ['script-src-elem', 'script-src-attr', 'style-src-elem', 'style-src-attr']) {
+    if (Object.prototype.hasOwnProperty.call(directives, name)) {
+      fail('CSP directive must not override the reviewed script/style hash policy: ' + name);
+    }
+  }
   for (const name of ['default-src', 'connect-src', 'img-src', 'font-src', 'object-src', 'frame-src',
     'media-src', 'manifest-src', 'worker-src', 'child-src', 'form-action', 'base-uri']) {
     const values = directives[name] || [];
