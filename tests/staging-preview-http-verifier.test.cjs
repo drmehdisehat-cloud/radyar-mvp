@@ -47,10 +47,10 @@ test('current repository preview satisfies the strict live HTTP contract', () =>
 
 test('requires one active CSP meta policy in the head before styles, scripts and body content', () => {
   const base = htmlWith();
-  const cspMatch = base.match(/<meta\\b(?=[^>]*\\bhttp-equiv="Content-Security-Policy")[^>]*>/i);
+  const cspMatch = base.match(/<meta\b(?=[^>]*\bhttp-equiv="Content-Security-Policy")[^>]*>/i);
   assert.ok(cspMatch, 'fixture must contain a CSP meta tag');
   const cspTag = cspMatch[0];
-  const content = cspTag.match(/\\bcontent="([^"]*)"/i)?.[1];
+  const content = cspTag.match(/\bcontent="([^"]*)"/i)?.[1];
   assert.ok(content, 'fixture CSP must have a double-quoted content value');
 
   const reorderedAttributes = base.replace(cspTag,
