@@ -226,7 +226,7 @@ function assertStagingSecurityHeaders(response, metaCsp) {
     .split(',')
     .map(part => part.trim().toLowerCase())
     .filter(Boolean);
-  if (cacheControlDirectives.some(directive => /^no-store\\s*=/.test(directive))) {
+  if (cacheControlDirectives.some(directive => /^no-store\s*=/.test(directive))) {
     fail('HTTP Cache-Control no-store directive must not have a value');
   }
   if (cacheControlDirectives.filter(directive => directive === 'no-store').length !== 1) {
