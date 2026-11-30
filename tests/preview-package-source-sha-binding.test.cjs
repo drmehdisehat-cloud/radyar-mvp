@@ -43,7 +43,8 @@ test('public candidate branch builds a review package and uploads only through t
   assert.ok(publicWorkflow.includes('DADYAR_PREVIEW_BRANCH: ${{ github.ref_name }}'), 'artifact metadata must bind to actual pushed branch');
   const publicUploadStart = publicWorkflow.indexOf('- name: Upload only public HTML and integrity manifest for review (not deployment)');
   assert.ok(publicUploadStart >= 0);
-  const publicUploadBlock = publicWorkflow.slice(publicUploadStart);
+  const publicUploadEnd = publicWorkflow.indexOf('\n      - name:', publicUploadStart + 1);
+  const publicUploadBlock = publicWorkflow.slice(publicUploadStart, publicUploadEnd === -1 ? publicWorkflow.length : publicUploadEnd);
   assert.ok(publicUploadBlock.includes('public/index.html') && publicUploadBlock.includes('public/INTEGRITY.json'));
   assert.ok(!publicUploadBlock.includes('handoff/'), 'operator handoff must not be uploaded');
 });
