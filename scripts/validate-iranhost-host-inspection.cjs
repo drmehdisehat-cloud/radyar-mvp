@@ -165,13 +165,22 @@ function readOwnerEvidenceFile(filePath) {
     if (parent === current) break;
     current = parent;
   }
-  const stat = fs.lstatSync(absolute);
-  if (!stat.isFile()) throw Error('evidence file must be a regular file');
-  if (stat.size > 16 * 1024) throw Error('evidence file exceeds 16 KiB');
-  if (process.platform !== 'win32' && (stat.mode & 0o022) !== 0) {
-    throw Error('evidence file must not be group or world writable');
+
+  // Open once, refuse a final-component symlink where O_NOFOLLOW is supported,
+  // and inspect/read the same file descriptor to avoid a lstat/read path swap.
+  const noFollow = fs.constants.O_NOFOLLOW || 0;
+  const descriptor = fs.openSync(absolute, fs.constants.O_RDONLY | noFollow);
+  try {
+    const stat = fs.fstatSync(descriptor);
+    if (!stat.isFile()) throw Error('evidence file must be a regular file');
+    if (stat.size > 16 * 1024) throw Error('evidence file exceeds 16 KiB');
+    if (process.platform !== 'win32' && (stat.mode & 0o077) !== 0) {
+      throw Error('evidence file must not be group or world accessible');
+    }
+    return JSON.parse(fs.readFileSync(descriptor, 'utf8'));
+  } finally {
+    fs.closeSync(descriptor);
   }
-  return JSON.parse(fs.readFileSync(absolute, 'utf8'));
 }
 if (require.main === module) {
   const args = process.argv.slice(2);
