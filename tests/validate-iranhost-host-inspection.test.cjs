@@ -156,14 +156,21 @@ test('owner evidence reader requires an absolute path outside the checkout', () 
   assert.throws(() => readOwnerEvidenceFile(__filename), /outside the Git checkout/);
 });
 
-test('owner evidence reader accepts only a small private regular file outside the checkout', t => {
+test('owner evidence reader accepts only a small owner-private regular file outside the checkout', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'host-inspection.json');
   fs.writeFileSync(file, JSON.stringify(validRecord()), { mode: 0o600 });
   assert.equal(readOwnerEvidenceFile(file).evidence, 'iranhost-host-inspection-v1');
-  fs.chmodSync(file, 0o666);
-  assert.throws(() => readOwnerEvidenceFile(file), /group or world writable/);
+
+  if (process.platform !== 'win32') {
+    for (const mode of [0o640, 0o604, 0o644, 0o666]) {
+      fs.chmodSync(file, mode);
+      assert.throws(() => readOwnerEvidenceFile(file), /group or world accessible/);
+    }
+    fs.chmodSync(file, 0o600);
+    assert.equal(readOwnerEvidenceFile(file).evidence, 'iranhost-host-inspection-v1');
+  }
 });
 
 test('owner evidence reader rejects symlinked files and oversized reports', t => {
