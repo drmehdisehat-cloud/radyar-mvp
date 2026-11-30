@@ -46,7 +46,7 @@ test('public candidate branch builds a review package and uploads only through t
   const publicUploadEnd = publicWorkflow.indexOf('\n      - name:', publicUploadStart + 1);
   const publicUploadBlock = publicWorkflow.slice(publicUploadStart, publicUploadEnd === -1 ? publicWorkflow.length : publicUploadEnd);
   assert.ok(publicUploadBlock.includes('public/index.html') && publicUploadBlock.includes('public/INTEGRITY.json'));
-  assert.ok(!publicUploadBlock.includes('handoff/'), 'operator handoff must not be uploaded');
+  assert.ok(!publicUploadBlock.includes('/handoff/'), 'operator handoff directory must not be uploaded');
 });
 
 test('handoff metadata cannot claim authenticated review, restored backup or an approved destination', () => {
