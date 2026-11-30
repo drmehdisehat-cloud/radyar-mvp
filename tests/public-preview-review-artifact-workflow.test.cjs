@@ -10,7 +10,7 @@ const workflowPath = path.join(root, '.github/workflows/public-preview-review-ar
 const workflow = fs.readFileSync(workflowPath, 'utf8');
 
 test('public review artifact workflow runs only on the dedicated experimental branch', () => {
-  assert.match(workflow, /^on:\n  push:\n    branches:\n      - dadyar\/ai-chat-private-20261101$/m);
+  assert.match(workflow, /^on:\n  push:\n    branches:\n      - dadyar\/ai-chat-private-20261101\n      - dadyar\/public-preview-artifact-gate-20261130$/m);
   assert.doesNotMatch(workflow, /^  (?:pull_request|workflow_dispatch|schedule):/m);
 });
 
