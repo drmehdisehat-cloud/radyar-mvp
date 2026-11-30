@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - dadyar/ai-chat-private-20261101
+      - dadyar/public-preview-artifact-gate-20261130
 
 permissions:
   contents: read
@@ -100,7 +101,7 @@ jobs:
           DADYAR_PREVIEW_SOURCE_SHA: ${{ github.sha }}
           DADYAR_PREVIEW_WORKFLOW_SHA: ${{ github.sha }}
           DADYAR_PREVIEW_EVENT: push
-          DADYAR_PREVIEW_BRANCH: dadyar/ai-chat-private-20261101
+          DADYAR_PREVIEW_BRANCH: ${{ github.ref_name }}
         run: |
           mkdir -p "$RUNNER_TEMP"
           node scripts/build-offline-preview-package.cjs "$RUNNER_TEMP/dadyar-preview-handoff"
