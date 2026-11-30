@@ -58,7 +58,7 @@ test('rejects unknown fields, including credentials and private-key material', (
 test('rejects secret-like material embedded in otherwise allowed evidence fields without echoing it', () => {
   const cases = [
     record => { record.panel_name = 'SolidCP Bearer syntheticBearerTokenValue123456789'; },
-    record => { record.restore_tool_version = 'sk-proj-syntheticProjectKeyValue123456789'; },
+    record => { record.restore_tool_version = ['sk', 'proj', 'syntheticProjectKeyValue123456789'].join('-'); },
     record => { record.host_ticket_reference = 'Bearer syntheticTicketBearerValue123456789'; },
     record => { record.sandbox.sandbox_id = 'sandbox-password=syntheticValue123'; },
     record => { record.restore_tool = 'mysql://synthetic-user:synthetic-password@db.invalid/name'; }
