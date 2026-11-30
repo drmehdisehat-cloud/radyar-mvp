@@ -13,7 +13,7 @@ test('review CI covers PRs to main and experimental branch, not pushes to main',
   assert.match(workflow, /github\.base_ref == 'main'/);
   assert.match(workflow, /github\.base_ref == 'dadyar\/ai-chat-private-20261101'/);
   assert.match(workflow, /github\.base_ref == 'dadyar\/mvp-sync-028'/);
-  assert.match(workflow, /github\.event_name == 'push' && \(github\.ref == 'refs\/heads\/dadyar\/mvp-sync-028' \|\| github\.ref == 'refs\/heads\/dadyar\/preview-auth-policy-20261030' \|\| github\.ref == 'refs\/heads\/dadyar\/ai-chat-private-20261101'\)/);
+  assert.match(workflow, /github\.event_name == 'push' && \(github\.ref == 'refs\/heads\/dadyar\/mvp-sync-028' \|\| github\.ref == 'refs\/heads\/dadyar\/preview-auth-policy-20261030' \|\| github\.ref == 'refs\/heads\/dadyar\/ai-chat-private-20261101' \|\| github\.ref == 'refs\/heads\/dadyar\/public-preview-artifact-gate-20261130'\)/);
   assert.doesNotMatch(workflow, /\bpull_request_target\s*:/);
 });
 
