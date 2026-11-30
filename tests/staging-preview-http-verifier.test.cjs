@@ -26,7 +26,17 @@ function htmlWith(scriptBody = script, styleBody = style) {
     '<button id="download" disabled>گزارش</button><script>' + scriptBody + '</script></body></html>';
 }
 function response(body, { status = 200, contentType = 'text/html; charset=utf-8', headers = {} } = {}) {
-  return new Response(body, { status, headers: { 'content-type': contentType, ...headers } });
+  const text = Buffer.isBuffer(body) ? body.toString('utf8') : String(body);
+  const metaCsp = text.match(/<meta\\b[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]*)"/i)?.[1] || '';
+  const securityHeaders = {
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer',
+    'x-robots-tag': 'noindex, nofollow, noarchive',
+    'x-frame-options': 'DENY',
+    'content-security-policy': metaCsp
+  };
+  return new Response(body, { status, headers: { 'content-type': contentType, ...securityHeaders, ...headers } });
 }
 function fakeFetch(result, inspect) {
   return async (url, init) => {
@@ -110,6 +120,7 @@ test('verifies an exact offline preview served from the owner-pinned HTTPS origi
   assert.equal(result.no_redirects, true);
   assert.equal(result.no_cookies, true);
   assert.equal(result.offline_preview_contract_verified, true);
+  assert.equal(result.http_security_headers_verified, true);
   assert.equal(result.deployment_authorized, false);
   assert.equal(result.restore_proven, false);
 });
@@ -164,6 +175,32 @@ test('rejects HTTP, production hosts, credentials, query strings, fragments and 
     'https://staging.example.invalid/'
   ]) {
     await assert.rejects(verify(url, 'a'.repeat(64), { fetchImpl }));
+  }
+});
+
+test('rejects missing or weakened staging security headers and a CSP header that differs from the page', async () => {
+  const bytes = Buffer.from(htmlWith());
+  const digest = sha256(bytes);
+  const cases = [
+    ['cache-control', 'public, max-age=300', /Cache-Control must include no-store/],
+    ['x-content-type-options', 'sniff', /X-Content-Type-Options must be nosniff/],
+    ['referrer-policy', 'origin-when-cross-origin', /Referrer-Policy must be no-referrer/],
+    ['x-frame-options', 'SAMEORIGIN', /X-Frame-Options must be DENY/],
+    ['x-robots-tag', 'noindex, follow', /X-Robots-Tag must include nofollow/],
+    ['content-security-policy', "default-src *", /Content-Security-Policy must exactly match/]
+  ];
+  for (const [name, value, expectedError] of cases) {
+    await assert.rejects(
+      verify(target, digest, { fetchImpl: fakeFetch(response(bytes, { headers: { [name]: value } })) }),
+      expectedError
+    );
+  }
+  for (const name of ['cache-control', 'x-content-type-options', 'referrer-policy',
+    'x-frame-options', 'x-robots-tag', 'content-security-policy']) {
+    await assert.rejects(
+      verify(target, digest, { fetchImpl: fakeFetch(response(bytes, { headers: { [name]: '' } })) }),
+      new RegExp(name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'))
+    );
   }
 });
 
