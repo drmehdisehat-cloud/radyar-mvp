@@ -17,7 +17,7 @@ const step = name => {
 };
 
 test('public preview artifact workflow is branch-scoped, read-only and has no credentials', () => {
-  assert.match(workflow, /^on:\s*\n  push:\s*\n    branches:\s*\n      - dadyar\/ai-chat-private-20261101\s*$/m);
+  assert.match(workflow, /^on:\s*\n  push:\s*\n    branches:\s*\n      - dadyar\/ai-chat-private-20261101\s*\n      - dadyar\/public-preview-artifact-gate-20261130\s*$/m);
   assert.match(workflow, /^permissions:\s*\n  contents: read\s*$/m);
   assert.match(workflow, /persist-credentials: false/);
   assert.match(workflow, /fetch-depth: 0/);
@@ -68,6 +68,6 @@ test('artifact remains a two-file review handoff and never deploys or enables AI
   assert.doesNotMatch(upload, /\/handoff\/|\.env|restore-evidence|secrets\./i);
   assert.doesNotMatch(workflow, /actions\/deploy-pages|appleboy\/ssh-action|scp-action|rsync|\bscp\b/i);
   assert.doesNotMatch(workflow, /^\s{2}[a-z0-9_-]*deploy[a-z0-9_-]*:\s*$/im);
-  assert.match(workflow, /DADYAR_PREVIEW_BRANCH: dadyar\/ai-chat-private-20261101/);
+  assert.ok(workflow.includes('DADYAR_PREVIEW_BRANCH: ${{ github.ref_name }}'));
   assert.match(workflow, /DADYAR_PREVIEW_SOURCE_SHA: \$\{\{ github\.sha \}\}/);
 });
