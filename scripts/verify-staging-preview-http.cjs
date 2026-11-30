@@ -215,6 +215,42 @@ async function readBodyLimited(response, limit) {
   return Buffer.concat(chunks, total);
 }
 
+function requireResponseHeader(response, name) {
+  const value = response.headers?.get?.(name);
+  if (typeof value !== 'string' || !value.trim()) fail('staging response is missing the ' + name + ' security header');
+  return value.trim();
+}
+
+function assertStagingSecurityHeaders(response, metaCsp) {
+  const cacheControl = requireResponseHeader(response, 'cache-control')
+    .split(',')
+    .map(part => part.trim().split('=')[0].toLowerCase());
+  if (!cacheControl.includes('no-store')) fail('HTTP Cache-Control must include no-store');
+
+  if (requireResponseHeader(response, 'x-content-type-options').toLowerCase() !== 'nosniff') {
+    fail('HTTP X-Content-Type-Options must be nosniff');
+  }
+  if (requireResponseHeader(response, 'referrer-policy').toLowerCase() !== 'no-referrer') {
+    fail('HTTP Referrer-Policy must be no-referrer');
+  }
+  if (requireResponseHeader(response, 'x-frame-options').toLowerCase() !== 'deny') {
+    fail('HTTP X-Frame-Options must be DENY');
+  }
+
+  const robots = requireResponseHeader(response, 'x-robots-tag')
+    .split(/[,;\\s]+/)
+    .map(value => value.trim().toLowerCase())
+    .filter(Boolean);
+  for (const directive of ['noindex', 'nofollow', 'noarchive']) {
+    if (!robots.includes(directive)) fail('HTTP X-Robots-Tag must include ' + directive);
+  }
+
+  const headerCsp = requireResponseHeader(response, 'content-security-policy');
+  if (headerCsp !== metaCsp) {
+    fail('HTTP Content-Security-Policy must exactly match the reviewed meta policy');
+  }
+}
+
 async function verifyStagingPreviewHttp(target, expectedSha256, options = {}) {
   const expectedOrigin = options.expectedOrigin || process.env.DADYAR_STAGING_ORIGIN;
   const url = parseStagingUrl(target, expectedOrigin);
@@ -246,6 +282,7 @@ async function verifyStagingPreviewHttp(target, expectedSha256, options = {}) {
   if (actualSha256.toLowerCase() !== expectedSha256.toLowerCase()) fail('served preview SHA-256 differs from the reviewed destination');
   const html = bytes.toString('utf8');
   assertOfflinePreviewHtml(html);
+  assertStagingSecurityHeaders(response, cspMetaContent(html));
   if (response.url) {
     const finalUrl = new URL(response.url);
     if (finalUrl.origin !== url.origin || finalUrl.pathname !== url.pathname) fail('served preview URL differs from the requested staging path');
@@ -260,6 +297,7 @@ async function verifyStagingPreviewHttp(target, expectedSha256, options = {}) {
     no_redirects: true,
     no_cookies: true,
     offline_preview_contract_verified: true,
+    http_security_headers_verified: true,
     deployment_authorized: false,
     restore_proven: false
   });
