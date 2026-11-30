@@ -103,6 +103,9 @@ test('verifies an exact offline preview served from the owner-pinned HTTPS origi
   const html = htmlWith();
   const bytes = Buffer.from(html);
   let requested = false;
+  const mixedCaseNoStore = response(bytes, { headers: { 'cache-control': 'No-Store' } });
+  const mixedCaseResult = await verify(target, sha256(bytes), { fetchImpl: fakeFetch(mixedCaseNoStore) });
+  assert.equal(mixedCaseResult.http_security_headers_verified, true);
   const result = await verify(target, sha256(bytes), {
     fetchImpl: fakeFetch(response(bytes), (url, init) => {
       requested = true;
@@ -182,7 +185,9 @@ test('rejects missing or weakened staging security headers and a CSP header that
   const bytes = Buffer.from(htmlWith());
   const digest = sha256(bytes);
   const cases = [
-    ['cache-control', 'public, max-age=300', /Cache-Control must include no-store/],
+    ['cache-control', 'public, max-age=300', /Cache-Control must include exactly one bare no-store directive/],
+    ['cache-control', 'public, no-store=0', /Cache-Control no-store directive must not have a value/],
+    ['cache-control', 'no-store, no-store', /Cache-Control must include exactly one bare no-store directive/],
     ['x-content-type-options', 'sniff', /X-Content-Type-Options must be nosniff/],
     ['referrer-policy', 'origin-when-cross-origin', /Referrer-Policy must be no-referrer/],
     ['x-frame-options', 'SAMEORIGIN', /X-Frame-Options must be DENY/],

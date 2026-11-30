@@ -222,10 +222,16 @@ function requireResponseHeader(response, name) {
 }
 
 function assertStagingSecurityHeaders(response, metaCsp) {
-  const cacheControl = requireResponseHeader(response, 'cache-control')
+  const cacheControlDirectives = requireResponseHeader(response, 'cache-control')
     .split(',')
-    .map(part => part.trim().split('=')[0].toLowerCase());
-  if (!cacheControl.includes('no-store')) fail('HTTP Cache-Control must include no-store');
+    .map(part => part.trim().toLowerCase())
+    .filter(Boolean);
+  if (cacheControlDirectives.some(directive => /^no-store\\s*=/.test(directive))) {
+    fail('HTTP Cache-Control no-store directive must not have a value');
+  }
+  if (cacheControlDirectives.filter(directive => directive === 'no-store').length !== 1) {
+    fail('HTTP Cache-Control must include exactly one bare no-store directive');
+  }
 
   if (requireResponseHeader(response, 'x-content-type-options').toLowerCase() !== 'nosniff') {
     fail('HTTP X-Content-Type-Options must be nosniff');
