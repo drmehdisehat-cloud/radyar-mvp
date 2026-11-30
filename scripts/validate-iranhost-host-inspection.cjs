@@ -94,7 +94,6 @@ function validUtcTimestamp(value) {
 function validateHostInspection(input) {
   const issues = [];
   if (containsSecretMaterial(input)) add(issues, 'record_secret_like_material_detected');
-  const issues = [];
   if (!exactKeys(input, TOP_LEVEL_KEYS, 'record', issues)) return result(issues);
   if (input.evidence !== 'iranhost-host-inspection-v1') add(issues, 'wrong_evidence_type');
   if (input.provider !== 'iranhost') add(issues, 'provider_must_be_iranhost');
