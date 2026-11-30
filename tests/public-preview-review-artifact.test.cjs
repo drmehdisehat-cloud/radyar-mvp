@@ -13,7 +13,7 @@ const workflow = fs.readFileSync(
 );
 
 test('public review artifact is push-only, read-only and uploads exactly two public review files', () => {
-  assert.match(workflow, /^on:\s*\n  push:\s*\n    branches:\s*\n      - dadyar\/ai-chat-private-20261101\s*$/m);
+  assert.match(workflow, /^on:\s*\n  push:\s*\n    branches:\s*\n      - dadyar\/ai-chat-private-20261101\s*\n      - dadyar\/public-preview-artifact-gate-20261130\s*$/m);
   assert.doesNotMatch(workflow, /^\s*(?:pull_request|pull_request_target|workflow_dispatch|schedule):/m);
   assert.match(workflow, /^permissions:\s*\n  contents: read\s*$/m);
   assert.match(workflow, /persist-credentials: false/);
@@ -23,7 +23,7 @@ test('public review artifact is push-only, read-only and uploads exactly two pub
   assert.match(workflow, /node scripts\/build-offline-preview-package\.cjs/);
   assert.match(workflow, /node scripts\/create-public-preview-integrity-manifest\.cjs/);
   assert.match(workflow, /DADYAR_PREVIEW_EVENT: push/);
-  assert.match(workflow, /DADYAR_PREVIEW_BRANCH: dadyar\/ai-chat-private-20261101/);
+  assert.ok(workflow.includes('DADYAR_PREVIEW_BRANCH: ${{ github.ref_name }}'));
 
   const upload = workflow.split('      - name: Upload only public HTML and integrity manifest for review (not deployment)')[1];
   assert.ok(upload, 'public artifact upload step missing');
