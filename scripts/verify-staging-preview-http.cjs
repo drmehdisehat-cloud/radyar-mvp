@@ -27,6 +27,12 @@ function parseStagingUrl(value) {
   if (url.search || url.hash) fail('staging URL must not contain a query or fragment');
   if (url.pathname !== PREVIEW_PATH) fail('staging URL path must be exactly ' + PREVIEW_PATH);
   const hostname = url.hostname.toLowerCase();
+  // A trailing DNS root dot (including Unicode dot separators normalized by URL)
+  // can name the same production host while bypassing a naive suffix comparison.
+  // Require one canonical hostname spelling before applying the production denylist.
+  if (hostname.endsWith('.') || hostname.split('.').some(label => !label)) {
+    fail('staging URL hostname must use canonical DNS form without empty labels or a trailing root dot');
+  }
   if (PRODUCTION_HOSTS.has(hostname) || hostname.endsWith('.mehdisehat.ir')) {
     fail('production mehdisehat.ir is not an isolated staging target');
   }
