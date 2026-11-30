@@ -3,6 +3,7 @@
 // Verify an already-copied preview over an isolated HTTPS staging origin.
 // This is a read-only HTTP check, not a copy, restore, deployment or release authorization.
 const crypto = require('node:crypto');
+const { isIP } = require('node:net');
 
 const MAX_RESPONSE_BYTES = 1024 * 1024;
 const PREVIEW_PATH = '/dadyar-preview/';
@@ -17,6 +18,20 @@ function sha256(bytes) {
   return crypto.createHash('sha256').update(bytes).digest('hex');
 }
 
+
+function rejectLocalOnlyHostname(hostname, label) {
+  const normalized = hostname.replace(/^\\[|\\]$/g, '').toLowerCase();
+  const localOnly = isIP(normalized) !== 0 ||
+    normalized === 'localhost' || normalized.endsWith('.localhost') ||
+    normalized === 'local' || normalized.endsWith('.local') ||
+    normalized === 'internal' || normalized.endsWith('.internal') ||
+    normalized === 'home.arpa' || normalized.endsWith('.home.arpa') ||
+    normalized === 'test' || normalized.endsWith('.test');
+  if (localOnly) {
+    fail(label + ' must use a public DNS hostname, not an IP literal or local-only name');
+  }
+}
+
 function parseCanonicalHttpsOrigin(value, label) {
   if (typeof value !== 'string' || !value.trim()) fail(label + ' must be explicitly configured');
   let url;
@@ -26,6 +41,7 @@ function parseCanonicalHttpsOrigin(value, label) {
   if (url.username || url.password) fail(label + ' must not contain credentials');
   if (url.pathname !== '/' || url.search || url.hash) fail(label + ' must contain only an HTTPS origin, without path, query or fragment');
   const hostname = url.hostname.toLowerCase();
+  rejectLocalOnlyHostname(hostname, label);
   if (hostname.endsWith('.') || hostname.split('.').some(labelPart => !labelPart)) {
     fail(label + ' hostname must use canonical DNS form without empty labels or a trailing root dot');
   }
@@ -47,6 +63,7 @@ function parseStagingUrl(value, expectedOriginValue) {
   if (url.search || url.hash) fail('staging URL must not contain a query or fragment');
   if (url.pathname !== PREVIEW_PATH) fail('staging URL path must be exactly ' + PREVIEW_PATH);
   const hostname = url.hostname.toLowerCase();
+  rejectLocalOnlyHostname(hostname, 'staging URL');
   if (hostname.endsWith('.') || hostname.split('.').some(labelPart => !labelPart)) {
     fail('staging URL hostname must use canonical DNS form without empty labels or a trailing root dot');
   }
