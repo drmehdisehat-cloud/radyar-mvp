@@ -114,6 +114,28 @@ test('rejects remote script sinks and browser persistence even if their digest i
   }
 });
 
+test('rejects page navigation and embedded-document escape paths', () => {
+  for (const unsafeScript of [
+    "'use strict'; window.location.assign('https://example.invalid/');",
+    "'use strict'; location.href = 'https://example.invalid/';",
+    "'use strict'; globalThis['location'].replace('https://example.invalid/');",
+    "'use strict'; window.open('https://example.invalid/');",
+    "'use strict'; open('https://example.invalid/');",
+    "'use strict'; history.pushState({}, '', '/other/');"
+  ]) {
+    assert.throws(() => assertOfflinePreviewHtml(htmlWith(unsafeScript)), /forbidden network or storage API/);
+  }
+  for (const unsafeMarkup of [
+    '<meta http-equiv="refresh" content="0;url=https://example.invalid/">',
+    '<a href="https://example.invalid/">external</a>',
+    '<area href="https://example.invalid/">',
+    '<iframe srcdoc="synthetic embedded document"></iframe>',
+    '<base href="https://example.invalid/">'
+  ]) {
+    assert.throws(() => assertOfflinePreviewHtml(htmlWith().replace('</head>', unsafeMarkup + '</head>')));
+  }
+});
+
 test('rejects a CSP hash mismatch, external resource and missing mobile/report controls', async () => {
   const base = htmlWith();
   const badCsp = Buffer.from(base.replace(/script-src 'sha256-[^']+'/, "script-src 'sha256-AAAA'"));
