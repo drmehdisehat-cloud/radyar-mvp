@@ -66,7 +66,13 @@ function cspDirectives(html) {
   for (const part of match[1].split(';')) {
     const tokens = part.trim().split(/\s+/).filter(Boolean);
     if (!tokens.length) continue;
-    directives[tokens[0].toLowerCase()] = tokens.slice(1);
+    const name = tokens[0].toLowerCase();
+    // CSP ignores later duplicate directives; accepting the last one here could
+    // make this verifier disagree with the browser's effective first directive.
+    if (Object.prototype.hasOwnProperty.call(directives, name)) {
+      fail('CSP directive must not be duplicated: ' + name);
+    }
+    directives[name] = tokens.slice(1);
   }
   return directives;
 }
