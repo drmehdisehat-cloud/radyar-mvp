@@ -100,6 +100,22 @@ test('rejects duplicate CSP directives instead of accepting a misleading last va
   const unsafe = htmlWith().replace("connect-src 'none'", "connect-src *; CONNECT-SRC 'none'");
   assert.throws(() => assertOfflinePreviewHtml(unsafe), /CSP directive must not be duplicated: connect-src/);
 });
+
+test('rejects CSP element and attribute directives that can override reviewed script/style hash policy', () => {
+  const base = htmlWith();
+  for (const directive of [
+    "script-src-elem 'unsafe-inline'",
+    "script-src-attr 'unsafe-inline'",
+    "style-src-elem 'unsafe-inline'",
+    "style-src-attr 'unsafe-inline'"
+  ]) {
+    const unsafe = base.replace("style-src '", directive + "; style-src '");
+    assert.throws(
+      () => assertOfflinePreviewHtml(unsafe),
+      /CSP directive must not override the reviewed script\/style hash policy/
+    );
+  }
+});
 test('verifies an exact offline preview served from the owner-pinned HTTPS origin', async () => {
   const html = htmlWith();
   const bytes = Buffer.from(html);
