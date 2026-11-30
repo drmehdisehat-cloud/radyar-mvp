@@ -283,3 +283,30 @@ test('rejects an oversized response and invalid expected digests', async () => {
 test('rejects a failed HTTPS request without leaking transport details', async () => {
   await assert.rejects(verify(target, 'a'.repeat(64), { fetchImpl: fakeFetch(new Error('synthetic transport detail')) }), /request failed or timed out/);
 });
+
+
+test('rejects IP literals and local-only staging hostnames before network access', async () => {
+  const fetchImpl = async () => { throw new Error('network must not run for an IP or local-only staging host'); };
+  const unsafeOrigins = [
+    'https://127.0.0.1',
+    'https://10.20.30.40',
+    'https://192.168.1.10',
+    'https://[::1]',
+    'https://[fc00::1]',
+    'https://localhost',
+    'https://preview.localhost',
+    'https://host.local',
+    'https://host.internal',
+    'https://router.home.arpa',
+    'https://preview.test'
+  ];
+  for (const origin of unsafeOrigins) {
+    await assert.rejects(
+      verifyStagingPreviewHttp(origin + '/dadyar-preview/', 'a'.repeat(64), {
+        expectedOrigin: origin,
+        fetchImpl
+      }),
+      /public DNS hostname/
+    );
+  }
+});
