@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const {
   EXPECTED_REPOSITORY,
   EXPECTED_BRANCH,
+  APPROVED_BRANCHES,
   REQUIRED_WORKFLOW_ID,
   REQUIRED_WORKFLOW_PATH,
   REQUIRED_JOB,
@@ -60,6 +61,26 @@ test('accepts only the exact push workflow and required job after completion', a
   assert.equal(result.status, 'REQUIRED_CHECK_VERIFIED');
   assert.equal(result.workflow_run_id, 12345);
   assert.equal(result.required_job_id, 67890);
+  assert.equal(result.deployment_authorized, false);
+});
+
+test('accepts the isolated public artifact branch only when its exact push CI job succeeds', async () => {
+  const branch = 'dadyar/public-preview-artifact-gate-20261130';
+  assert.ok(APPROVED_BRANCHES.includes(branch));
+  const result = await waitForRequiredCi({
+    repository: EXPECTED_REPOSITORY,
+    branch,
+    sha: SHA,
+    token: 'synthetic-token',
+    fetchImpl: async url => {
+      if (url.includes('/actions/runs?')) return response({ total_count: 1, workflow_runs: [run({ head_branch: branch })] });
+      return response({ total_count: 1, jobs: [job()] });
+    },
+    maxAttempts: 1,
+    intervalMs: 0
+  });
+  assert.equal(result.branch, branch);
+  assert.equal(result.status, 'REQUIRED_CHECK_VERIFIED');
   assert.equal(result.deployment_authorized, false);
 });
 
@@ -204,6 +225,10 @@ test('rejects truncated job observations and invalid repository or branch inputs
   }), /required_workflow_job_observation_incomplete/);
   await assert.rejects(() => waitForRequiredCi({
     repository: 'someone/else', branch: EXPECTED_BRANCH, sha: SHA, token: 'synthetic-token',
+    fetchImpl: apiFor({ total_count: 1, workflow_runs: [run()] }), maxAttempts: 1
+  }), /unexpected_repository_or_branch/);
+  await assert.rejects(() => waitForRequiredCi({
+    repository: EXPECTED_REPOSITORY, branch: 'dadyar/unapproved-preview-branch', sha: SHA, token: 'synthetic-token',
     fetchImpl: apiFor({ total_count: 1, workflow_runs: [run()] }), maxAttempts: 1
   }), /unexpected_repository_or_branch/);
 });
