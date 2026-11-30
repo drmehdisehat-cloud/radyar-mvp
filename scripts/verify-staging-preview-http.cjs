@@ -94,10 +94,10 @@ function cspMetaContent(html) {
     fail('CSP meta policy must be inside document head');
   }
 
-  const firstProtectedContent = [...scanHtml.matchAll(/<(?:style|script|body)\b/gi)]
+  const firstProtectedContent = [...scanHtml.matchAll(/<(?:title|style|script|noscript|template|body)\b/gi)]
     .reduce((first, item) => first === null || item.index < first ? item.index : first, null);
   if (firstProtectedContent !== null && index > firstProtectedContent) {
-    fail('CSP meta policy must precede all inline style, script and body content');
+    fail('CSP meta policy must precede all title, style, script, noscript, template and body content');
   }
 
   // A double-quoted value is required because the CSP itself contains single quotes.
