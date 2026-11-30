@@ -59,12 +59,58 @@ function parseStagingUrl(value, expectedOriginValue) {
   return url;
 }
 
+function cspMetaContent(html) {
+  // Preserve offsets while ignoring markup inside HTML comments: a commented-out
+  // CSP tag is not enforced by the browser and must never count as evidence.
+  const scanHtml = html.replace(/<!--[\\s\\S]*?(?:-->|$)/g, comment => ' '.repeat(comment.length));
+  const policies = [];
+  for (const match of scanHtml.matchAll(/<meta\\b[^>]*>/gi)) {
+    const tag = match[0];
+    const attributes = Object.create(null);
+    const attributePattern = /\\s+([^\\s=/>]+)(?:\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+)))?/g;
+    for (const attribute of tag.slice(5, -1).matchAll(attributePattern)) {
+      const name = attribute[1].toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(attributes, name)) {
+        fail('CSP meta tag must not contain duplicate attributes: ' + name);
+      }
+      attributes[name] = attribute[2] ?? attribute[3] ?? attribute[4] ?? '';
+    }
+    if (String(attributes['http-equiv'] || '').toLowerCase() === 'content-security-policy') {
+      policies.push({ tag, index: match.index });
+    }
+  }
+  if (policies.length !== 1) {
+    fail(policies.length ? 'exactly one CSP meta policy is required' : 'deny-by-default CSP meta policy is missing');
+  }
+
+  const { tag, index } = policies[0];
+  const headOpen = /<head\\b[^>]*>/i.exec(scanHtml);
+  if (!headOpen) fail('CSP meta policy must be inside document head');
+  const headContentStart = headOpen.index + headOpen[0].length;
+  const headClosePattern = /<\\/head\\s*>/ig;
+  headClosePattern.lastIndex = headContentStart;
+  const headClose = headClosePattern.exec(scanHtml);
+  if (!headClose || index < headContentStart || index >= headClose.index) {
+    fail('CSP meta policy must be inside document head');
+  }
+
+  const firstProtectedContent = [...scanHtml.matchAll(/<(?:style|script|body)\\b/gi)]
+    .reduce((first, item) => first === null || item.index < first ? item.index : first, null);
+  if (firstProtectedContent !== null && index > firstProtectedContent) {
+    fail('CSP meta policy must precede all inline style, script and body content');
+  }
+
+  // A double-quoted value is required because the CSP itself contains single quotes.
+  const content = /\\bcontent\\s*=\\s*"([^"]*)"/i.exec(tag);
+  if (!content) fail('CSP meta content must use a double-quoted content attribute');
+  return content[1];
+}
+
 function cspDirectives(html) {
-  const match = html.match(/<meta\s+http-equiv=["']content-security-policy["']\s+content=["']([^"]*)["']/i);
-  if (!match) fail('deny-by-default CSP meta policy is missing');
+  const content = cspMetaContent(html);
   const directives = Object.create(null);
-  for (const part of match[1].split(';')) {
-    const tokens = part.trim().split(/\s+/).filter(Boolean);
+  for (const part of content.split(';')) {
+    const tokens = part.trim().split(/\\s+/).filter(Boolean);
     if (!tokens.length) continue;
     const name = tokens[0].toLowerCase();
     // CSP ignores later duplicate directives; accepting the last one here could
