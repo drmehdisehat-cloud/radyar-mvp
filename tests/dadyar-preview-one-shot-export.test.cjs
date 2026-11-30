@@ -26,7 +26,7 @@ function makeState(overrides = {}) {
     report: 'گزارش کاملاً ساختگی دادیار',
     exportEligible: true,
     reviewRecord: {
-      reviewer: 'بازبین نمونه',
+      reviewer: 'بازبین آزمون',
       decision: 'approved',
       note: 'بازبینی داده ساختگی',
       reviewedAt: '2026-11-11T08:00:00.000Z',
@@ -36,7 +36,7 @@ function makeState(overrides = {}) {
     exportAck: { checked: true },
     downloadButton: { disabled: false },
     recordReviewButton: { disabled: false },
-    reviewerName: { value: 'بازبین نمونه' },
+    reviewerName: { value: 'بازبین آزمون' },
     reviewDecision: { value: 'approved' },
     reviewNote: { value: 'بازبینی داده ساختگی' },
     reviewStatus: { textContent: '' },
