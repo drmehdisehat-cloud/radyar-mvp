@@ -68,6 +68,9 @@ function assertOfflinePreviewHtml(html) {
     fail('free-question and approval-gated report controls are incomplete');
   }
   if (/<form\b/i.test(html)) fail('offline preview must not submit forms');
+  if (/<meta\b[^>]*\bhttp-equiv\s*=\s*["']?refresh\b/i.test(html)) fail('offline preview must not trigger meta refresh navigation');
+  if (/<(?:a|area)\b[^>]*\bhref\s*=/i.test(html)) fail('offline preview must not contain navigable links');
+  if (/<(?:iframe|object|embed|base)\b/i.test(html)) fail('offline preview must not contain frames, embedded documents or base URL overrides');
   if (/<(?:link|iframe|img|audio|video|source|track|object|embed|base)\b[^>]*\b(?:src|href|data|poster|srcset)\s*=/i.test(html)) {
     fail('offline preview must not load external resources');
   }
@@ -89,7 +92,14 @@ function assertOfflinePreviewHtml(html) {
     /\bRTCPeerConnection\b/i, /\bwebkitRTCPeerConnection\b/i,
     /\bRTCDataChannel\b/i, /\bnavigator\s*\.\s*(?:bluetooth|usb|serial|hid)\b/i,
     /\blocalStorage\b/i, /\bsessionStorage\b/i, /\bindexedDB\b/i,
-    /\bdocument\s*\.\s*cookie\b/i, /\bcaches\s*\.\s*open\b/i
+    /\bdocument\s*\.\s*cookie\b/i, /\bcaches\s*\.\s*open\b/i,
+    /\b(?:window|document|globalThis|self|top|parent)\s*\.\s*location\b/i,
+    /\blocation\s*(?:\.|=)/i,
+    /\b(?:window|globalThis|self)\s*\.\s*open\s*\(/i,
+    /\b(?:window|document|globalThis|self|top|parent)\s*\[\s*['"]location['"]\s*\]/i,
+    /\b(?:window|globalThis|self)\s*\[\s*['"]open['"]\s*\]\s*\(/i,
+    /(?:^|[^\w$.])open\s*\(/i,
+    /\bhistory\s*\.\s*(?:pushState|replaceState|go|back|forward)\s*\(/i
   ];
   for (const pattern of forbidden) {
     if (pattern.test(scripts[0][2])) fail('offline preview contains a forbidden network or storage API: ' + pattern);
