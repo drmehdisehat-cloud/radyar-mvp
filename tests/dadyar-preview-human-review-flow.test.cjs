@@ -373,7 +373,7 @@ test('raw free-question and derived identifier strings are released after local 
 });
 
 
-test('reviewer label tampering before approval is reset and cannot be recorded', () => {
+test('reviewer label tampering before approval is reset and requires fresh acknowledgement', () => {
   const h = harness();
   generateEligibleDraft(h);
   h.get('reviewer-name').value = 'بازبین جعلی';
@@ -381,10 +381,8 @@ test('reviewer label tampering before approval is reset and cannot be recorded',
   h.fire('review-decision', 'change');
   h.get('review-note').value = 'بازبینی داده ساختگی و محدودیت منبع';
   h.fire('review-note', 'input');
-  completeReviewChecklist(h);
-  h.get('export-ack').checked = true;
-  h.fire('export-ack', 'change');
   assert.equal(h.get('reviewer-name').value, 'بازبین آزمون');
+  assert.equal(h.get('export-ack').checked, false);
   assert.equal(h.get('record-review').disabled, true);
   assert.equal(h.get('download').disabled, true);
   assert.equal(h.downloads.length, 0);
