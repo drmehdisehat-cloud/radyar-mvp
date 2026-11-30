@@ -4,6 +4,8 @@
 // This is a read-only HTTP check, not a copy, restore, deployment or release authorization.
 const crypto = require('node:crypto');
 const { isIP } = require('node:net');
+const dns = require('node:dns').promises;
+const https = require('node:https');
 
 const MAX_RESPONSE_BYTES = 1024 * 1024;
 const PREVIEW_PATH = '/dadyar-preview/';
@@ -16,6 +18,205 @@ function fail(message) {
 
 function sha256(bytes) {
   return crypto.createHash('sha256').update(bytes).digest('hex');
+}
+
+const IPV4_NON_PUBLIC_CIDRS = [
+  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8],
+  ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.0.0.0', 24],
+  ['192.0.2.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16],
+  ['198.18.0.0', 15], ['198.51.100.0', 24], ['203.0.113.0', 24],
+  ['224.0.0.0', 4], ['240.0.0.0', 4]
+];
+
+function ipv4Number(address) {
+  if (isIP(address) !== 4) return null;
+  const parts = address.split('.').map(Number);
+  if (parts.length !== 4 || parts.some(part => !Number.isInteger(part) || part < 0 || part > 255)) return null;
+  return (((parts[0] << 24) >>> 0) + (parts[1] << 16) + (parts[2] << 8) + parts[3]) >>> 0;
+}
+
+function ipv4InCidr(addressNumber, network, prefix) {
+  const networkNumber = ipv4Number(network);
+  if (networkNumber === null) return true;
+  const mask = (0xffffffff << (32 - prefix)) >>> 0;
+  return (addressNumber & mask) >>> 0 === (networkNumber & mask) >>> 0;
+}
+
+function ipv6Words(address) {
+  let value = String(address).toLowerCase();
+  if (value.includes('%')) return null;
+  if (value.includes('.')) {
+    const lastColon = value.lastIndexOf(':');
+    if (lastColon < 0) return null;
+    const ipv4 = ipv4Number(value.slice(lastColon + 1));
+    if (ipv4 === null) return null;
+    const high = ((ipv4 >>> 16) & 0xffff).toString(16);
+    const low = (ipv4 & 0xffff).toString(16);
+    value = value.slice(0, lastColon + 1) + high + ':' + low;
+  }
+  const halves = value.split('::');
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(':') : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
+  const missing = 8 - left.length - right.length;
+  if ((halves.length === 1 && missing !== 0) || (halves.length === 2 && missing < 1)) return null;
+  const words = [...left, ...Array(missing).fill('0'), ...right]
+    .map(part => /^[0-9a-f]{1,4}$/.test(part) ? Number.parseInt(part, 16) : Number.NaN);
+  return words.length === 8 && words.every(Number.isInteger) ? words : null;
+}
+
+function isPublicStagingAddress(address, family) {
+  const actualFamily = isIP(address);
+  if (actualFamily !== family) return false;
+  if (actualFamily === 4) {
+    const number = ipv4Number(address);
+    return number !== null && !IPV4_NON_PUBLIC_CIDRS.some(([network, prefix]) =>
+      ipv4InCidr(number, network, prefix));
+  }
+  if (actualFamily === 6) {
+    const words = ipv6Words(address);
+    if (!words) return false;
+    const first = words[0];
+    const second = words[1];
+    // Only global-unicast 2000::/3 is eligible. Exclude protocol assignments,
+    // documentation, deprecated 6to4 and the 3fff::/20 documentation range.
+    if ((first & 0xe000) !== 0x2000) return false;
+    if (first === 0x2001 && (second <= 0x01ff || second === 0x0db8)) return false;
+    if (first === 0x2002) return false;
+    if (first === 0x3fff && second <= 0x0fff) return false;
+    return true;
+  }
+  return false;
+}
+
+async function resolvePublicStagingAddresses(hostname, lookupImpl = dns.lookup) {
+  let records;
+  try {
+    records = await lookupImpl(hostname, { all: true, verbatim: true });
+  } catch {
+    fail('staging hostname DNS lookup failed');
+  }
+  if (!Array.isArray(records) || records.length === 0) {
+    fail('staging hostname did not resolve to any address');
+  }
+  const unique = new Map();
+  for (const record of records) {
+    if (!record || typeof record.address !== 'string') {
+      fail('staging hostname returned an invalid DNS address record');
+    }
+    const family = Number(record.family) || isIP(record.address);
+    if (!isPublicStagingAddress(record.address, family)) {
+      fail('staging hostname resolved to a non-public or reserved IP address');
+    }
+    unique.set(family + ':' + record.address, Object.freeze({ address: record.address, family }));
+  }
+  return Object.freeze([...unique.values()]);
+}
+
+function createPinnedLookup(expectedHostname, addresses) {
+  const expected = String(expectedHostname).toLowerCase();
+  return (hostname, options, callback) => {
+    if (typeof options === 'function') {
+      callback = options;
+      options = {};
+    }
+    if (typeof callback !== 'function') throw new TypeError('DNS lookup callback is required');
+    if (String(hostname).toLowerCase() !== expected) {
+      return process.nextTick(callback, new Error('unexpected hostname lookup'));
+    }
+    const family = options && Number(options.family) || 0;
+    const candidates = addresses.filter(item => !family || item.family === family);
+    if (candidates.length === 0) {
+      return process.nextTick(callback, new Error('no pinned address for requested family'));
+    }
+    if (options && options.all) {
+      return process.nextTick(callback, null, candidates.map(item => ({ address: item.address, family: item.family })));
+    }
+    return process.nextTick(callback, null, candidates[0].address, candidates[0].family);
+  };
+}
+
+async function requestPinnedHttps(url, options = {}) {
+  const addresses = await resolvePublicStagingAddresses(url.hostname, options.lookupImpl || dns.lookup);
+  const timeoutMs = Number.isInteger(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : 8000;
+  const signal = options.signal || AbortSignal.timeout(timeoutMs);
+  if (signal.aborted) fail('staging HTTPS request was aborted before connection');
+  return new Promise((resolve, reject) => {
+    let request;
+    let settled = false;
+    const cleanup = () => signal.removeEventListener('abort', onAbort);
+    const finish = (error, value) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (error) reject(error);
+      else resolve(value);
+    };
+    const onAbort = () => {
+      request?.destroy();
+      finish(new Error('staging HTTPS request was aborted'));
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+    try {
+      const requestImpl = options.requestImpl || https.request;
+      request = requestImpl(url, {
+        method: 'GET',
+        agent: false,
+        servername: url.hostname,
+        lookup: createPinnedLookup(url.hostname, addresses),
+        headers: { accept: 'text/html', 'accept-encoding': 'identity' },
+        maxHeaderSize: 16 * 1024
+      }, response => {
+        const encoding = String(response.headers?.['content-encoding'] || '').trim().toLowerCase();
+        if (encoding && encoding !== 'identity') {
+          response.destroy?.();
+          finish(new Error('staging response used an unexpected content encoding'));
+          return;
+        }
+        const chunks = [];
+        let total = 0;
+        let oversized = false;
+        response.on('data', chunk => {
+          if (settled || oversized) return;
+          const bytes = Buffer.from(chunk);
+          total += bytes.length;
+          if (total > MAX_RESPONSE_BYTES) {
+            oversized = true;
+            response.destroy?.();
+            request?.destroy();
+            finish(new Error('staging response exceeds the 1 MiB safety limit'));
+            return;
+          }
+          chunks.push(bytes);
+        });
+        response.on('end', () => {
+          if (settled || oversized) return;
+          try {
+            const headers = new Headers();
+            for (const [name, value] of Object.entries(response.headers || {})) {
+              if (value === undefined) continue;
+              if (Array.isArray(value)) headers.set(name, value.map(String).join(', '));
+              else headers.set(name, String(value));
+            }
+            const status = Number(response.statusCode) || 0;
+            const body = [204, 205, 304].includes(status) ? null : Buffer.concat(chunks, total);
+            finish(null, new Response(body, { status, headers }));
+          } catch {
+            finish(new Error('staging HTTPS response could not be normalized'));
+          }
+        });
+        response.on('error', () => finish(new Error('staging HTTPS response failed')));
+      });
+      request.on('error', () => finish(new Error('staging HTTPS request failed')));
+      request.setTimeout(timeoutMs, () => {
+        request.destroy();
+        finish(new Error('staging HTTPS request timed out'));
+      });
+      request.end();
+    } catch {
+      finish(new Error('staging HTTPS request could not be started'));
+    }
+  });
 }
 
 
@@ -280,18 +481,28 @@ async function verifyStagingPreviewHttp(target, expectedSha256, options = {}) {
   if (typeof expectedSha256 !== 'string' || !HEX_SHA256.test(expectedSha256) || /^0{64}$/i.test(expectedSha256)) {
     fail('a non-zero expected preview SHA-256 is required');
   }
-  const fetchImpl = options.fetchImpl || globalThis.fetch;
-  if (typeof fetchImpl !== 'function') fail('Node.js fetch is unavailable');
   const timeoutMs = Number.isInteger(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : 8000;
+  const signal = options.signal || AbortSignal.timeout(timeoutMs);
   let response;
   try {
-    response = await fetchImpl(url.href, {
-      method: 'GET',
-      redirect: 'manual',
-      cache: 'no-store',
-      headers: { accept: 'text/html' },
-      signal: options.signal || AbortSignal.timeout(timeoutMs)
-    });
+    if (typeof options.fetchImpl === 'function') {
+      // Injected fetch is reserved for deterministic unit tests. Production uses
+      // requestPinnedHttps so DNS answers are checked and pinned to the socket.
+      response = await options.fetchImpl(url.href, {
+        method: 'GET',
+        redirect: 'manual',
+        cache: 'no-store',
+        headers: { accept: 'text/html' },
+        signal
+      });
+    } else {
+      response = await requestPinnedHttps(url, {
+        timeoutMs,
+        signal,
+        lookupImpl: options.lookupImpl,
+        requestImpl: options.requestImpl
+      });
+    }
   } catch {
     fail('staging HTTPS request failed or timed out');
   }
@@ -341,4 +552,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { verifyStagingPreviewHttp, assertOfflinePreviewHtml, parseStagingUrl, sha256 };
+module.exports = { verifyStagingPreviewHttp, assertOfflinePreviewHtml, parseStagingUrl, sha256, isPublicStagingAddress, resolvePublicStagingAddresses, createPinnedLookup, requestPinnedHttps };
