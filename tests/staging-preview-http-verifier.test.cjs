@@ -45,6 +45,35 @@ test('current repository preview satisfies the strict live HTTP contract', () =>
   assert.doesNotThrow(() => assertOfflinePreviewHtml(currentPreview));
 });
 
+test('requires one active CSP meta policy in the head before styles, scripts and body content', () => {
+  const base = htmlWith();
+  const cspMatch = base.match(/<meta\\b(?=[^>]*\\bhttp-equiv="Content-Security-Policy")[^>]*>/i);
+  assert.ok(cspMatch, 'fixture must contain a CSP meta tag');
+  const cspTag = cspMatch[0];
+  const content = cspTag.match(/\\bcontent="([^"]*)"/i)?.[1];
+  assert.ok(content, 'fixture CSP must have a double-quoted content value');
+
+  const reorderedAttributes = base.replace(cspTag,
+    '<meta content="' + content + '" http-equiv="Content-Security-Policy">');
+  assert.doesNotThrow(() => assertOfflinePreviewHtml(reorderedAttributes));
+
+  const afterStyle = base.replace(cspTag, '').replace('</head>', cspTag + '</head>');
+  assert.throws(() => assertOfflinePreviewHtml(afterStyle),
+    /CSP meta policy must precede all inline style, script and body content/);
+
+  const outsideHead = base.replace(cspTag, '').replace('</head>', '</head>' + cspTag);
+  assert.throws(() => assertOfflinePreviewHtml(outsideHead),
+    /CSP meta policy must be inside document head/);
+
+  const commentedOut = base.replace(cspTag, '<!--' + cspTag + '-->');
+  assert.throws(() => assertOfflinePreviewHtml(commentedOut),
+    /deny-by-default CSP meta policy is missing/);
+
+  const duplicate = base.replace('</head>', cspTag + '</head>');
+  assert.throws(() => assertOfflinePreviewHtml(duplicate),
+    /exactly one CSP meta policy is required/);
+});
+
 test('rejects duplicate CSP directives instead of accepting a misleading last value', () => {
   const unsafe = htmlWith().replace("connect-src 'none'", "connect-src *; CONNECT-SRC 'none'");
   assert.throws(() => assertOfflinePreviewHtml(unsafe), /CSP directive must not be duplicated: connect-src/);
