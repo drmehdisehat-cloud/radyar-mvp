@@ -85,7 +85,7 @@ test('editing review metadata clears prior approval and requires fresh explicit 
     exportEligible: true,
     reviewRecord: { decision: 'approved', reportSnapshot: 'synthetic draft' },
     exportAck: { checked: true },
-    reviewerName: { value: 'بازبین نمونه' },
+    reviewerName: { value: 'بازبین آزمون' },
     reviewDecision: { value: 'approved' },
     reviewNote: { value: '' },
     recordReviewButton: { disabled: false },
