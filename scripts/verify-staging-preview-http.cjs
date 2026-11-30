@@ -67,6 +67,7 @@ function cspMetaContent(html) {
   for (const match of scanHtml.matchAll(/<meta\b[^>]*>/gi)) {
     const tag = match[0];
     const attributes = Object.create(null);
+    const attributeQuotes = Object.create(null);
     const attributePattern = /\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
     for (const attribute of tag.slice(5, -1).matchAll(attributePattern)) {
       const name = attribute[1].toLowerCase();
@@ -74,16 +75,17 @@ function cspMetaContent(html) {
         fail('CSP meta tag must not contain duplicate attributes: ' + name);
       }
       attributes[name] = attribute[2] ?? attribute[3] ?? attribute[4] ?? '';
+      attributeQuotes[name] = attribute[2] !== undefined ? '"' : attribute[3] !== undefined ? "'" : null;
     }
     if (String(attributes['http-equiv'] || '').toLowerCase() === 'content-security-policy') {
-      policies.push({ tag, index: match.index });
+      policies.push({ tag, index: match.index, attributes, attributeQuotes });
     }
   }
   if (policies.length !== 1) {
     fail(policies.length ? 'exactly one CSP meta policy is required' : 'deny-by-default CSP meta policy is missing');
   }
 
-  const { tag, index } = policies[0];
+  const { index, attributes, attributeQuotes } = policies[0];
   const headOpen = /<head\b[^>]*>/i.exec(scanHtml);
   if (!headOpen) fail('CSP meta policy must be inside document head');
   const headContentStart = headOpen.index + headOpen[0].length;
@@ -101,16 +103,17 @@ function cspMetaContent(html) {
   }
 
   // A double-quoted value is required because the CSP itself contains single quotes.
-  const content = /\bcontent\s*=\s*"([^"]*)"/i.exec(tag);
-  if (!content) fail('CSP meta content must use a double-quoted content attribute');
-  return content[1];
+  if (!Object.prototype.hasOwnProperty.call(attributes, 'content') || attributeQuotes.content !== '"') {
+    fail('CSP meta content must use a double-quoted content attribute');
+  }
+  return attributes.content;
 }
 
 function cspDirectives(html) {
   const content = cspMetaContent(html);
   const directives = Object.create(null);
   for (const part of content.split(';')) {
-    const tokens = part.trim().split(/\\s+/).filter(Boolean);
+    const tokens = part.trim().split(/\s+/).filter(Boolean);
     if (!tokens.length) continue;
     const name = tokens[0].toLowerCase();
     // CSP ignores later duplicate directives; accepting the last one here could
