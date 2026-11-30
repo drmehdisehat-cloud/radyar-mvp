@@ -11,6 +11,7 @@ const privacySource = [
   html.match(/function hasSensitiveIdentifier\(value\) \{[\s\S]*?\n\}/)?.[0],
   html.match(/function reviewerDetailsAreSafe\(\) \{[\s\S]*?\n\}/)?.[0]
 ].filter(Boolean).join('\n');
+const invalidatorSource = html.match(/function invalidateHumanReview\([\s\S]*?\n\}/)?.[0];
 const handlerSource = html.match(/document\.getElementById\('download'\)\.addEventListener\('click',\(\)=>\{([\s\S]*?)\n\}\);/)?.[1];
 
 function makeState(overrides = {}) {
@@ -68,7 +69,8 @@ function applyActualPermissionFunction(state) {
   assert.ok(permissionSource, 'actual export permission function missing');
   assert.ok(privacySource.includes('function hasSensitiveIdentifier'), 'reviewer privacy detector missing');
   assert.ok(privacySource.includes('function reviewerDetailsAreSafe'), 'reviewer safety helper missing');
-  vm.runInNewContext(privacySource + '\n' + permissionSource + '\nupdateExportPermission();', state);
+  assert.ok(invalidatorSource, 'actual review invalidator missing');
+  vm.runInNewContext(privacySource + '\n' + permissionSource + '\n' + invalidatorSource + '\nupdateExportPermission();', state);
 }
 
 test('approved review exports exactly once and consumes the approval', () => {
@@ -115,4 +117,56 @@ test('export permission fails closed for rejected, stale, or unacknowledged revi
 test('the actual download handler has no network or browser-persistence sink', () => {
   assert.ok(handlerSource, 'actual download handler missing');
   assert.doesNotMatch(handlerSource, /\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB)\b/);
+});
+
+
+
+test('direct DOM mutation of reviewer note without an input event is rejected at export time', () => {
+  const state = makeState();
+  applyActualPermissionFunction(state);
+  assert.equal(state.downloadButton.disabled, false);
+
+  // Simulate a script changing the visible value without dispatching the input event.
+  state.reviewNote.value = 'یادداشت دستکاری‌شده پس از ثبت';
+  const downloadHandler = vm.runInNewContext('(function(){\n' + handlerSource + '\n})', state);
+  downloadHandler();
+
+  assert.equal(state.downloads.length, 0, 'tampered review note must not be exported');
+  assert.equal(state.blobs.length, 0, 'tampered review note must not create a report blob');
+  assert.equal(state.reviewRecord, null, 'stale approval must be invalidated');
+  assert.equal(state.exportAck.checked, false, 'local acknowledgement must be reset');
+  assert.equal(state.downloadButton.disabled, true, 'download must fail closed');
+  assert.match(state.reviewStatus.textContent, /اطلاعات بازبینی از زمان ثبت تغییر کرده است/);
+});
+
+test('direct DOM mutation of review decision without an event is rejected at export time', () => {
+  const state = makeState();
+  applyActualPermissionFunction(state);
+  assert.equal(state.downloadButton.disabled, false);
+
+  state.reviewDecision.value = 'rejected';
+  const downloadHandler = vm.runInNewContext('(function(){\n' + handlerSource + '\n})', state);
+  downloadHandler();
+
+  assert.equal(state.downloads.length, 0, 'changed decision must not be exported');
+  assert.equal(state.reviewRecord, null, 'approval bound to the old decision must be invalidated');
+  assert.equal(state.exportAck.checked, false);
+  assert.equal(state.downloadButton.disabled, true);
+});
+
+test('direct DOM mutation of a review checklist item without an event is rejected at export time', () => {
+  const state = makeState();
+  state.reviewChecklistComplete = () => state.reviewChecklistItems.length === 4 &&
+    state.reviewChecklistItems.every(item => item.checked === true);
+  applyActualPermissionFunction(state);
+  assert.equal(state.downloadButton.disabled, false);
+
+  state.reviewChecklistItems[0].checked = false;
+  const downloadHandler = vm.runInNewContext('(function(){\n' + handlerSource + '\n})', state);
+  downloadHandler();
+
+  assert.equal(state.downloads.length, 0, 'incomplete current checklist must not be exported');
+  assert.equal(state.reviewRecord, null, 'approval bound to the old checklist must be invalidated');
+  assert.equal(state.exportAck.checked, false);
+  assert.equal(state.downloadButton.disabled, true);
 });
