@@ -7,6 +7,10 @@
 const API = 'https://api.github.com';
 const EXPECTED_REPOSITORY = 'drmehdisehat-cloud/radyar-mvp';
 const EXPECTED_BRANCH = 'dadyar/ai-chat-private-20261101';
+const APPROVED_BRANCHES = Object.freeze([
+  EXPECTED_BRANCH,
+  'dadyar/public-preview-artifact-gate-20261130'
+]);
 const REQUIRED_WORKFLOW_ID = 393734552;
 const REQUIRED_WORKFLOW_PATH = '.github/workflows/ci.yml';
 const REQUIRED_JOB = 'verify-existing-frontend';
@@ -66,7 +70,7 @@ async function waitForRequiredCi({
   maxAttempts = 90,
   intervalMs = 5000
 } = {}) {
-  if (repository !== EXPECTED_REPOSITORY || branch !== EXPECTED_BRANCH) {
+  if (repository !== EXPECTED_REPOSITORY || !APPROVED_BRANCHES.includes(branch)) {
     throw new Error('unexpected_repository_or_branch');
   }
   if (typeof sha !== 'string' || !/^[a-f0-9]{40}$/i.test(sha)) {
@@ -137,7 +141,7 @@ async function waitForRequiredCi({
 
 async function main(env = process.env) {
   try {
-    if (env.GITHUB_REF !== 'refs/heads/' + EXPECTED_BRANCH) {
+    if (!APPROVED_BRANCHES.some(branch => env.GITHUB_REF === 'refs/heads/' + branch)) {
       throw new Error('unexpected_workflow_ref');
     }
     const result = await waitForRequiredCi({
@@ -165,6 +169,7 @@ if (require.main === module) {
 module.exports = {
   EXPECTED_REPOSITORY,
   EXPECTED_BRANCH,
+  APPROVED_BRANCHES,
   REQUIRED_WORKFLOW_ID,
   REQUIRED_WORKFLOW_PATH,
   REQUIRED_JOB,
