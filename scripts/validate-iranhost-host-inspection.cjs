@@ -195,8 +195,9 @@ function sameEvidenceSnapshot(a, b) {
 function assertNoDuplicateJsonObjectKeys(text) {
   let index = 0;
   const fail = message => { throw Error(message || 'evidence JSON is malformed'); };
+  const isWhitespace = character => character === ' ' || character === '\t' || character === '\n' || character === '\r';
   const skipWhitespace = () => {
-    while (index < text.length && /[\\t\\n\\r ]/.test(text[index])) index += 1;
+    while (index < text.length && isWhitespace(text[index])) index += 1;
   };
   function parseString() {
     const start = index;
@@ -226,7 +227,7 @@ function assertNoDuplicateJsonObjectKeys(text) {
     if (current === '[') return parseArray(depth + 1);
     if (current === '"') { parseString(); return; }
     const start = index;
-    while (index < text.length && !/[\\t\\n\\r ,\\]}]/.test(text[index])) index += 1;
+    while (index < text.length && !isWhitespace(text[index]) && text[index] !== ',' && text[index] !== ']' && text[index] !== '}') index += 1;
     if (start === index) fail();
     try { JSON.parse(text.slice(start, index)); }
     catch { fail(); }
