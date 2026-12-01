@@ -5,6 +5,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { readStableRegularFile } = require('./stable-file-integrity.cjs');
 const REPO_ROOT = path.resolve(__dirname, '..');
+function assertSupportedEvidencePlatform(platform = process.platform) {
+  if (platform === 'win32') {
+    throw Error('restore evidence verification requires POSIX ownership and mode checks; Windows is unsupported');
+  }
+}
 
 function rejectSymlinkComponents(target, label) {
   let current = path.resolve(target);
@@ -30,6 +35,81 @@ function canonicalPath(target, label) {
   if (real !== absolute) throw Error(label + ' path must be canonical and contain no symlink aliases');
   return real;
 }
+function assertTrustedOwner(stat, label) {
+  const serviceUid = typeof process.getuid === 'function' ? BigInt(process.getuid()) : null;
+  if (serviceUid === null || (stat.uid !== 0n && stat.uid !== serviceUid)) {
+    throw Error(label + ' must be owned by root or the current service user');
+  }
+}
+function assertPrivateOwnedPath(stat, label, requiredOwnerBits = 0) {
+  assertTrustedOwner(stat, label);
+  const mode = stat.mode & 0o7777n;
+  const required = BigInt(requiredOwnerBits);
+  if ((mode & required) !== required) {
+    throw Error(label + ' must grant required owner permissions');
+  }
+  if ((mode & 0o077n) !== 0n) {
+    throw Error(label + ' must not be accessible by group or other users');
+  }
+  if ((mode & 0o7000n) !== 0n) {
+    throw Error(label + ' must not have special permission bits');
+  }
+}
+function assertOwnerReadableNoPublicWrite(stat, label) {
+  assertTrustedOwner(stat, label);
+  const mode = stat.mode & 0o7777n;
+  if ((mode & 0o400n) === 0n) {
+    throw Error(label + ' must be owner-readable');
+  }
+  if ((mode & 0o022n) !== 0n) {
+    throw Error(label + ' must not be writable by group or other users');
+  }
+  if ((mode & 0o7000n) !== 0n) {
+    throw Error(label + ' must not have special permission bits');
+  }
+}
+function sameEvidenceSnapshot(a, b) {
+  return a.dev === b.dev && a.ino === b.ino && a.mode === b.mode &&
+    a.uid === b.uid && a.gid === b.gid && a.size === b.size &&
+    a.nlink === b.nlink && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
+}
+function snapshotTrustedDirectoryChain(target, label, includeTarget = false) {
+  let current = includeTarget ? path.resolve(target) : path.dirname(path.resolve(target));
+  const snapshots = [];
+  while (true) {
+    const stat = fs.lstatSync(current, { bigint: true });
+    if (stat.isSymbolicLink() || !stat.isDirectory()) {
+      throw Error(label + ' parent path must contain only real directories');
+    }
+    assertTrustedOwner(stat, label + ' parent directory');
+    const mode = stat.mode & 0o7777n;
+    const writableByGroupOrOther = (mode & 0o022n) !== 0n;
+    const trustedStickyRootDirectory = stat.uid === 0n && (mode & 0o1000n) !== 0n;
+    if (writableByGroupOrOther && !trustedStickyRootDirectory) {
+      throw Error(label + ' parent directory must not be writable by group or other users');
+    }
+    snapshots.push({
+      path: current,
+      dev: stat.dev,
+      ino: stat.ino,
+      mode: stat.mode,
+      uid: stat.uid,
+      gid: stat.gid
+    });
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return snapshots;
+}
+function sameDirectoryChain(first, second) {
+  return first.length === second.length && first.every((entry, index) => {
+    const other = second[index];
+    return entry.path === other.path && entry.dev === other.dev &&
+      entry.ino === other.ino && entry.mode === other.mode &&
+      entry.uid === other.uid && entry.gid === other.gid;
+  });
+}
 const ALLOWED_EVIDENCE_FIELDS = new Set([
   'archive',
   'restoredRoot',
@@ -39,6 +119,7 @@ const ALLOWED_EVIDENCE_FIELDS = new Set([
   'expectedMarkerSha256'
 ]);
 function assertRestoreEvidence(input) {
+  assertSupportedEvidencePlatform();
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw Error('restore evidence input must be an object');
   }
@@ -57,8 +138,21 @@ function assertRestoreEvidence(input) {
   const root = canonicalPath(restoredRoot, 'restored root');
   const productionRoot = canonicalPath(productionDocumentRoot, 'production document root');
   const checkoutRoot = canonicalPath(REPO_ROOT, 'Git checkout root');
+  const directoryChainsBefore = [
+    { path: archivePath, label: 'archive', includeTarget: false },
+    { path: root, label: 'restored root', includeTarget: true },
+    { path: productionRoot, label: 'production document root', includeTarget: true },
+    { path: checkoutRoot, label: 'Git checkout root', includeTarget: true }
+  ].map(item => ({
+    ...item,
+    snapshots: snapshotTrustedDirectoryChain(item.path, item.label, item.includeTarget)
+  }));
   if (!fs.statSync(productionRoot).isDirectory()) throw Error('production document root must be a directory');
-  if (!fs.statSync(root).isDirectory()) throw Error('restored root is not a directory');
+  const restoredRootStatBefore = fs.lstatSync(root, { bigint: true });
+  if (!restoredRootStatBefore.isDirectory() || restoredRootStatBefore.isSymbolicLink()) {
+    throw Error('restored root is not a real directory');
+  }
+  assertPrivateOwnedPath(restoredRootStatBefore, 'restored root', 0o500);
   // Keep all backup/restore material out of both the live web root and the Git checkout.
   // This prevents a real archive or restored client data from entering a repository tree.
   if (!pathsDisjoint(productionRoot, root)) throw Error('restored root must be outside production document root and must not contain it');
@@ -85,8 +179,45 @@ function assertRestoreEvidence(input) {
   // This reduces final-component and read-time substitution risks. Parent-directory
   // trust still depends on the isolated host and its permissions; Node path APIs do
   // not pin every ancestor with openat-style directory handles.
+  const archivePathStatBefore = fs.lstatSync(archivePath, { bigint: true });
+  if (archivePathStatBefore.isSymbolicLink() || !archivePathStatBefore.isFile()) {
+    throw Error('archive must be a regular file');
+  }
+  assertPrivateOwnedPath(archivePathStatBefore, 'archive', 0o400);
   const archiveEvidence = readStableRegularFile(archivePath, 'archive');
+  assertPrivateOwnedPath(archiveEvidence.stat, 'archive', 0o400);
+  if (!sameEvidenceSnapshot(archivePathStatBefore, archiveEvidence.stat)) {
+    throw Error('archive changed before evidence read');
+  }
+  const markerPathStatBefore = fs.lstatSync(realMarker, { bigint: true });
+  if (markerPathStatBefore.isSymbolicLink() || !markerPathStatBefore.isFile()) {
+    throw Error('restored marker must be a regular file');
+  }
+  assertOwnerReadableNoPublicWrite(markerPathStatBefore, 'restored marker');
   const markerEvidence = readStableRegularFile(realMarker, 'restored marker');
+  assertOwnerReadableNoPublicWrite(markerEvidence.stat, 'restored marker');
+  if (!sameEvidenceSnapshot(markerPathStatBefore, markerEvidence.stat)) {
+    throw Error('restored marker changed before evidence read');
+  }
+  const restoredRootStatAfter = fs.lstatSync(root, { bigint: true });
+  if (!restoredRootStatAfter.isDirectory() || restoredRootStatAfter.isSymbolicLink() ||
+      restoredRootStatAfter.dev !== restoredRootStatBefore.dev ||
+      restoredRootStatAfter.ino !== restoredRootStatBefore.ino ||
+      restoredRootStatAfter.mode !== restoredRootStatBefore.mode ||
+      restoredRootStatAfter.uid !== restoredRootStatBefore.uid ||
+      restoredRootStatAfter.gid !== restoredRootStatBefore.gid ||
+      restoredRootStatAfter.nlink !== restoredRootStatBefore.nlink ||
+      restoredRootStatAfter.mtimeNs !== restoredRootStatBefore.mtimeNs ||
+      restoredRootStatAfter.ctimeNs !== restoredRootStatBefore.ctimeNs) {
+    throw Error('restored root changed while evidence was read');
+  }
+  assertPrivateOwnedPath(restoredRootStatAfter, 'restored root');
+  for (const item of directoryChainsBefore) {
+    const snapshotsAfter = snapshotTrustedDirectoryChain(item.path, item.label, item.includeTarget);
+    if (!sameDirectoryChain(item.snapshots, snapshotsAfter)) {
+      throw Error(item.label + ' parent directories changed while evidence was read');
+    }
+  }
   if (archiveEvidence.stat.dev === markerEvidence.stat.dev &&
       archiveEvidence.stat.ino === markerEvidence.stat.ino) {
     throw Error('restored marker must not be a hard link to archive');
@@ -118,4 +249,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { assertRestoreEvidence, pathsDisjoint };
+module.exports = { assertRestoreEvidence, assertSupportedEvidencePlatform, pathsDisjoint };

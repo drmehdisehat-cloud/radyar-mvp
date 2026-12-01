@@ -158,3 +158,17 @@ node scripts/verify-restore-evidence-bundle.cjs \\
 ```
 
 خروجی موفق فقط تطبیق SHA-256 و اندازه آرشیو با manifest را ثابت می‌کند؛ اثبات عملیات Restore، هویت امضاکنندگان یا مجوز انتشار نیست. نتیجه باید همراه با دو امضای مستقل و بررسی انسانی خارج از Git نگهداری شود.
+
+
+## Mandatory filesystem privacy before evidence hashing
+
+The evidence checker now rejects a backup archive or restored-root directory that is accessible by group/other users, has special permission bits, or is not owned by root/the current service user (POSIX). Prepare the isolated restore with a private root (normally mode 0700) and the archive with a private file mode (normally 0600) before running the checker. The checker is read-only and will not chmod, chown, copy, restore, or repair either path. If the host cannot provide these ownership and mode guarantees, stop and ask the hosting provider for an isolated account/root-owned staging environment; do not weaken the check to make the evidence pass. These mode checks do not themselves prove that a restore occurred or that a database is correct. The checker also validates every ancestor directory of the archive, restored root, production document root, and Git checkout: each must be a real directory owned by root or the service user and must not be group/other-writable. The sole writable-ancestor exception is a root-owned sticky directory such as `/tmp`; its sticky bit prevents unrelated users from replacing another user's entries. Directory identity, owner, group, and mode are rechecked after evidence reads. This reduces parent-path substitution risk but does not defend against a malicious process running as the same trusted service UID; the isolated host account and its administrators remain part of the trust boundary.
+
+
+### Minimum owner access bits (read-only verifier)
+
+On POSIX, the restored-root directory must be owned by root or the service user, grant that owner read and execute access (at least 0500), and deny all group/other access and special bits. The archive must be owner-readable (at least 0400), owner-owned by root/service, and deny all group/other access and special bits. The selected restored marker must be owner-readable and must not be group/world-writable; a 0644 marker is permitted only while its containing restore root remains private. The verifier checks these minimum access bits before opening each evidence file and compares the path snapshot with the opened descriptor snapshot. Do not relax these checks to accommodate a host permission model; request an isolated account or provider-managed restore environment instead.
+
+### Supported host platform
+
+The restore evidence verifier requires POSIX ownership and permission semantics. Windows is explicitly unsupported and the verifier must stop before reading evidence; it must never treat unavailable ACL checks as successful privacy checks. Use a Linux/POSIX isolated restore host for evidence collection. This is a verifier limitation, not evidence that any backup has been restored.

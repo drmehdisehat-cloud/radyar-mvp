@@ -13,9 +13,9 @@ function fixture(t, prefix) {
   const archive = path.join(dir, 'backup.tar.gz');
   const restoredRoot = path.join(dir, 'isolated');
   const productionDocumentRoot = path.join(dir, 'public_html');
-  fs.mkdirSync(restoredRoot); fs.mkdirSync(productionDocumentRoot);
+  fs.mkdirSync(restoredRoot, { mode: 0o700 }); fs.chmodSync(restoredRoot, 0o700); fs.mkdirSync(productionDocumentRoot);
   const marker = path.join(restoredRoot, 'index.html');
-  fs.writeFileSync(archive, 'synthetic bytes, not a real archive');
+  fs.writeFileSync(archive, 'synthetic bytes, not a real archive', { mode: 0o600 });
   fs.writeFileSync(marker, '<html>synthetic marker</html>');
   return { archive, restoredRoot, productionDocumentRoot, marker,
     args: { archive, restoredRoot, productionDocumentRoot, marker: 'index.html',
