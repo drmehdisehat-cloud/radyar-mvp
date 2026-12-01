@@ -41,6 +41,9 @@ function assertPrivateOwnedDirectory(stat, label, expectedUid = (typeof process.
   if (!stat || !Number.isInteger(stat.mode)) {
     fail(label + ' permissions could not be verified');
   }
+  if ((stat.mode & 0o7000) !== 0) {
+    fail(label + ' must not have setuid, setgid, or sticky bits');
+  }
   if ((stat.mode & 0o022) !== 0) {
     fail(label + ' must not be group- or world-writable');
   }
@@ -97,6 +100,9 @@ function assertDirectoryIdentity(target, label, expectedIdentity, requirePrivate
     fail(label + ' changed during staging');
   }
   if (requirePrivate) {
+    if ((current.mode & 0o7000n) !== 0n) {
+      fail(label + ' must not have special permission bits during staging');
+    }
     if ((current.mode & 0o022n) !== 0n) {
       fail(label + ' must not be group- or world-writable during staging');
     }
