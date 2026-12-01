@@ -30,6 +30,19 @@ function canonicalPath(target, label) {
   if (real !== absolute) throw Error(label + ' path must be canonical and contain no symlink aliases');
   return real;
 }
+function assertEvidenceFilePermissions(stat, label, ownerOnly = false) {
+  // Backup bytes must remain private to root/the service account. A restored
+  // marker may be readable for inspection, but never writable by another user.
+  if (process.platform === 'win32') return;
+  const serviceUid = typeof process.geteuid === 'function' ? BigInt(process.geteuid()) : null;
+  if (serviceUid === null || (stat.uid !== 0n && stat.uid !== serviceUid)) {
+    throw Error(label + ' must be owned by root or the current service user');
+  }
+  const mode = stat.mode & 0o7777n;
+  if ((mode & 0o7000n) !== 0n) throw Error(label + ' special permission bits are forbidden');
+  if ((mode & 0o022n) !== 0n) throw Error(label + ' must not be group or world writable');
+  if (ownerOnly && (mode & 0o077n) !== 0n) throw Error(label + ' must be owner-only');
+}
 const ALLOWED_EVIDENCE_FIELDS = new Set([
   'archive',
   'restoredRoot',
@@ -87,6 +100,8 @@ function assertRestoreEvidence(input) {
   // not pin every ancestor with openat-style directory handles.
   const archiveEvidence = readStableRegularFile(archivePath, 'archive');
   const markerEvidence = readStableRegularFile(realMarker, 'restored marker');
+  assertEvidenceFilePermissions(archiveEvidence.stat, 'archive', true);
+  assertEvidenceFilePermissions(markerEvidence.stat, 'restored marker', false);
   if (archiveEvidence.stat.dev === markerEvidence.stat.dev &&
       archiveEvidence.stat.ino === markerEvidence.stat.ino) {
     throw Error('restored marker must not be a hard link to archive');
