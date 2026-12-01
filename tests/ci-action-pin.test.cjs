@@ -33,7 +33,7 @@ const publicArtifactWorkflow = fs.readFileSync(
 );
 
 test('public review artifact workflow pins every third-party action to immutable commit IDs', () => {
-  const references = [...publicArtifactWorkflow.matchAll(/^\\s*- uses:\\s*([^\\s#]+)(?:\\s*#.*)?$/gm)]
+  const references = [...publicArtifactWorkflow.matchAll(/^\s*- uses:\s*([^\s#]+)(?:\s*#.*)?$/gm)]
     .map(match => match[1]);
   assert.deepEqual(references, [
     'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a',
@@ -44,10 +44,10 @@ test('public review artifact workflow pins every third-party action to immutable
     'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
   ]);
   for (const reference of references) {
-    assert.match(reference, /^[\\w-]+\\/[\\w-]+@[0-9a-f]{40}$/);
+    assert.match(reference, /^[\w-]+\/[\w-]+@[0-9a-f]{40}$/);
   }
-  assert.match(publicArtifactWorkflow, /persist-credentials:\\s*false/);
+  assert.match(publicArtifactWorkflow, /persist-credentials:\s*false/);
   assert.match(publicArtifactWorkflow, /Upload only public HTML and integrity manifest for review/);
   assert.match(publicArtifactWorkflow, /Download uploaded artifact by exact ID after upload completes/);
-  assert.doesNotMatch(publicArtifactWorkflow, /\\b(?:scp|sftp|rsync|ssh|ftp|wrangler|netlify deploy|vercel deploy)\\b/i);
+  assert.doesNotMatch(publicArtifactWorkflow, /\b(?:scp|sftp|rsync|ssh|ftp|wrangler|netlify deploy|vercel deploy)\b/i);
 });
