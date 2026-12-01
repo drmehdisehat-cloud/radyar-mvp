@@ -25,7 +25,7 @@ test('2026-12-01 direct Qavanin recheck records metadata without claiming a fres
 });
 
 test('the fresh metadata observation is linked from both registries but remains non-authorizing',()=>{
-  assert.equal(register.latestDirectMetadataObservationAt,'2026-12-01');
+  assert.equal(register.lastDirectMetadataObservationAt,'2026-12-01');
   assert.equal(register.latestDirectMetadataObservationFile,'docs/check-law-qavanin-direct-observation-20261201.json');
   assert.equal(record.latestDirectMetadataObservation.file,'docs/check-law-qavanin-direct-observation-20261201.json');
   assert.equal(candidate.latestDirectMetadataObservation.file,'docs/check-law-qavanin-direct-observation-20261201.json');
