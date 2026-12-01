@@ -185,3 +185,28 @@ test('owner evidence reader rejects symlinked files and oversized reports', t =>
   fs.writeFileSync(large, ' '.repeat(16 * 1024 + 1), { mode: 0o600 });
   assert.throws(() => readOwnerEvidenceFile(large), /16 KiB/);
 });
+
+test('owner evidence reader rejects hard-link aliases', t => {
+  if (process.platform === 'win32') return t.skip('POSIX hard-link and ownership checks are required');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-hardlink-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const real = path.join(dir, 'real.json');
+  const alias = path.join(dir, 'alias.json');
+  fs.writeFileSync(real, JSON.stringify(validRecord()), { mode: 0o600 });
+  fs.linkSync(real, alias);
+  assert.throws(() => readOwnerEvidenceFile(alias), /hard-link aliases/);
+});
+
+test('owner evidence reader rejects writable non-sticky parent directories', t => {
+  if (process.platform === 'win32') return t.skip('POSIX directory ownership and mode checks are required');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-parent-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'host-inspection.json');
+  fs.writeFileSync(file, JSON.stringify(validRecord()), { mode: 0o600 });
+  fs.chmodSync(dir, 0o777);
+  try {
+    assert.throws(() => readOwnerEvidenceFile(file), /parent directory must not be group or world writable/);
+  } finally {
+    fs.chmodSync(dir, 0o700);
+  }
+});
