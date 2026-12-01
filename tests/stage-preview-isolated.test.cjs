@@ -204,10 +204,16 @@ test('rejects a staging root that is an ancestor of the production document root
 
 test('rejects the Git checkout as a staging root', t => {
   const f = fixture(t);
-  assert.throws(() => stagePreviewIsolated({
-    source, stagingRoot: repoRoot, productionDocumentRoot: f.productionRoot,
-    expectedSourceBlobSha1: expectedBlob
-  }), /disjoint from Git checkout/);
+  const originalMode = fs.statSync(repoRoot).mode & 0o777;
+  fs.chmodSync(repoRoot, 0o700);
+  try {
+    assert.throws(() => stagePreviewIsolated({
+      source, stagingRoot: repoRoot, productionDocumentRoot: f.productionRoot,
+      expectedSourceBlobSha1: expectedBlob
+    }), /disjoint from Git checkout/);
+  } finally {
+    fs.chmodSync(repoRoot, originalMode);
+  }
   assert.equal(fs.existsSync(path.join(repoRoot, 'dadyar-preview', 'dadyar-preview')), false);
 });
 
