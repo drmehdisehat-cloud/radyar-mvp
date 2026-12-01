@@ -744,7 +744,7 @@ test('Dadyar mobile preview serves the exact HTTP subpath, downloads only after 
     const downloadedReport = fs.readFileSync(downloadedPath, 'utf8');
     assert.match(downloadedReport, /نام بازبین: بازبین آزمون/);
     assert.match(downloadedReport, /نتیجه بازبینی: تأیید محلی برای دریافت گزارش آزمایشی/);
-    assert.match(downloadedReport, /یادداشت بازبین: بازبینی داده ساختگی/);
+    assert.match(downloadedReport, /یادداشت بازبین: یادداشت بازبینی پس از تأیید تغییر کرد/);
     assert.match(downloadedReport, /پرسش آزاد با دامنه چک فرضی هم‌راستاست/);
     assert.doesNotMatch(downloadedReport, /پرسش آزاد چندموضوعی تشخیص داده شد/);
     assert.doesNotMatch(downloadedReport, /چک و مهریه در این مثال چه موضوعاتی هستند/);
