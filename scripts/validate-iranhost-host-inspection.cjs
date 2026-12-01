@@ -199,6 +199,9 @@ function readOwnerEvidenceFile(filePath) {
   assertSafeEvidenceAncestors(path.dirname(absolute));
   const finalPathStat = fs.lstatSync(absolute, { bigint: true });
   if (finalPathStat.isSymbolicLink()) throw Error('evidence file path must not contain symlinks');
+  // Reject FIFOs, sockets, devices, and directories before openSync: opening a
+  // read-only FIFO can block indefinitely when no writer is connected.
+  if (!finalPathStat.isFile()) throw Error('evidence file must be a regular file');
 
   const noFollow = fs.constants.O_NOFOLLOW;
   const descriptor = fs.openSync(absolute, fs.constants.O_RDONLY | noFollow);

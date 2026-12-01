@@ -1,5 +1,6 @@
 'use strict';
 const test = require('node:test');
+const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -195,6 +196,15 @@ test('owner evidence reader rejects hard-link aliases', t => {
   fs.writeFileSync(real, JSON.stringify(validRecord()), { mode: 0o600 });
   fs.linkSync(real, alias);
   assert.throws(() => readOwnerEvidenceFile(alias), /hard-link aliases/);
+});
+
+test('owner evidence reader rejects FIFOs before opening so validation cannot block', t => {
+  if (process.platform === 'win32') return t.skip('POSIX FIFO and O_NOFOLLOW checks are required');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-fifo-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const fifo = path.join(dir, 'host-inspection.fifo');
+  execFileSync('mkfifo', [fifo]);
+  assert.throws(() => readOwnerEvidenceFile(fifo), /regular file/);
 });
 
 test('owner evidence reader rejects writable non-sticky parent directories', t => {
