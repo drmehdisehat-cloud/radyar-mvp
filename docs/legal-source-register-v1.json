@@ -295,6 +295,46 @@
             "humanReviewStatus": "pending",
             "eventDateVersioningApproved": false,
             "useInLegalAnswers": false
+          },
+          "latestDirectMetadataObservationFile": "docs/check-law-qavanin-direct-observation-20261201.json",
+          "latestDirectMetadataObservation": {
+            "file": "docs/check-law-qavanin-direct-observation-20261201.json",
+            "observedAt": "2026-12-01",
+            "documentId": "11400475274213876131",
+            "metadataPageRendered": true,
+            "metadataVisibleLines": [
+              7,
+              9,
+              19,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34
+            ],
+            "originalAdoptionDateShown": "1355/04/16",
+            "originalGazetteNumberShown": "9210",
+            "originalGazettePublicationDateShown": "1355/05/19",
+            "latestStatusShown": "اصلاحي 1403/03/30",
+            "textPageRendered": false,
+            "textPageResult": "transfer-interstitial-only",
+            "imagePageRendered": true,
+            "imagePageShellOnly": true,
+            "officialGazettePdfBytesRetrieved": false,
+            "rawHttpResponseBytesCaptured": false,
+            "rawResponseSha256": null,
+            "primarySourceVerified": false,
+            "humanReviewStatus": "pending",
+            "eventDateVersioningApproved": false,
+            "useInLegalAnswers": false
           }
         },
         {
@@ -1949,6 +1989,46 @@
         "humanReviewStatus": "pending",
         "eventDateVersioningApproved": false,
         "useInLegalAnswers": false
+      },
+      "latestDirectMetadataObservationFile": "docs/check-law-qavanin-direct-observation-20261201.json",
+      "latestDirectMetadataObservation": {
+        "file": "docs/check-law-qavanin-direct-observation-20261201.json",
+        "observedAt": "2026-12-01",
+        "documentId": "11400475274213876131",
+        "metadataPageRendered": true,
+        "metadataVisibleLines": [
+          7,
+          9,
+          19,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34
+        ],
+        "originalAdoptionDateShown": "1355/04/16",
+        "originalGazetteNumberShown": "9210",
+        "originalGazettePublicationDateShown": "1355/05/19",
+        "latestStatusShown": "اصلاحي 1403/03/30",
+        "textPageRendered": false,
+        "textPageResult": "transfer-interstitial-only",
+        "imagePageRendered": true,
+        "imagePageShellOnly": true,
+        "officialGazettePdfBytesRetrieved": false,
+        "rawHttpResponseBytesCaptured": false,
+        "rawResponseSha256": null,
+        "primarySourceVerified": false,
+        "humanReviewStatus": "pending",
+        "eventDateVersioningApproved": false,
+        "useInLegalAnswers": false
       }
     },
     {
@@ -2296,5 +2376,7 @@
   "lastConsolidatedMetadataObservationAt": "2026-11-29",
   "latestConsolidatedMetadataObservationFile": "docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json",
   "last1403MetadataObservationAt": "2026-11-29",
-  "latest1403MetadataObservationFile": "docs/check-law-1403-threshold-metadata-recheck-20261129.json"
+  "latest1403MetadataObservationFile": "docs/check-law-1403-threshold-metadata-recheck-20261129.json",
+  "lastDirectMetadataObservationAt": "2026-12-01",
+  "latestDirectMetadataObservationFile": "docs/check-law-qavanin-direct-observation-20261201.json"
 }

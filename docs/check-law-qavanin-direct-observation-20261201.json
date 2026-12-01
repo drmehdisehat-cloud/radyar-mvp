@@ -1,0 +1,74 @@
+{
+  "schema": "dadyar-qavanin-direct-observation-v1",
+  "observedAt": "2026-12-01",
+  "recordId": "check-issuance-law",
+  "documentId": "11400475274213876131",
+  "sourceClass": "primary-official-qavanin-rendered-metadata-observation",
+  "directUrls": {
+    "text": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+    "metadata": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131",
+    "image": "https://qavanin.ir/Law/ImageText/?IDS=11400475274213876131"
+  },
+  "metadataPage": {
+    "attempted": true,
+    "rendered": true,
+    "visibleLines": [
+      7,
+      9,
+      19,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "instrumentTitleShown": "قانون صدور چك",
+    "originalAdoptionDateShown": "1355/04/16",
+    "adoptingAuthorityShown": "مجلس شوراي ملي-مجلس سنا",
+    "notificationNumberShown": "33206",
+    "notifyingAuthorityShown": "نخست وزير",
+    "originalGazetteNumberShown": "9210",
+    "originalGazettePublicationDateShown": "1355/05/19",
+    "originalPromulgationDateShown": "1355/05/09",
+    "originalEffectiveDateShown": "1355/06/04",
+    "latestStatusShown": "اصلاحي 1403/03/30"
+  },
+  "textPage": {
+    "attempted": true,
+    "rendered": false,
+    "result": "transfer-interstitial-only",
+    "visibleTextRetrieved": false
+  },
+  "imagePage": {
+    "attempted": true,
+    "rendered": true,
+    "visibleLines": [
+      19,
+      20,
+      21,
+      22
+    ],
+    "result": "selector-shell-only",
+    "pageImagesRetrieved": false,
+    "officialGazettePdfBytesRetrieved": false
+  },
+  "verification": {
+    "rawHttpResponseBytesCaptured": false,
+    "rawResponseSha256": null,
+    "officialGazetteIssueBytesRetrieved": false,
+    "primarySourceVerified": false,
+    "humanReviewStatus": "pending",
+    "eventDateVersioningApproved": false,
+    "useInLegalAnswers": false
+  },
+  "decision": "research-only",
+  "note": "The Attribute page exposes metadata for the original 1355 act and a latest-status label. The label does not establish the effective date or event-date version of the 1403 amendment. The TreeText route returned a transfer interstitial on this recheck; the ImageText route exposed only selectors, with no Gazette image/PDF bytes. The 2026-11-29 rendered text observation remains historical and is not a fresh text retrieval."
+}
