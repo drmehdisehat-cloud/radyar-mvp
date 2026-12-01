@@ -172,3 +172,17 @@ test('privacy scanner removes Unicode default-ignorable code points before match
   }
   assert.equal(hasSensitiveIdentifier('پرسش ساختگی درباره چک تضمینی و اجاره'), false);
 });
+
+test('Arabic-Indic, Persian and ASCII article numerals normalize consistently in multi-topic questions', () => {
+  const { classify } = classifier();
+  for (const phrase of [
+    'ماده ٥٢٢ و چک و اجاره',
+    'ماده ۵۲۲ و چک و اجاره',
+    'ماده 522 و چک و اجاره'
+  ]) {
+    const ids = Array.from(classify(phrase), item => item.id);
+    assert.ok(ids.includes('civil-procedure'), 'Article 522 hint missing for ' + phrase);
+    assert.ok(ids.includes('instruments'), 'cheque hint missing for ' + phrase);
+    assert.ok(ids.includes('property'), 'property hint missing for ' + phrase);
+  }
+});
