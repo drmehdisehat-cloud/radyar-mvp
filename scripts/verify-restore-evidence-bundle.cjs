@@ -106,6 +106,12 @@ function assertCanonicalDirectory(directory, label) {
       if ((mode & 0o1000n) !== 0n && !stickyRootParent) {
         throw new Error(componentLabel + '_special_permission_bits_forbidden');
       }
+      // The restored tree may contain the complete site backup, including
+      // private client records and database dumps. Its root must be owner-only
+      // so a 0755 directory cannot expose 0644 descendants to other accounts.
+      if (label === 'restore_target' && index === chain.length - 1 && (mode & 0o077n) !== 0n) {
+        throw new Error('restore_target_must_be_owner_only');
+      }
     }
   }
 

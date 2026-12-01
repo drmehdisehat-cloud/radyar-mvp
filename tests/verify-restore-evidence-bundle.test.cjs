@@ -41,7 +41,7 @@ function makeFixture(t) {
   };
   const restoreRoot = path.join(directory, 'isolated-restore');
   const productionRoot = path.join(directory, 'production', 'public_html');
-  fs.mkdirSync(restoreRoot, { recursive: true });
+  fs.mkdirSync(restoreRoot, { mode: 0o700 });
   fs.mkdirSync(productionRoot, { recursive: true });
   const paths = {
     archive: path.join(directory, 'archive.evidence'),
@@ -109,6 +109,14 @@ test('all four external evidence files match the manifest without claiming resto
   assert.equal(result.signer_identity_verified, false);
   assert.equal(result.deployment_authorized, false);
 });
+
+test('rejects a group/world-readable restore root because it can expose restored client files', t => {
+  const fixture = makeFixture(t);
+  fs.chmodSync(fixture.restoreRoot, 0o755);
+  assert.throws(() => verify(fixture), /restore_target_must_be_owner_only/);
+  assert.equal(fixture.manifest.restore_target_realpath, fixture.restoreRoot);
+});
+
 
 for (const [label, field] of [
   ['archive', 'archive_sha256'],
