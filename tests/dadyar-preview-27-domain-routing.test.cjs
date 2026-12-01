@@ -26,11 +26,11 @@ function classifier() {
   };
   const sandbox = { document, URL: {}, Blob: class {}, setTimeout() {} };
   vm.runInNewContext(
-    script + '\nglobalThis.__classifyQuestion = classifyQuestion; globalThis.__isChequeScopeMatch = isChequeScopeMatch; globalThis.__topicHintCount = topicHints.length; globalThis.__hasSensitiveIdentifier = hasSensitiveIdentifier;',
+    script + '\nglobalThis.__classifyQuestion = classifyQuestion; globalThis.__isChequeScopeMatch = isChequeScopeMatch; globalThis.__topicHintCount = topicHints.length; globalThis.__hasSensitiveIdentifier = hasSensitiveIdentifier; globalThis.__normalizeTopicText = normalizeTopicText;',
     sandbox,
     { timeout: 1000 }
   );
-  return { classify: sandbox.__classifyQuestion, isChequeScopeMatch: sandbox.__isChequeScopeMatch, hasSensitiveIdentifier: sandbox.__hasSensitiveIdentifier, count: sandbox.__topicHintCount };
+  return { classify: sandbox.__classifyQuestion, isChequeScopeMatch: sandbox.__isChequeScopeMatch, hasSensitiveIdentifier: sandbox.__hasSensitiveIdentifier, normalize: sandbox.__normalizeTopicText, count: sandbox.__topicHintCount };
 }
 
 test('free-text router loads all 27 internal legal-domain hints without a topic menu', () => {
@@ -185,4 +185,11 @@ test('Arabic-Indic, Persian and ASCII article numerals normalize consistently in
     assert.ok(ids.includes('instruments'), 'cheque hint missing for ' + phrase);
     assert.ok(ids.includes('property'), 'property hint missing for ' + phrase);
   }
+});
+
+test('all Persian and Arabic-Indic digits normalize to the same ASCII sequence', () => {
+  const { normalize } = classifier();
+  const ascii = '0123456789';
+  assert.equal(normalize('۰۱۲۳۴۵۶۷۸۹'), ascii);
+  assert.equal(normalize('٠١٢٣٤٥٦٧٨٩'), ascii);
 });
