@@ -14,14 +14,53 @@ function fixture(t, prefix = 'dadyar-restore-') {
   const restoredRoot = path.join(dir, 'restored');
   const archive = path.join(dir, 'backup.tar.gz');
   fs.mkdirSync(productionDocumentRoot);
-  fs.mkdirSync(restoredRoot);
-  fs.writeFileSync(archive, 'synthetic archive fixture');
+  fs.mkdirSync(restoredRoot, { mode: 0o700 });
+  fs.chmodSync(restoredRoot, 0o700);
+  fs.writeFileSync(archive, 'synthetic archive fixture', { mode: 0o600 });
+  fs.chmodSync(archive, 0o600);
   const marker = path.join(restoredRoot, 'index.html');
   fs.writeFileSync(marker, 'synthetic restored marker');
   return { dir, archive, restoredRoot, productionDocumentRoot, marker,
     args: { archive, restoredRoot, productionDocumentRoot, marker: 'index.html',
       expectedArchiveSha256: sha(archive), expectedMarkerSha256: sha(marker) } };
 }
+test('rejects a group/world-readable backup archive even when its hash matches', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.archive, 0o644);
+  assert.throws(() => assertRestoreEvidence(f.args),
+    /archive must not be accessible by group or other users/);
+});
+test('rejects a group/world-accessible restored root even when marker hash matches', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.restoredRoot, 0o755);
+  assert.throws(() => assertRestoreEvidence(f.args),
+    /restored root must not be accessible by group or other users/);
+});
+test('rejects an archive without owner-read permission before opening it', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.archive, 0o200);
+  assert.throws(() => assertRestoreEvidence(f.args),
+    /archive must grant required owner permissions/);
+});
+test('rejects a restored marker without owner-read permission before opening it', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.marker, 0o200);
+  assert.throws(() => assertRestoreEvidence(f.args),
+    /restored marker must be owner-readable/);
+});
+test('rejects a group/world-writable restored marker', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.marker, 0o666);
+  assert.throws(() => assertRestoreEvidence(f.args),
+    /restored marker must not be writable by group or other users/);
+});
+test('allows a web-readable marker when the restore root remains private', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.marker, 0o644);
+  const evidence = assertRestoreEvidence(f.args);
+  assert.equal(evidence.restore_proven, false);
+  assert.equal(evidence.restored_marker_sha256, sha(f.marker));
+});
 test('integrity evidence remains explicitly insufficient for release', t => {
   const f = fixture(t);
   assert.throws(() => assertRestoreEvidence({ ...f.args, expectedMarkerSha256: '0'.repeat(64) }), /restored marker SHA-256 mismatch/);
@@ -77,7 +116,8 @@ test('rejects archive stored within purported independent restore tree', t => {
 test('rejects a restore root placed inside the production document root', t => {
   const f = fixture(t, 'dadyar-restore-webroot-');
   const nestedRoot = path.join(f.productionDocumentRoot, 'restore');
-  fs.mkdirSync(nestedRoot);
+  fs.mkdirSync(nestedRoot, { mode: 0o700 });
+  fs.chmodSync(nestedRoot, 0o700);
   fs.writeFileSync(path.join(nestedRoot, 'index.html'), 'synthetic restored marker');
   assert.throws(() => assertRestoreEvidence({ ...f.args, restoredRoot: nestedRoot,
     expectedMarkerSha256: sha(path.join(nestedRoot, 'index.html')) }), /restored root must be outside production document root/);
