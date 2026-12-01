@@ -33,7 +33,7 @@ const publicArtifactWorkflow = fs.readFileSync(
 );
 
 test('public review artifact workflow pins every third-party action to immutable commit IDs', () => {
-  const references = [...publicArtifactWorkflow.matchAll(/^\s*- uses:\s*([^\s#]+)(?:\s*#.*)?$/gm)]
+  const references = [...publicArtifactWorkflow.matchAll(/^\s*uses:\s*([^\s#]+)(?:\s*#.*)?$/gm)]
     .map(match => match[1]);
   assert.deepEqual(references, [
     'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a',
