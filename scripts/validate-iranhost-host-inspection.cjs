@@ -272,6 +272,20 @@ function assertNoDuplicateJsonObjectKeys(text) {
   if (index !== text.length) fail();
 }
 
+function readBoundedDescriptor(descriptor, maximumBytes) {
+  // A pre-read fstat size check is not a byte limit: a concurrently growing
+  // file could otherwise make readFileSync allocate beyond the 16 KiB budget.
+  // Read at most one byte beyond the limit, then fail closed.
+  const buffer = Buffer.allocUnsafe(maximumBytes + 1);
+  let total = 0;
+  while (total < buffer.length) {
+    const bytesRead = fs.readSync(descriptor, buffer, total, buffer.length - total, null);
+    if (bytesRead === 0) return buffer.subarray(0, total);
+    total += bytesRead;
+  }
+  throw Error('evidence file exceeds 16 KiB');
+}
+
 function readOwnerEvidenceFile(filePath) {
   assertPosixEvidenceRuntime();
   if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) throw Error('evidence file must be an absolute path');
@@ -305,7 +319,7 @@ function readOwnerEvidenceFile(filePath) {
       throw Error('evidence file path changed before read');
     }
 
-    const recordBytes = fs.readFileSync(descriptor);
+    const recordBytes = readBoundedDescriptor(descriptor, 16 * 1024);
     let recordText;
     try {
       recordText = new TextDecoder('utf-8', { fatal: true }).decode(recordBytes);
