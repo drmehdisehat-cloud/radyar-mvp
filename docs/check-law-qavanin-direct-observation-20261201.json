@@ -1,0 +1,57 @@
+{
+  "schema": "dadyar-official-portal-observation-v1",
+  "observedAt": "2026-12-01",
+  "observationMethod": "web-rendered-direct-page",
+  "sourceClass": "primary-official-qavanin-page-observation",
+  "documentId": "11400475274213876131",
+  "titleShown": "قانون صدور چك",
+  "directUrls": {
+    "text": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+    "metadata": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131"
+  },
+  "textPage": {
+    "rendered": true,
+    "visibleLineRange": [
+      7,
+      159
+    ],
+    "originalAdoptionDateShown": "1355/04/16",
+    "amendmentLabelsShown": [
+      "الحاقي 11/08/1372",
+      "اصلاحي 02/06/1382",
+      "اصلاحي 13/08/1397",
+      "اصلاحي 29/01/1400",
+      "اصلاحي 30/03/1403"
+    ],
+    "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+    "rawHttpResponseBytesCaptured": false,
+    "rawResponseSha256": null
+  },
+  "metadataPage": {
+    "rendered": true,
+    "visibleLineRange": [
+      7,
+      34
+    ],
+    "adoptingAuthorityShown": "مجلس شوراي ملي-مجلس سنا",
+    "notificationNumberShown": "33206",
+    "officialGazetteNumberShown": "9210",
+    "originalGazettePublicationDateShown": "1355/05/19",
+    "promulgationDateShown": "1355/05/09",
+    "originalEffectiveDateShown": "1355/06/04",
+    "latestStatusShown": "اصلاحي 1403/03/30",
+    "rawHttpResponseBytesCaptured": false,
+    "rawResponseSha256": null
+  },
+  "evidence": {
+    "originalGazetteIssueBytesRetrieved": false,
+    "amendment1403GazetteIssueBytesRetrieved": false,
+    "amendmentEffectiveDatesVerified": false,
+    "currentConsolidatedTextVerified": false,
+    "primarySourceVerified": false,
+    "eventDateVersioningApproved": false,
+    "humanReviewStatus": "pending",
+    "useInLegalAnswers": false
+  },
+  "limitation": "Only the official portal's rendered text and metadata pages were observed. Raw HTTP response bytes, reproducible SHA-256 digests, the original Gazette issue bytes, the Gazette issue for the 1403 amendment, and independent legal review were not obtained. The original 1355 Gazette metadata does not establish the effective date or publication details of the 1403 amendment."
+}

@@ -1949,6 +1949,34 @@
         "humanReviewStatus": "pending",
         "eventDateVersioningApproved": false,
         "useInLegalAnswers": false
+      },
+      "latestDirectPageRecheckFile": "docs/check-law-qavanin-direct-observation-20261201.json",
+      "latestDirectPageRecheck": {
+        "observedAt": "2026-12-01",
+        "observationMethod": "web-rendered-direct-page",
+        "textPageRendered": true,
+        "textVisibleLineRange": [
+          7,
+          159
+        ],
+        "metadataPageRendered": true,
+        "metadataVisibleLineRange": [
+          7,
+          34
+        ],
+        "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+        "officialGazetteNumberShown": "9210",
+        "originalGazettePublicationDateShown": "1355/05/19",
+        "originalEffectiveDateShown": "1355/06/04",
+        "latestStatusShown": "اصلاحي 1403/03/30",
+        "rawHttpResponseBytesCaptured": false,
+        "rawResponseSha256": null,
+        "amendment1403GazetteIssueBytesRetrieved": false,
+        "amendmentEffectiveDatesVerified": false,
+        "primarySourceVerified": false,
+        "humanReviewStatus": "pending",
+        "eventDateVersioningApproved": false,
+        "useInLegalAnswers": false
       }
     },
     {
