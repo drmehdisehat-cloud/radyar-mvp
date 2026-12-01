@@ -75,7 +75,7 @@ node scripts/stage-preview-isolated.cjs \
   EXPECTED_REVIEWED_GIT_BLOB_SHA1
 ```
 
-- ریشه staging باید از قبل موجود، canonical، بدون symlink و غیرقابل‌نوشتن برای group/other باشد.
+- ریشه staging باید از قبل موجود، canonical، بدون symlink و دقیقاً مالک‌محور با مجوز `0700` باشد؛ هرگونه مجوز خواندن، نوشتن یا اجرا برای group/other نیز رد می‌شود.
 - مالکیت ریشه staging باید متعلق به همان UID کاربر سرویس اجراکننده باشد؛ اگر مالکیت قابل احراز نیست یا با UID سرویس متفاوت است، ابزار کپی باید fail-closed متوقف شود.
 - ریشه staging باید در هر دو جهت از Document Root تولید و Git checkout جدا باشد.
 - فرمان فقط یک مسیر جدید `dadyar-preview/index.html` می‌سازد؛ اگر پوشه از قبل وجود داشته باشد، هیچ فایلی را جایگزین نمی‌کند.

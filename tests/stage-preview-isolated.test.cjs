@@ -32,6 +32,12 @@ function fixture(t) {
 test('requires the isolated staging root to be owned by the current service user', () => {
   const uid = typeof process.getuid === 'function' ? process.getuid() : 1000;
   assert.doesNotThrow(() => assertPrivateOwnedDirectory({ mode: 0o40700, uid }, 'staging root', uid));
+  for (const mode of [0o40750, 0o40755, 0o40710, 0o40701]) {
+    assert.throws(
+      () => assertPrivateOwnedDirectory({ mode, uid }, 'staging root', uid),
+      /must be owner-only with mode 0700/
+    );
+  }
   assert.throws(
     () => assertPrivateOwnedDirectory({ mode: 0o40700, uid: uid + 1 }, 'staging root', uid),
     /owned by the current service user/
@@ -62,7 +68,17 @@ test('rejects group- or world-writable staging roots before creating preview fil
   assert.throws(() => stagePreviewIsolated({
     source, stagingRoot: f.stagingRoot, productionDocumentRoot: f.productionRoot,
     expectedSourceBlobSha1: expectedBlob
-  }), /must not be group- or world-writable/);
+  }), /must be owner-only with mode 0700/);
+  assert.equal(fs.existsSync(path.join(f.stagingRoot, 'dadyar-preview')), false);
+});
+
+test('rejects group/world-readable staging roots before creating preview files', t => {
+  const f = fixture(t);
+  fs.chmodSync(f.stagingRoot, 0o755);
+  assert.throws(() => stagePreviewIsolated({
+    source, stagingRoot: f.stagingRoot, productionDocumentRoot: f.productionRoot,
+    expectedSourceBlobSha1: expectedBlob
+  }), /must be owner-only with mode 0700/);
   assert.equal(fs.existsSync(path.join(f.stagingRoot, 'dadyar-preview')), false);
 });
 
@@ -232,7 +248,7 @@ test('rechecks staging-root ownership and permissions after copying', t => {
     const entries = originalReadDir.call(this, target, ...args);
     if (!injected && typeof target === 'string' && path.resolve(target) === destinationDirectory) {
       injected = true;
-      fs.chmodSync(f.stagingRoot, 0o777);
+      fs.chmodSync(f.stagingRoot, 0o755);
     }
     return entries;
   };
@@ -240,13 +256,13 @@ test('rechecks staging-root ownership and permissions after copying', t => {
     assert.throws(() => stagePreviewIsolated({
       source, stagingRoot: f.stagingRoot, productionDocumentRoot: f.productionRoot,
       expectedSourceBlobSha1: expectedBlob
-    }), /isolated staging root must not be group- or world-writable during staging/);
+    }), /isolated staging root must remain owner-only with mode 0700 during staging/);
   } finally {
     fs.readdirSync = originalReadDir;
   }
   assert.equal(injected, true);
   assert.equal(fs.existsSync(destinationDirectory), false, 'the invocation-owned preview folder should be rolled back');
-  assert.equal(fs.statSync(f.stagingRoot).mode & 0o777, 0o777, 'the external permission change must not be silently undone');
+  assert.equal(fs.statSync(f.stagingRoot).mode & 0o777, 0o755, 'the external permission change must not be silently undone');
   assert.equal(fs.readFileSync(path.join(f.productionRoot, 'keep.txt'), 'utf8'), 'production sentinel');
 });
 

@@ -44,8 +44,8 @@ function assertPrivateOwnedDirectory(stat, label, expectedUid = (typeof process.
   if ((stat.mode & 0o7000) !== 0) {
     fail(label + ' must not have setuid, setgid, or sticky bits');
   }
-  if ((stat.mode & 0o022) !== 0) {
-    fail(label + ' must not be group- or world-writable');
+  if ((stat.mode & 0o777) !== 0o700) {
+    fail(label + ' must be owner-only with mode 0700');
   }
   if (!Number.isInteger(expectedUid) || !Number.isInteger(stat.uid)) {
     fail(label + ' ownership could not be verified');
@@ -103,8 +103,8 @@ function assertDirectoryIdentity(target, label, expectedIdentity, requirePrivate
     if ((current.mode & 0o7000n) !== 0n) {
       fail(label + ' must not have special permission bits during staging');
     }
-    if ((current.mode & 0o022n) !== 0n) {
-      fail(label + ' must not be group- or world-writable during staging');
+    if ((current.mode & 0o777n) !== 0o700n) {
+      fail(label + ' must remain owner-only with mode 0700 during staging');
     }
     const expectedUid = typeof process.getuid === 'function' ? process.getuid() : null;
     if (!Number.isInteger(expectedUid) || current.uid !== BigInt(expectedUid)) {
