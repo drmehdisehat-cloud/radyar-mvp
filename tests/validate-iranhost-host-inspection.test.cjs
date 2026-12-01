@@ -174,6 +174,34 @@ test('owner evidence reader accepts only a small owner-private regular file outs
   }
 });
 
+
+test('owner evidence reader rejects duplicate JSON keys, including escaped aliases', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-duplicates-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'host-inspection.json');
+  const valid = JSON.stringify(validRecord());
+  const duplicateTopLevel = valid.replace(
+    '"provider":"iranhost"',
+    '"provider":"iranhost","provider":"other-host"'
+  );
+  const duplicateEscapedNested = valid.replace(
+    '"tls_valid":true',
+    '"tls_valid":true,"tls_\\u0076alid":true'
+  );
+  for (const raw of [duplicateTopLevel, duplicateEscapedNested]) {
+    fs.writeFileSync(file, raw, { mode: 0o600 });
+    assert.throws(() => readOwnerEvidenceFile(file), /duplicate object key/);
+  }
+});
+
+test('owner evidence reader rejects invalid UTF-8 instead of silently replacing bytes', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-utf8-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'host-inspection.json');
+  fs.writeFileSync(file, Buffer.from([0x7b, 0x22, 0x61, 0x22, 0x3a, 0xff, 0x7d]), { mode: 0o600 });
+  assert.throws(() => readOwnerEvidenceFile(file), /valid UTF-8 JSON/);
+});
+
 test('owner evidence reader rejects symlinked files and oversized reports', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-link-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
