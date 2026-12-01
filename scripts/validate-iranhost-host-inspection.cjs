@@ -167,6 +167,7 @@ function assertSafeEvidenceAncestors(target) {
   let current = parsed.root;
   const components = absolute.slice(parsed.root.length).split(path.sep).filter(Boolean);
   const serviceUid = BigInt(process.geteuid());
+  const snapshots = [];
   for (const component of components) {
     current = path.join(current, component);
     const stat = fs.lstatSync(current, { bigint: true });
@@ -181,8 +182,28 @@ function assertSafeEvidenceAncestors(target) {
     if ((mode & 0o6000n) !== 0n) {
       throw Error('evidence parent directory must not have setuid or setgid bits');
     }
-    if ((mode & 0o022n) !== 0n && !(rootOwned && (mode & 0o1000n) !== 0n)) {
+    const sharedStickyParent = rootOwned && (mode & 0o1000n) !== 0n && (mode & 0o022n) !== 0n;
+    if ((mode & 0o022n) !== 0n && !sharedStickyParent) {
       throw Error('evidence parent directory must not be group or world writable');
+    }
+    snapshots.push({ path: current, stat, sharedStickyParent });
+  }
+  return snapshots;
+}
+function assertEvidenceAncestorsUnchanged(snapshots) {
+  for (const entry of snapshots) {
+    const current = fs.lstatSync(entry.path, { bigint: true });
+    const sameIdentity = current.dev === entry.stat.dev &&
+      current.ino === entry.stat.ino &&
+      current.mode === entry.stat.mode &&
+      current.uid === entry.stat.uid &&
+      current.gid === entry.stat.gid;
+    const unchanged = entry.sharedStickyParent
+      ? sameIdentity
+      : sameEvidenceSnapshot(entry.stat, current);
+    if (current.isSymbolicLink() || !current.isDirectory() ||
+        !unchanged || fs.realpathSync(entry.path) !== entry.path) {
+      throw Error('evidence parent path changed while being read');
     }
   }
 }
@@ -292,7 +313,7 @@ function readOwnerEvidenceFile(filePath) {
   const absolute = path.resolve(filePath);
   if (absolute !== filePath) throw Error('evidence file path must be canonical');
   if (!isOutsideCheckout(absolute)) throw Error('evidence file must be outside the Git checkout');
-  assertSafeEvidenceAncestors(path.dirname(absolute));
+  const ancestorSnapshots = assertSafeEvidenceAncestors(path.dirname(absolute));
   const finalPathStat = fs.lstatSync(absolute, { bigint: true });
   if (finalPathStat.isSymbolicLink()) throw Error('evidence file path must not contain symlinks');
   // Reject FIFOs, sockets, devices, and directories before openSync: opening a
@@ -334,6 +355,10 @@ function readOwnerEvidenceFile(filePath) {
         fs.realpathSync(absolute) !== absolute) {
       throw Error('evidence file changed while being read');
     }
+    // Recheck every trusted parent after reading. A parent can be renamed out
+    // and restored while the open descriptor remains valid; file-only snapshots
+    // would miss that path substitution if the original file reappears.
+    assertEvidenceAncestorsUnchanged(ancestorSnapshots);
     return JSON.parse(recordText);
   } finally {
     fs.closeSync(descriptor);
