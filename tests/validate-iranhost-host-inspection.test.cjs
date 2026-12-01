@@ -221,6 +221,42 @@ test('owner evidence reader bounds bytes read if the file grows after initial st
   }
 });
 
+test('owner evidence reader rejects a parent directory replaced and restored during the descriptor read', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-parent-race-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const parent = path.join(root, 'evidence');
+  const moved = path.join(root, 'evidence-original');
+  fs.mkdirSync(parent, { mode: 0o700 });
+  const file = path.join(parent, 'host-inspection.json');
+  fs.writeFileSync(file, JSON.stringify(validRecord()), { mode: 0o600 });
+
+  const originalReadSync = fs.readSync;
+  let replaced = false;
+  fs.readSync = function(fd, buffer, offset, length, position) {
+    if (!replaced) {
+      replaced = true;
+      // The open descriptor continues to reference the original file while
+      // the pathname is temporarily rebound to a different directory/file.
+      fs.renameSync(parent, moved);
+      fs.mkdirSync(parent, { mode: 0o700 });
+      fs.writeFileSync(path.join(parent, 'host-inspection.json'),
+        JSON.stringify(validRecord()), { mode: 0o600 });
+      fs.rmSync(parent, { recursive: true, force: true });
+      fs.renameSync(moved, parent);
+    }
+    return originalReadSync.call(fs, fd, buffer, offset, length, position);
+  };
+  try {
+    assert.throws(
+      () => readOwnerEvidenceFile(file),
+      /evidence parent path changed while being read/
+    );
+    assert.equal(replaced, true);
+  } finally {
+    fs.readSync = originalReadSync;
+  }
+});
+
 test('owner evidence reader rejects invalid UTF-8 instead of silently replacing bytes', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-utf8-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
