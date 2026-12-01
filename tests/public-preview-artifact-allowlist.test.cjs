@@ -14,21 +14,21 @@ function namedStep(name) {
   const marker = '- name: ' + name;
   const start = workflow.indexOf(marker);
   assert.notEqual(start, -1, 'missing workflow step: ' + name);
-  const next = workflow.indexOf('\\n      - name:', start + marker.length);
+  const next = workflow.indexOf('\n      - name:', start + marker.length);
   return workflow.slice(start, next === -1 ? workflow.length : next);
 }
 
 test('public preview upload is an exact two-file allowlist, never the private handoff directory', () => {
   const step = namedStep('Upload only public HTML and integrity manifest for review (not deployment)');
-  const lines = step.split('\\n');
-  const pathIndex = lines.findIndex(line => /^\\s*path:\\s*\\|\\s*$/.test(line));
+  const lines = step.split('\n');
+  const pathIndex = lines.findIndex(line => /^\s*path:\s*\|\s*$/.test(line));
   assert.notEqual(pathIndex, -1, 'artifact upload must declare a literal multiline path allowlist');
-  const pathIndent = lines[pathIndex].match(/^[ \\t]*/)[0].length;
+  const pathIndent = lines[pathIndex].match(/^[ \t]*/)[0].length;
   const paths = [];
   for (let i = pathIndex + 1; i < lines.length; i++) {
     const line = lines[i];
     if (!line.trim()) continue;
-    const indent = line.match(/^[ \\t]*/)[0].length;
+    const indent = line.match(/^[ \t]*/)[0].length;
     if (indent <= pathIndent) break;
     paths.push(line.trim());
   }
@@ -36,13 +36,12 @@ test('public preview upload is an exact two-file allowlist, never the private ha
     '${{ runner.temp }}/dadyar-preview-handoff/public/index.html',
     '${{ runner.temp }}/dadyar-preview-handoff/public/INTEGRITY.json'
   ]);
-  assert.ok(paths.every(value => !/handoff\\//.test(value.replace('/public/', '/'))),
-    'operator-only handoff files must never be uploaded');
-  assert.match(step, /^\\s*uses:\\s*[^@\\s]+@[a-f0-9]{40}(?:\\s|$)/m,
+  assert.ok(paths.every(value => value.includes('/public/') && !value.includes('/handoff/')));
+  assert.match(step, /^\s*uses:\s*[^@\s]+@[a-f0-9]{40}(?:\s|$)/m,
     'upload action must be pinned to an immutable commit');
-  assert.match(step, /if-no-files-found:\\s*error/);
-  assert.match(step, /retention-days:\\s*7/);
-  assert.match(step, /name:\\s*dadyar-public-preview-review-\\$\\{\\{\\s*github\\.sha\\s*\\}\\}/);
+  assert.match(step, /if-no-files-found:\s*error/);
+  assert.match(step, /retention-days:\s*7/);
+  assert.match(step, /name:\s*dadyar-public-preview-review-\$\{\{\s*github\.sha\s*\}\}/);
 });
 
 test('public artifact is built only after contract, browser, integrity and local-subpath checks', () => {
@@ -62,21 +61,21 @@ test('public artifact is built only after contract, browser, integrity and local
 });
 
 test('artifact round-trip re-downloads by exact artifact ID and verifies the two-file payload', () => {
-  const start = workflow.indexOf('\\n  roundtrip-verify:');
+  const start = workflow.indexOf('\n  roundtrip-verify:');
   assert.notEqual(start, -1, 'round-trip job must exist');
   const roundtrip = workflow.slice(start);
-  assert.match(roundtrip, /if:\\s*github\\.event_name == 'push'/);
-  assert.match(roundtrip, /needs:\\s*build-public-preview/);
-  assert.match(roundtrip, /artifact-ids:\\s*\\$\\{\\{\\s*needs\\.build-public-preview\\.outputs\\.artifact-id\\s*\\}\\}/);
-  assert.match(roundtrip, /verify-public-preview-roundtrip\\.cjs/);
-  assert.match(roundtrip, /verify-public-preview-artifact\\.cjs/);
-  assert.match(roundtrip, /EXPECTED_COMMIT:\\s*\\$\\{\\{\\s*github\\.sha\\s*\\}\\}/);
+  assert.match(roundtrip, /if:\s*github\.event_name == 'push'/);
+  assert.match(roundtrip, /needs:\s*build-public-preview/);
+  assert.match(roundtrip, /artifact-ids:\s*\$\{\{\s*needs\.build-public-preview\.outputs\.artifact-id\s*\}\}/);
+  assert.match(roundtrip, /verify-public-preview-roundtrip\.cjs/);
+  assert.match(roundtrip, /verify-public-preview-artifact\.cjs/);
+  assert.match(roundtrip, /EXPECTED_COMMIT:\s*\$\{\{\s*github\.sha\s*\}\}/);
 });
 
 test('public artifact workflow remains read-only and has no host deployment or secret injection', () => {
-  assert.match(workflow, /^permissions:\\s*\\n\\s*contents:\\s*read\\s*\\n\\s*checks:\\s*read\\s*\\n\\s*actions:\\s*read/m);
-  assert.doesNotMatch(workflow, /^\\s*(?:contents|checks|actions|id-token|packages):\\s*write\\s*$/m);
-  assert.doesNotMatch(workflow, /\\$\\{\\{\\s*secrets\\./);
-  assert.doesNotMatch(workflow, /^\\s*(?:deploy|environment|workflow_dispatch):/m);
-  assert.doesNotMatch(workflow, /(?:\\brsync\\b|\\bscp\\b|\\bssh\\s+|mehdisehat\\.ir)/i);
+  assert.match(workflow, /^permissions:\s*\n\s*contents:\s*read\s*\n\s*checks:\s*read\s*\n\s*actions:\s*read/m);
+  assert.doesNotMatch(workflow, /^\s*(?:contents|checks|actions|id-token|packages):\s*write\s*$/m);
+  assert.doesNotMatch(workflow, /\$\{\{\s*secrets\./);
+  assert.doesNotMatch(workflow, /^\s*(?:deploy|environment|workflow_dispatch):/m);
+  assert.doesNotMatch(workflow, /(?:\brsync\b|\bscp\b|\bssh\s+|mehdisehat\.ir)/i);
 });
