@@ -101,7 +101,7 @@ function assertDirectorySnapshotsUnchanged(snapshots) {
     assert.ok(!current.isSymbolicLink() && current.isDirectory() &&
       current.dev === snapshot.dev && current.ino === snapshot.ino &&
       current.uid === snapshot.uid && current.mode === snapshot.mode &&
-      current.nlink === snapshot.nlink &&
+      (snapshot.sharedSticky || current.nlink === snapshot.nlink) &&
       (snapshot.sharedSticky ||
         (current.mtimeNs === snapshot.mtimeNs && current.ctimeNs === snapshot.ctimeNs)) &&
       fs.realpathSync(snapshot.path) === snapshot.path,
