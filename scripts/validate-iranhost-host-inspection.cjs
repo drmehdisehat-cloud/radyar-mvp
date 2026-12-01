@@ -197,6 +197,8 @@ function readOwnerEvidenceFile(filePath) {
   if (absolute !== filePath) throw Error('evidence file path must be canonical');
   if (!isOutsideCheckout(absolute)) throw Error('evidence file must be outside the Git checkout');
   assertSafeEvidenceAncestors(path.dirname(absolute));
+  const finalPathStat = fs.lstatSync(absolute, { bigint: true });
+  if (finalPathStat.isSymbolicLink()) throw Error('evidence file path must not contain symlinks');
 
   const noFollow = fs.constants.O_NOFOLLOW;
   const descriptor = fs.openSync(absolute, fs.constants.O_RDONLY | noFollow);
