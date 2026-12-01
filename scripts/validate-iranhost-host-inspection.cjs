@@ -5,6 +5,7 @@
 // or authorize deployment.
 const fs = require('node:fs');
 const path = require('node:path');
+const { TextDecoder } = require('node:util');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const TOP_LEVEL_KEYS = [
@@ -190,6 +191,86 @@ function sameEvidenceSnapshot(a, b) {
     a.uid === b.uid && a.gid === b.gid && a.size === b.size &&
     a.nlink === b.nlink && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
 }
+
+function assertNoDuplicateJsonObjectKeys(text) {
+  let index = 0;
+  const fail = message => { throw Error(message || 'evidence JSON is malformed'); };
+  const skipWhitespace = () => {
+    while (index < text.length && /[\\t\\n\\r ]/.test(text[index])) index += 1;
+  };
+  function parseString() {
+    const start = index;
+    if (text[index] !== '"') fail();
+    index += 1;
+    while (index < text.length) {
+      const code = text.charCodeAt(index);
+      if (code === 0x22) {
+        index += 1;
+        try { return JSON.parse(text.slice(start, index)); }
+        catch { fail(); }
+      }
+      if (code === 0x5c) {
+        index += 2;
+        continue;
+      }
+      if (code < 0x20) fail();
+      index += 1;
+    }
+    fail();
+  }
+  function parseValue(depth) {
+    if (depth > 64) fail('evidence JSON nesting exceeds 64 levels');
+    skipWhitespace();
+    const current = text[index];
+    if (current === '{') return parseObject(depth + 1);
+    if (current === '[') return parseArray(depth + 1);
+    if (current === '"') { parseString(); return; }
+    const start = index;
+    while (index < text.length && !/[\\t\\n\\r ,\\]}]/.test(text[index])) index += 1;
+    if (start === index) fail();
+    try { JSON.parse(text.slice(start, index)); }
+    catch { fail(); }
+  }
+  function parseObject(depth) {
+    index += 1;
+    skipWhitespace();
+    if (text[index] === '}') { index += 1; return; }
+    const keys = new Set();
+    while (index < text.length) {
+      skipWhitespace();
+      const key = parseString();
+      if (keys.has(key)) fail('evidence JSON contains a duplicate object key');
+      keys.add(key);
+      skipWhitespace();
+      if (text[index] !== ':') fail();
+      index += 1;
+      parseValue(depth);
+      skipWhitespace();
+      if (text[index] === ',') { index += 1; continue; }
+      if (text[index] === '}') { index += 1; return; }
+      fail();
+    }
+    fail();
+  }
+  function parseArray(depth) {
+    index += 1;
+    skipWhitespace();
+    if (text[index] === ']') { index += 1; return; }
+    while (index < text.length) {
+      parseValue(depth);
+      skipWhitespace();
+      if (text[index] === ',') { index += 1; continue; }
+      if (text[index] === ']') { index += 1; return; }
+      fail();
+    }
+    fail();
+  }
+  skipWhitespace();
+  parseValue(0);
+  skipWhitespace();
+  if (index !== text.length) fail();
+}
+
 function readOwnerEvidenceFile(filePath) {
   assertPosixEvidenceRuntime();
   if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) throw Error('evidence file must be an absolute path');
@@ -223,7 +304,14 @@ function readOwnerEvidenceFile(filePath) {
       throw Error('evidence file path changed before read');
     }
 
-    const recordText = fs.readFileSync(descriptor, 'utf8');
+    const recordBytes = fs.readFileSync(descriptor);
+    let recordText;
+    try {
+      recordText = new TextDecoder('utf-8', { fatal: true }).decode(recordBytes);
+    } catch {
+      throw Error('evidence file must contain valid UTF-8 JSON');
+    }
+    assertNoDuplicateJsonObjectKeys(recordText);
     const after = fs.fstatSync(descriptor, { bigint: true });
     const pathAfter = fs.lstatSync(absolute, { bigint: true });
     if (!sameEvidenceSnapshot(before, after) ||
