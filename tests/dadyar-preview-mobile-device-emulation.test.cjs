@@ -651,7 +651,7 @@ test('Dadyar mobile preview serves the exact HTTP subpath, downloads only after 
       '  document.getElementById("record-review").click();',
       '  const freshReviewAfterEditEnabled = !download.disabled && reviewRecord?.note === "یادداشت بازبینی پس از تأیید تغییر کرد";',
       '  download.click();',
-      '  const disabledAfterExport = download.disabled;'
+      '  const disabledAfterExport = download.disabled;',
       '  const sensitiveRawQuestion = "چک فرضی با شماره تماس 09123456789";',
       '  question.value = sensitiveRawQuestion;',
       '  question.dispatchEvent(new Event("input", { bubbles: true }));',
