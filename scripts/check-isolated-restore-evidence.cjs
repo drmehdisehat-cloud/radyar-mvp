@@ -30,6 +30,76 @@ function canonicalPath(target, label) {
   if (real !== absolute) throw Error(label + ' path must be canonical and contain no symlink aliases');
   return real;
 }
+function snapshotTrustedDirectoryChain(target, label) {
+  if (typeof target !== 'string' || !path.isAbsolute(target) || path.resolve(target) !== target) {
+    throw Error(label + ' directory path must be absolute and canonical');
+  }
+  const parsed = path.parse(target);
+  const components = path.relative(parsed.root, target).split(path.sep).filter(Boolean);
+  const chain = [parsed.root];
+  let current = parsed.root;
+  for (const part of components) {
+    current = path.join(current, part);
+    chain.push(current);
+  }
+  const snapshots = [];
+  for (let index = 0; index < chain.length; index++) {
+    const directory = chain[index];
+    const stat = fs.lstatSync(directory, { bigint: true });
+    if (stat.isSymbolicLink() || !stat.isDirectory() || fs.realpathSync(directory) !== directory) {
+      throw Error(label + ' directory ancestry must contain only canonical real directories');
+    }
+    let sharedSticky = false;
+    if (process.platform !== 'win32') {
+      const serviceUid = typeof process.geteuid === 'function' ? BigInt(process.geteuid()) : null;
+      if (serviceUid === null || (stat.uid !== 0n && stat.uid !== serviceUid)) {
+        throw Error(label + ' directory ancestry must be root or service-user owned');
+      }
+      const mode = stat.mode & 0o7777n;
+      if ((mode & 0o6000n) !== 0n) {
+        throw Error(label + ' directory ancestry has forbidden setuid/setgid bits');
+      }
+      const writableByOthers = (mode & 0o022n) !== 0n;
+      const sticky = (mode & 0o1000n) !== 0n;
+      // Permit only the conventional root-owned sticky shared ancestor (for
+      // example /tmp). The restore root, production root and archive parent
+      // themselves must never be shared writable directories.
+      sharedSticky = index < chain.length - 1 && stat.uid === 0n && sticky && writableByOthers;
+      if (writableByOthers && !sharedSticky) {
+        throw Error(label + ' directory ancestry must not be group or world writable');
+      }
+      if (sticky && !sharedSticky) {
+        throw Error(label + ' directory ancestry has an unapproved sticky bit');
+      }
+    }
+    snapshots.push(Object.freeze({
+      path: directory,
+      dev: stat.dev,
+      ino: stat.ino,
+      uid: stat.uid,
+      mode: stat.mode,
+      sharedSticky,
+      mtimeNs: stat.mtimeNs,
+      ctimeNs: stat.ctimeNs
+    }));
+  }
+  return snapshots;
+}
+
+function assertTrustedDirectoryChainsUnchanged(snapshots) {
+  for (const snapshot of snapshots) {
+    const current = fs.lstatSync(snapshot.path, { bigint: true });
+    if (current.isSymbolicLink() || !current.isDirectory() ||
+        current.dev !== snapshot.dev || current.ino !== snapshot.ino ||
+        current.uid !== snapshot.uid || current.mode !== snapshot.mode ||
+        (!snapshot.sharedSticky &&
+          (current.mtimeNs !== snapshot.mtimeNs || current.ctimeNs !== snapshot.ctimeNs)) ||
+        fs.realpathSync(snapshot.path) !== snapshot.path) {
+      throw Error('restore evidence directory ancestry changed during read');
+    }
+  }
+}
+
 function assertEvidenceFilePermissions(stat, label, ownerOnly = false) {
   // Backup bytes must remain private to root/the service account. A restored
   // marker may be readable for inspection, but never writable by another user.
@@ -72,6 +142,14 @@ function assertRestoreEvidence(input) {
   const checkoutRoot = canonicalPath(REPO_ROOT, 'Git checkout root');
   if (!fs.statSync(productionRoot).isDirectory()) throw Error('production document root must be a directory');
   if (!fs.statSync(root).isDirectory()) throw Error('restored root is not a directory');
+  // Snapshot every directory ancestor that protects the archive, restore tree
+  // and production boundary. This closes the writable-parent gap and detects
+  // replacement or permission changes during the subsequent descriptor reads.
+  const trustedDirectorySnapshots = [
+    ...snapshotTrustedDirectoryChain(path.dirname(archivePath), 'archive parent'),
+    ...snapshotTrustedDirectoryChain(root, 'restored root'),
+    ...snapshotTrustedDirectoryChain(productionRoot, 'production document root')
+  ];
   // Keep all backup/restore material out of both the live web root and the Git checkout.
   // This prevents a real archive or restored client data from entering a repository tree.
   if (!pathsDisjoint(productionRoot, root)) throw Error('restored root must be outside production document root and must not contain it');
@@ -108,6 +186,7 @@ function assertRestoreEvidence(input) {
   }
   if (archiveEvidence.sha256.toLowerCase() !== expectedArchiveSha256.toLowerCase()) throw Error('archive SHA-256 mismatch');
   if (markerEvidence.sha256.toLowerCase() !== expectedMarkerSha256.toLowerCase()) throw Error('restored marker SHA-256 mismatch');
+  assertTrustedDirectoryChainsUnchanged(trustedDirectorySnapshots);
   return {
     archive_sha256: archiveEvidence.sha256,
     restored_marker_sha256: markerEvidence.sha256,
