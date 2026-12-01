@@ -17,10 +17,10 @@ test('offline reviewer identity is a fixed synthetic label and cannot solicit a 
   assert.doesNotMatch(field, /\bplaceholder=/i);
 });
 
-test('reviewer reset paths preserve the fixed synthetic label', () => {
-  assert.equal(html.split("reviewerName.value='بازبین آزمون'").length - 1, 3);
-  assert.equal(html.split("reviewerName.value=''").length - 1, 1);
-  assert.ok(html.includes("if(unsafeName) reviewerName.value='';"));
+test('reviewer reset paths preserve the fixed synthetic label after DOM tampering', () => {
+  assert.ok(html.split("reviewerName.value='بازبین آزمون'").length - 1 >= 4);
+  assert.equal(html.split("reviewerName.value=''").length - 1, 0);
+  assert.match(html, /if\(changedLabel \|\| unsafeName\) reviewerName\.value='بازبین آزمون';/);
 });
 
 test('offline review remains explicitly unauthenticated and non-legal', () => {

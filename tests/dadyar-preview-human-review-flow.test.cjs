@@ -29,6 +29,7 @@ function harness() {
       if (!elements.has(id)) {
         const defaults = {
           role: 'وکیل',
+          'reviewer-name': 'بازبین آزمون',
           'review-decision': 'pending',
           'free-question': ''
         };
@@ -184,8 +185,6 @@ function completeReviewChecklist(h) {
 }
 
 function approveLocalReview(h) {
-  h.get('reviewer-name').value = 'بازبین آزمایشی';
-  h.fire('reviewer-name', 'input');
   h.get('review-decision').value = 'approved';
   h.fire('review-decision', 'change');
   h.get('review-note').value = 'بررسی تعارض مدارک و محدودیت منبع';
@@ -269,13 +268,33 @@ test('rejected local review never enables report download', () => {
   assert.equal(h.downloads.length, 0);
 });
 
-test('changing reviewer identity, decision or note invalidates a previously approved review', () => {
+test('reviewer label is fixed synthetic text and is not an identity field', () => {
+  assert.match(html, /id="reviewer-name"[^>]*value="بازبین آزمون" readonly aria-readonly="true"/);
+  assert.match(html, /برچسب ثابت بازبین آزمون \(قابل تغییر نیست/);
+  assert.doesNotMatch(html, /بازبین می‌تواند نام/);
+  const h = harness();
+  assert.equal(h.get('reviewer-name').value, 'بازبین آزمون');
+});
+
+test('tampering with the fixed reviewer label invalidates a previously approved local review', () => {
   const h = harness();
   generateEligibleDraft(h);
   approveLocalReview(h);
   assert.equal(h.get('download').disabled, false);
-  h.get('review-note').value = 'بازبینی دوباره لازم است';
-  h.fire('review-note', 'input');
+  h.get('reviewer-name').value = 'برچسب دستکاری‌شده';
+  h.fire('reviewer-name', 'input');
+  assert.equal(h.get('download').disabled, true);
+  assert.equal(h.get('export-ack').checked, false);
+  assert.equal(h.downloads.length, 0);
+});
+
+test('changing the review decision invalidates a previously approved local review', () => {
+  const h = harness();
+  generateEligibleDraft(h);
+  approveLocalReview(h);
+  assert.equal(h.get('download').disabled, false);
+  h.get('review-decision').value = 'rejected';
+  h.fire('review-decision', 'change');
   assert.equal(h.get('download').disabled, true);
   assert.equal(h.get('export-ack').checked, false);
   assert.equal(h.downloads.length, 0);
@@ -351,4 +370,33 @@ test('raw free-question and derived identifier strings are released after local 
   assert.match(handler, /let compactIdentifierDigits=/);
   assert.match(handler, /normalizedQuestionDigits='';\s*compactIdentifierDigits='';/);
   assert.match(handler, /freeQuestion='';/);
+});
+
+
+test('reviewer label tampering before approval is reset and requires fresh acknowledgement', () => {
+  const h = harness();
+  generateEligibleDraft(h);
+  h.get('reviewer-name').value = 'بازبین جعلی';
+  h.get('review-decision').value = 'approved';
+  h.fire('review-decision', 'change');
+  h.get('review-note').value = 'بازبینی داده ساختگی و محدودیت منبع';
+  h.fire('review-note', 'input');
+  assert.equal(h.get('reviewer-name').value, 'بازبین آزمون');
+  assert.equal(h.get('export-ack').checked, false);
+  assert.equal(h.get('record-review').disabled, true);
+  assert.equal(h.get('download').disabled, true);
+  assert.equal(h.downloads.length, 0);
+});
+
+test('reviewer label tampering without an input event is rechecked at download time', () => {
+  const h = harness();
+  generateEligibleDraft(h);
+  approveLocalReview(h);
+  assert.equal(h.get('download').disabled, false);
+  h.get('reviewer-name').value = 'بازبین جعلی';
+  h.fire('download', 'click');
+  assert.equal(h.downloads.length, 0, 'tampered reviewer label must never be exported');
+  assert.equal(h.get('reviewer-name').value, 'بازبین آزمون');
+  assert.equal(h.get('download').disabled, true);
+  assert.match(h.get('review-status').textContent, /برچسب بازبین آزمون ثابت است/);
 });

@@ -69,7 +69,9 @@ test('export permission fails closed until the complete checklist and local ackn
   assert.equal(context.downloadButton.disabled, true, 'report must remain blocked until a review record exists');
 
   context.reviewRecord = {
+    reviewer: 'بازبین آزمون',
     decision: 'approved',
+    note: 'بازبینی ساختگی کامل شد',
     reportSnapshot: context.report,
     checklist: checklistIds.map(id => ({ id, checked: true, label: id }))
   };
