@@ -46,6 +46,16 @@ test('requires the isolated staging root to be owned by the current service user
   );
 });
 
+test('rejects setuid, setgid and sticky bits on isolated staging roots', () => {
+  const uid = typeof process.getuid === 'function' ? process.getuid() : 1000;
+  for (const mode of [0o41700, 0o42700, 0o44700]) {
+    assert.throws(
+      () => assertPrivateOwnedDirectory({ mode, uid }, 'staging root', uid),
+      /must not have setuid, setgid, or sticky bits/
+    );
+  }
+});
+
 test('rejects group- or world-writable staging roots before creating preview files', t => {
   const f = fixture(t);
   fs.chmodSync(f.stagingRoot, 0o777);
@@ -237,6 +247,33 @@ test('rechecks staging-root ownership and permissions after copying', t => {
   assert.equal(injected, true);
   assert.equal(fs.existsSync(destinationDirectory), false, 'the invocation-owned preview folder should be rolled back');
   assert.equal(fs.statSync(f.stagingRoot).mode & 0o777, 0o777, 'the external permission change must not be silently undone');
+  assert.equal(fs.readFileSync(path.join(f.productionRoot, 'keep.txt'), 'utf8'), 'production sentinel');
+});
+
+test('rejects special permission bits introduced on the staging root during copy', t => {
+  const f = fixture(t);
+  const destinationDirectory = path.join(f.stagingRoot, 'dadyar-preview');
+  const originalReadDir = fs.readdirSync;
+  let injected = false;
+  fs.readdirSync = function (target, ...args) {
+    const entries = originalReadDir.call(this, target, ...args);
+    if (!injected && typeof target === 'string' && path.resolve(target) === destinationDirectory) {
+      injected = true;
+      fs.chmodSync(f.stagingRoot, 0o1700);
+    }
+    return entries;
+  };
+  try {
+    assert.throws(() => stagePreviewIsolated({
+      source, stagingRoot: f.stagingRoot, productionDocumentRoot: f.productionRoot,
+      expectedSourceBlobSha1: expectedBlob
+    }), /must not have special permission bits during staging/);
+  } finally {
+    fs.readdirSync = originalReadDir;
+  }
+  assert.equal(injected, true);
+  assert.equal(fs.existsSync(destinationDirectory), false, 'the invocation-owned preview folder should be rolled back');
+  assert.equal(fs.statSync(f.stagingRoot).mode & 0o7000, 0o1000, 'the external sticky-bit change must not be silently undone');
   assert.equal(fs.readFileSync(path.join(f.productionRoot, 'keep.txt'), 'utf8'), 'production sentinel');
 });
 
