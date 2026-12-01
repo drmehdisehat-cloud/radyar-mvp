@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const { TextDecoder } = require('node:util');
 const { decidePreviewRelease, hasVerifiedRepositoryPosture } = require('./decide-preview-release.cjs');
 const { readStableRegularFile } = require('./stable-file-integrity.cjs');
+const { requirePosixOwnershipAndMode } = require('./posix-evidence-permissions.cjs');
 const { parseJsonRejectDuplicateKeys } = require('./strict-json.cjs');
 const { verifyHumanReviewAttestation } = require('./verify-human-review-attestation.cjs');
 const { verifyPinnedRestoreAttestation } = require('./verify-restore-attestation-pinned.cjs');
@@ -128,9 +129,8 @@ function assertNoSymlinkComponents(target) {
 }
 
 function assertPrivateEvidencePermissions(stat, label) {
-  if (process.platform === 'win32') return;
-  const serviceUid = typeof process.geteuid === 'function' ? BigInt(process.geteuid()) : null;
-  if (serviceUid === null || (stat.uid !== 0n && stat.uid !== serviceUid)) {
+  const serviceUid = requirePosixOwnershipAndMode();
+  if (stat.uid !== 0n && stat.uid !== serviceUid) {
     throw new Error(label + '_must_be_owned_by_root_or_service_user');
   }
   const mode = stat.mode & 0o7777n;
@@ -141,6 +141,7 @@ function assertPrivateEvidencePermissions(stat, label) {
 }
 
 function readEvidenceRecord(flag, file) {
+  requirePosixOwnershipAndMode();
   if (!path.isAbsolute(file)) throw new Error(flag + '_must_be_absolute');
   assertNoSymlinkComponents(file);
   const realPath = fs.realpathSync(file);

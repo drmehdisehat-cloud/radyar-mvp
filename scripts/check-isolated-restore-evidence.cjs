@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { readStableRegularFile } = require('./stable-file-integrity.cjs');
+const { requirePosixOwnershipAndMode } = require('./posix-evidence-permissions.cjs');
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 function rejectSymlinkComponents(target, label) {
@@ -51,8 +52,8 @@ function snapshotTrustedDirectoryChain(target, label) {
     }
     let sharedSticky = false;
     if (process.platform !== 'win32') {
-      const serviceUid = typeof process.geteuid === 'function' ? BigInt(process.geteuid()) : null;
-      if (serviceUid === null || (stat.uid !== 0n && stat.uid !== serviceUid)) {
+      const serviceUid = requirePosixOwnershipAndMode();
+      if (stat.uid !== 0n && stat.uid !== serviceUid) {
         throw Error(label + ' directory ancestry must be root or service-user owned');
       }
       const mode = stat.mode & 0o7777n;
@@ -103,9 +104,8 @@ function assertTrustedDirectoryChainsUnchanged(snapshots) {
 function assertEvidenceFilePermissions(stat, label, ownerOnly = false) {
   // Backup bytes must remain private to root/the service account. A restored
   // marker may be readable for inspection, but never writable by another user.
-  if (process.platform === 'win32') return;
-  const serviceUid = typeof process.geteuid === 'function' ? BigInt(process.geteuid()) : null;
-  if (serviceUid === null || (stat.uid !== 0n && stat.uid !== serviceUid)) {
+  const serviceUid = requirePosixOwnershipAndMode();
+  if (stat.uid !== 0n && stat.uid !== serviceUid) {
     throw Error(label + ' must be owned by root or the current service user');
   }
   const mode = stat.mode & 0o7777n;
@@ -125,6 +125,8 @@ function assertRestoreEvidence(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw Error('restore evidence input must be an object');
   }
+  // Never accept backup/restore evidence on a platform where POSIX mode and UID checks are unavailable.
+  requirePosixOwnershipAndMode();
   const unsupported = Object.keys(input).filter(key => !ALLOWED_EVIDENCE_FIELDS.has(key)).sort();
   if (unsupported.length) {
     throw Error('unsupported restore evidence fields: ' + unsupported.join(', '));
