@@ -150,7 +150,6 @@ async function verifyPublicPreviewArtifactHttp(packageRootArg) {
       'Content-Type': 'text/html; charset=utf-8',
       'Content-Length': String(htmlBytes.length),
       'Cache-Control': 'no-store',
-      'Strict-Transport-Security': 'max-age=31536000',
       'Content-Security-Policy': responseCsp,
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
@@ -174,7 +173,7 @@ async function verifyPublicPreviewArtifactHttp(packageRootArg) {
           sha256(response.body) !== sourceSha256 ||
           response.headers['content-type'] !== 'text/html; charset=utf-8' ||
           response.headers['cache-control'] !== 'no-store' ||
-          response.headers['strict-transport-security'] !== 'max-age=31536000' ||
+          response.headers['strict-transport-security'] !== undefined ||
           response.headers['content-security-policy'] !== responseCsp ||
           response.headers['x-content-type-options'] !== 'nosniff' ||
           response.headers['x-frame-options'] !== 'DENY' ||
@@ -218,6 +217,9 @@ async function verifyPublicPreviewArtifactHttp(packageRootArg) {
     root_and_traversal_denied: true,
     post_denied: true,
     security_headers_verified: true,
+    security_headers_scope: 'application-only; loopback HTTP does not verify TLS or HSTS',
+    https_transport_verified: false,
+    hsts_verified: false,
     api_enabled: false,
     public_ai_enabled: false,
     reviewer_authentication: 'not-configured',
