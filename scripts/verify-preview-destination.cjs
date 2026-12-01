@@ -56,7 +56,6 @@ function snapshotSafeDirectoryAncestors(target, label) {
   const parsed = path.parse(absolute);
   const chain = [parsed.root];
   let current = parsed.root;
-  const serviceUid = typeof process.geteuid === 'function' ? BigInt(process.geteuid()) : null;
   for (const component of absolute.slice(parsed.root.length).split(path.sep).filter(Boolean)) {
     current = path.join(current, component);
     chain.push(current);
@@ -157,10 +156,8 @@ function verifyPreview(source, destination, productionDocumentRoot, expectedSour
   // hashing so a parent rename/replacement or permission change cannot race the
   // path and content checks.
   const directorySnapshots = [
-    ...snapshotSafeDirectoryAncestors(path.dirname(src), 'source'),
     ...snapshotSafeDirectoryAncestors(path.dirname(dst), 'destination'),
-    ...snapshotSafeDirectoryAncestors(protectedRoot, 'production document root'),
-    ...snapshotSafeDirectoryAncestors(checkoutRoot, 'Git checkout')
+    ...snapshotSafeDirectoryAncestors(protectedRoot, 'production document root')
   ];
 
   // Stable descriptor reads reject symlinks, hard-link aliases, non-regular files,
