@@ -41,15 +41,17 @@ function pathsDisjoint(first, second) {
   // Require separation in both directions so an ancestor path is not accepted.
   return isOutside(first, second) && isOutside(second, first);
 }
+function assertSupportedDestinationPlatform() {
+  assert.ok(process.platform !== 'win32' && typeof process.geteuid === 'function',
+    'destination verification requires POSIX ownership and mode checks');
+}
 function assertTrustedOwner(stat, label) {
-  if (process.platform === 'win32') return;
-  const serviceUid = typeof process.geteuid === 'function'
-    ? BigInt(process.geteuid())
-    : null;
-  assert.ok(serviceUid !== null && (stat.uid === 0n || stat.uid === serviceUid),
+  const serviceUid = BigInt(process.geteuid());
+  assert.ok(stat.uid === 0n || stat.uid === serviceUid,
     label + ' must be owned by root or the current service user');
 }
 function verifyPreview(source, destination, productionDocumentRoot, expectedSourceBlobSha) {
+  assertSupportedDestinationPlatform();
   assert.ok(typeof expectedSourceBlobSha === 'string' && /^[a-f0-9]{40}$/i.test(expectedSourceBlobSha) && !/^0{40}$/i.test(expectedSourceBlobSha),
     'expected reviewed source Git blob SHA-1 required');
   assert.ok(typeof source === 'string' && path.isAbsolute(source),
@@ -84,7 +86,6 @@ function verifyPreview(source, destination, productionDocumentRoot, expectedSour
   // production Document Root on the target hosting filesystem.
 
 function assertSafeDirectoryAncestors(target, label) {
-  if (process.platform === 'win32') return;
   const absolute = path.resolve(target);
   const parsed = path.parse(absolute);
   let current = parsed.root;
