@@ -16,6 +16,7 @@ function fixture(t, prefix) {
   fs.mkdirSync(restoredRoot); fs.mkdirSync(productionDocumentRoot);
   const marker = path.join(restoredRoot, 'index.html');
   fs.writeFileSync(archive, 'synthetic bytes, not a real archive');
+  if (process.platform !== 'win32') fs.chmodSync(archive, 0o600);
   fs.writeFileSync(marker, '<html>synthetic marker</html>');
   return { archive, restoredRoot, productionDocumentRoot, marker,
     args: { archive, restoredRoot, productionDocumentRoot, marker: 'index.html',
