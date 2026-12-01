@@ -154,30 +154,79 @@ function isOutsideCheckout(target) {
   const relative = path.relative(REPO_ROOT, target);
   return relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative);
 }
+function assertPosixEvidenceRuntime() {
+  if (process.platform === 'win32' || typeof process.geteuid !== 'function' ||
+      typeof fs.constants.O_NOFOLLOW !== 'number') {
+    throw Error('evidence file validation requires POSIX ownership, mode, and O_NOFOLLOW checks');
+  }
+}
+function assertSafeEvidenceAncestors(target) {
+  const absolute = path.resolve(target);
+  const parsed = path.parse(absolute);
+  let current = parsed.root;
+  const components = absolute.slice(parsed.root.length).split(path.sep).filter(Boolean);
+  const serviceUid = BigInt(process.geteuid());
+  for (const component of components) {
+    current = path.join(current, component);
+    const stat = fs.lstatSync(current, { bigint: true });
+    if (stat.isSymbolicLink() || !stat.isDirectory()) {
+      throw Error('evidence parent path must contain only real directories');
+    }
+    const rootOwned = stat.uid === 0n;
+    if (!rootOwned && stat.uid !== serviceUid) {
+      throw Error('evidence parent directory must be owned by root or the current service user');
+    }
+    const mode = stat.mode & 0o7777n;
+    if ((mode & 0o6000n) !== 0n) {
+      throw Error('evidence parent directory must not have setuid or setgid bits');
+    }
+    if ((mode & 0o022n) !== 0n && !(rootOwned && (mode & 0o1000n) !== 0n)) {
+      throw Error('evidence parent directory must not be group or world writable');
+    }
+  }
+}
+function sameEvidenceSnapshot(a, b) {
+  return a.dev === b.dev && a.ino === b.ino && a.mode === b.mode &&
+    a.uid === b.uid && a.gid === b.gid && a.size === b.size &&
+    a.nlink === b.nlink && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
+}
 function readOwnerEvidenceFile(filePath) {
+  assertPosixEvidenceRuntime();
   if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) throw Error('evidence file must be an absolute path');
   const absolute = path.resolve(filePath);
+  if (absolute !== filePath) throw Error('evidence file path must be canonical');
   if (!isOutsideCheckout(absolute)) throw Error('evidence file must be outside the Git checkout');
-  let current = absolute;
-  while (true) {
-    if (fs.lstatSync(current).isSymbolicLink()) throw Error('evidence file path must not contain symlinks');
-    const parent = path.dirname(current);
-    if (parent === current) break;
-    current = parent;
-  }
+  assertSafeEvidenceAncestors(path.dirname(absolute));
 
-  // Open once, refuse a final-component symlink where O_NOFOLLOW is supported,
-  // and inspect/read the same file descriptor to avoid a lstat/read path swap.
-  const noFollow = fs.constants.O_NOFOLLOW || 0;
+  const noFollow = fs.constants.O_NOFOLLOW;
   const descriptor = fs.openSync(absolute, fs.constants.O_RDONLY | noFollow);
   try {
-    const stat = fs.fstatSync(descriptor);
-    if (!stat.isFile()) throw Error('evidence file must be a regular file');
-    if (stat.size > 16 * 1024) throw Error('evidence file exceeds 16 KiB');
-    if (process.platform !== 'win32' && (stat.mode & 0o077) !== 0) {
-      throw Error('evidence file must not be group or world accessible');
+    const before = fs.fstatSync(descriptor, { bigint: true });
+    if (!before.isFile()) throw Error('evidence file must be a regular file');
+    if (before.size > 16 * 1024) throw Error('evidence file exceeds 16 KiB');
+    if (before.nlink !== 1n) throw Error('evidence file must not have hard-link aliases');
+    if (before.uid !== 0n && before.uid !== BigInt(process.geteuid())) {
+      throw Error('evidence file must be owned by root or the current service user');
     }
-    return JSON.parse(fs.readFileSync(descriptor, 'utf8'));
+    const mode = before.mode & 0o7777n;
+    if ((mode & 0o7000n) !== 0n) throw Error('evidence file must not have special permission bits');
+    if ((mode & 0o077n) !== 0n) throw Error('evidence file must not be group or world accessible');
+
+    const pathBefore = fs.lstatSync(absolute, { bigint: true });
+    if (pathBefore.isSymbolicLink() || !pathBefore.isFile() ||
+        !sameEvidenceSnapshot(before, pathBefore) || fs.realpathSync(absolute) !== absolute) {
+      throw Error('evidence file path changed before read');
+    }
+
+    const recordText = fs.readFileSync(descriptor, 'utf8');
+    const after = fs.fstatSync(descriptor, { bigint: true });
+    const pathAfter = fs.lstatSync(absolute, { bigint: true });
+    if (!sameEvidenceSnapshot(before, after) ||
+        !sameEvidenceSnapshot(before, pathAfter) || pathAfter.isSymbolicLink() ||
+        fs.realpathSync(absolute) !== absolute) {
+      throw Error('evidence file changed while being read');
+    }
+    return JSON.parse(recordText);
   } finally {
     fs.closeSync(descriptor);
   }
