@@ -194,6 +194,33 @@ test('owner evidence reader rejects duplicate JSON keys, including escaped alias
   }
 });
 
+test('owner evidence reader bounds bytes read if the file grows after initial stat', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-growth-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'host-inspection.json');
+  fs.writeFileSync(file, '{}', { mode: 0o600 });
+
+  const originalReadSync = fs.readSync;
+  let injectedGrowth = false;
+  let bytesRead = 0;
+  fs.readSync = function(fd, buffer, offset, length, position) {
+    if (!injectedGrowth) {
+      injectedGrowth = true;
+      fs.appendFileSync(file, Buffer.alloc(20 * 1024, 0x20));
+    }
+    const count = originalReadSync.call(fs, fd, buffer, offset, length, position);
+    bytesRead += count;
+    return count;
+  };
+  try {
+    assert.throws(() => readOwnerEvidenceFile(file), /exceeds 16 KiB/);
+    assert.equal(injectedGrowth, true);
+    assert.equal(bytesRead, 16 * 1024 + 1);
+  } finally {
+    fs.readSync = originalReadSync;
+  }
+});
+
 test('owner evidence reader rejects invalid UTF-8 instead of silently replacing bytes', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dadyar-host-evidence-utf8-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
