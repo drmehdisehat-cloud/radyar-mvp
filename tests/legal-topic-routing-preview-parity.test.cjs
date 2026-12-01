@@ -46,6 +46,7 @@ test('server and offline browser classify the same synthetic multi-topic questio
   const classifyBrowser = browserClassifier();
   const probes = [
     'در چک تضمینی، اجاره، طلاق و ماده ۵۲۲ چه مدارکی باید بررسی شود؟',
+    'در چک تضمینی، اجاره، طلاق و ماده ٥٢٢ چه مدارکی باید بررسی شود؟',
     'چك صیادی و جرم رايانه ای و فیشینگ',
     'خسارت تأخیر تأدیه چک',
     'چک   تضمینی\nاجاره',
