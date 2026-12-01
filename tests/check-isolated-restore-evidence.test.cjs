@@ -16,6 +16,7 @@ function fixture(t, prefix = 'dadyar-restore-') {
   fs.mkdirSync(productionDocumentRoot);
   fs.mkdirSync(restoredRoot);
   fs.writeFileSync(archive, 'synthetic archive fixture');
+  if (process.platform !== 'win32') fs.chmodSync(archive, 0o600);
   const marker = path.join(restoredRoot, 'index.html');
   fs.writeFileSync(marker, 'synthetic restored marker');
   return { dir, archive, restoredRoot, productionDocumentRoot, marker,
@@ -35,6 +36,26 @@ test('integrity evidence remains explicitly insufficient for release', t => {
   assert.throws(() => assertRestoreEvidence({ ...f.args, marker: '../backup.tar.gz' }), /relative path/);
   fs.rmSync(f.marker);
   assert.throws(() => assertRestoreEvidence(f.args), /ENOENT/);
+});
+test('requires a private backup archive and a non-writable restored marker', t => {
+  if (process.platform === 'win32') return t.skip('POSIX permission semantics are unavailable');
+  const f = fixture(t, 'dadyar-restore-permissions-');
+  fs.chmodSync(f.archive, 0o640);
+  assert.throws(() => assertRestoreEvidence(f.args), /archive must be owner-only/);
+  fs.chmodSync(f.archive, 0o600);
+  fs.chmodSync(f.marker, 0o664);
+  assert.throws(() => assertRestoreEvidence(f.args), /restored marker must not be group or world writable/);
+  fs.chmodSync(f.marker, 0o644);
+  assert.equal(assertRestoreEvidence(f.args).restore_proven, false);
+});
+test('rejects special permission bits on backup and restored marker files', t => {
+  if (process.platform === 'win32') return t.skip('POSIX permission semantics are unavailable');
+  const f = fixture(t, 'dadyar-restore-special-mode-');
+  fs.chmodSync(f.archive, 0o4600);
+  assert.throws(() => assertRestoreEvidence(f.args), /archive special permission bits are forbidden/);
+  fs.chmodSync(f.archive, 0o600);
+  fs.chmodSync(f.marker, 0o1644);
+  assert.throws(() => assertRestoreEvidence(f.args), /restored marker special permission bits are forbidden/);
 });
 test('rejects an intermediate symlink even when its target remains inside restored root', t => {
   const f = fixture(t, 'dadyar-restore-link-');
