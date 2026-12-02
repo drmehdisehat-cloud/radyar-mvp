@@ -14,6 +14,15 @@ test('public review artifact workflow runs only on the dedicated experimental br
   assert.doesNotMatch(workflow, /^  (?:pull_request|workflow_dispatch|schedule):/m);
 });
 
+test('public review artifact runs are immutable per SHA and are not cancelled by a later push', () => {
+  assert.ok(workflow.includes('group: dadyar-public-preview-review-${{ github.sha }}'),
+    'each source SHA needs an independent artifact workflow concurrency group');
+  assert.match(workflow, /cancel-in-progress: false/,
+    'an in-flight SHA-pinned review artifact must not be cancelled by a later branch push');
+  assert.ok(workflow.includes('name: dadyar-public-preview-review-${{ github.sha }}'),
+    'the artifact name must carry the exact source SHA');
+});
+
 test('public review artifact workflow has read-only repository permissions', () => {
   assert.match(workflow, /^permissions:\n  contents: read\n  checks: read\n  actions: read$/m);
   assert.doesNotMatch(workflow, /^  (?:contents|checks|actions|deployments|id-token): write$/m);
