@@ -32,10 +32,17 @@ test('offline preview CSP hashes match the exact inline bytes', () => {
   assert.ok(csp.includes("default-src 'none'"));
   assert.ok(csp.includes("connect-src 'none'"));
   assert.ok(csp.includes("form-action 'none'"));
+  assert.ok(csp.includes("img-src 'none'"));
+  assert.ok(csp.includes("object-src 'none'"));
+  assert.ok(csp.includes("frame-src 'none'"));
+  assert.ok(csp.includes("base-uri 'none'"));
   assert.ok(csp.includes("script-src 'sha256-" + scriptHash + "'"), 'script hash must bind the exact script bytes');
   assert.ok(csp.includes("style-src 'sha256-" + styleHash + "'"), 'style hash must bind the exact style bytes');
   assert.doesNotMatch(html, /<(?:script|link)\b[^>]*(?:src|href)\s*=\s*["']https?:/i);
   assert.doesNotMatch(script, /\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b|\bEventSource\b|\bsendBeacon\b/);
+  assert.doesNotMatch(script, /\beval\s*\(|\bnew\s+Function\s*\(/);
+  assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
+  assert.doesNotMatch(html, /(?:href|src)\s*=\s*["']\s*javascript:/i);
 });
 
 test('free question stays open while 27 topic hints remain internal and multi-topic', () => {
