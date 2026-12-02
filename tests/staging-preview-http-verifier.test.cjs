@@ -36,7 +36,9 @@ function response(body, { status = 200, contentType = 'text/html; charset=utf-8'
     'x-robots-tag': 'noindex, nofollow, noarchive',
     'x-frame-options': 'DENY',
     'strict-transport-security': 'max-age=31536000; includeSubDomains',
-    'content-security-policy': metaCsp
+    'cross-origin-resource-policy': 'same-origin',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+    'content-security-policy': metaCsp + "; frame-ancestors 'none'"
   };
   return new Response(body, { status, headers: { 'content-type': contentType, ...securityHeaders, ...headers } });
 }
@@ -221,13 +223,16 @@ test('rejects missing or weakened staging security headers and a CSP header that
     ['x-content-type-options', 'sniff', /X-Content-Type-Options must be nosniff/],
     ['referrer-policy', 'origin-when-cross-origin', /Referrer-Policy must be no-referrer/],
     ['x-frame-options', 'SAMEORIGIN', /X-Frame-Options must be DENY/],
+    ['cross-origin-resource-policy', 'cross-origin', /Cross-Origin-Resource-Policy must be same-origin/],
+    ['permissions-policy', 'camera=(self), microphone=(), geolocation=()', /Permissions-Policy must disable camera/],
+    ['permissions-policy', 'camera=(), camera=(), microphone=(), geolocation=()', /must not duplicate directives/],
     ['strict-transport-security', 'max-age=0', /max-age must be at least 31536000 seconds/],
     ['strict-transport-security', 'max-age=abc', /max-age must be at least 31536000 seconds/],
     ['strict-transport-security', 'max-age=31536000; max-age=0', /exactly one max-age directive/],
     ['strict-transport-security', 'max-age=31536000; includeSubDomains; includeSubDomains', /must not duplicate directives/],
     ['strict-transport-security', 'max-age=31536000; unknown=value', /unsupported directive/],
     ['x-robots-tag', 'noindex, follow', /X-Robots-Tag must include nofollow/],
-    ['content-security-policy', "default-src *", /Content-Security-Policy must exactly match/]
+    ['content-security-policy', "default-src *", /HTTP CSP must preserve exact meta directive/]
   ];
   for (const [name, value, expectedError] of cases) {
     await assert.rejects(
@@ -236,12 +241,47 @@ test('rejects missing or weakened staging security headers and a CSP header that
     );
   }
   for (const name of ['cache-control', 'x-content-type-options', 'referrer-policy',
-    'x-frame-options', 'strict-transport-security', 'x-robots-tag', 'content-security-policy']) {
+    'x-frame-options', 'strict-transport-security', 'cross-origin-resource-policy',
+    'permissions-policy', 'x-robots-tag', 'content-security-policy']) {
     await assert.rejects(
       verify(target, digest, { fetchImpl: fakeFetch(response(bytes, { headers: { [name]: '' } })) }),
       new RegExp('missing the ' + name + ' security header')
     );
   }
+});
+
+test('HTTP CSP preserves every reviewed meta directive and adds frame-ancestors none', async () => {
+  const html = htmlWith();
+  const bytes = Buffer.from(html);
+  const metaCsp = html.match(/<meta\b(?=[^>]*\bhttp-equiv="Content-Security-Policy")[^>]*\bcontent="([^"]*)"/i)?.[1];
+  assert.ok(metaCsp);
+  const cases = [
+    [metaCsp, /frame-ancestors/],
+    [metaCsp + "; frame-ancestors *", /frame-ancestors/],
+    [metaCsp.replace("connect-src 'none'", "connect-src *") + "; frame-ancestors 'none'", /preserve exact meta directive: connect-src/],
+    [metaCsp + "; script-src 'unsafe-inline'; frame-ancestors 'none'", /unreviewed additional directive: script-src/]
+  ];
+  for (const [policy, expected] of cases) {
+    await assert.rejects(
+      verify(target, sha256(bytes), {
+        fetchImpl: fakeFetch(response(bytes, { headers: { 'content-security-policy': policy } }))
+      }),
+      expected
+    );
+  }
+});
+
+test('accepts absent or exact inline Content-Disposition and rejects attachment downloads', async () => {
+  const bytes = Buffer.from(htmlWith());
+  const digest = sha256(bytes);
+  const inline = await verify(target, digest, {
+    fetchImpl: fakeFetch(response(bytes, { headers: { 'content-disposition': 'inline' } }))
+  });
+  assert.equal(inline.status, 'STAGING_HTTP_VERIFIED_NOT_DEPLOYED');
+  await assert.rejects(
+    verify(target, digest, { fetchImpl: fakeFetch(response(bytes, { headers: { 'content-disposition': 'attachment' } })) }),
+    /Content-Disposition must be absent or exactly inline/
+  );
 });
 
 test('rejects redirects, non-200 status, non-HTML responses and cookies', async () => {
@@ -398,7 +438,9 @@ test('pins the HTTPS socket lookup to the exact public A/AAAA answers checked be
           'x-robots-tag': 'noindex, nofollow, noarchive',
           'x-frame-options': 'DENY',
           'strict-transport-security': 'max-age=31536000; includeSubDomains',
-          'content-security-policy': metaCsp
+          'cross-origin-resource-policy': 'same-origin',
+          'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+          'content-security-policy': metaCsp + "; frame-ancestors 'none'"
         };
         response.destroy = () => {};
         onResponse(response);
