@@ -10,9 +10,13 @@ permissions:
   checks: read
   actions: read
 
+# Each push is an immutable review candidate. Do not cancel an in-flight
+# artifact build merely because a newer commit is pushed to the same branch.
+# Artifact names and manifests remain SHA-bound, so older runs cannot be
+# mistaken for the current candidate.
 concurrency:
-  group: dadyar-public-preview-review-${{ github.ref }}
-  cancel-in-progress: true
+  group: dadyar-public-preview-review-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   build-public-preview:
