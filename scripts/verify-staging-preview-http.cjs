@@ -477,6 +477,32 @@ function assertStagingSecurityHeaders(response, metaCsp) {
     fail('HTTP X-Frame-Options must be DENY');
   }
 
+  // HTTPS alone protects this request; HSTS also prevents a later browser
+  // navigation from silently downgrading the isolated preview to HTTP.
+  const hstsDirectives = requireResponseHeader(response, 'strict-transport-security')
+    .split(';')
+    .map(part => part.trim().toLowerCase())
+    .filter(Boolean);
+  const maxAgeDirectives = hstsDirectives.filter(part => part.startsWith('max-age='));
+  if (maxAgeDirectives.length !== 1) {
+    fail('HTTP Strict-Transport-Security must contain exactly one max-age directive');
+  }
+  const maxAgeMatch = /^max-age=(\\d+)$/.exec(maxAgeDirectives[0]);
+  if (!maxAgeMatch || !Number.isSafeInteger(Number(maxAgeMatch[1])) || Number(maxAgeMatch[1]) < 31536000) {
+    fail('HTTP Strict-Transport-Security max-age must be at least 31536000 seconds');
+  }
+  const seenHstsFlags = new Set();
+  for (const directive of hstsDirectives) {
+    if (directive.startsWith('max-age=')) continue;
+    if (directive !== 'includesubdomains' && directive !== 'preload') {
+      fail('HTTP Strict-Transport-Security contains an unsupported directive');
+    }
+    if (seenHstsFlags.has(directive)) {
+      fail('HTTP Strict-Transport-Security must not duplicate directives');
+    }
+    seenHstsFlags.add(directive);
+  }
+
   const robots = requireResponseHeader(response, 'x-robots-tag')
     .split(/[,;\s]+/)
     .map(value => value.trim().toLowerCase())
