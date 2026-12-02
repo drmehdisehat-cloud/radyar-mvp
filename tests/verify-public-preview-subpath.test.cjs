@@ -120,10 +120,13 @@ test('rejects a symlinked destination file', t => {
 
 test('rejects a hard-linked destination alias to the reviewed source', t => {
   const f = fixture(t);
+  const localSource = path.join(f.root, 'source', 'index.html');
+  makeDirectory(path.dirname(localSource));
+  fs.copyFileSync(SOURCE, localSource);
   fs.unlinkSync(f.destination);
-  fs.linkSync(f.source, f.destination);
+  fs.linkSync(localSource, f.destination);
   assert.throws(
-    () => verifyPublicPreviewSubpath(f.source, f.destination, f.productionRoot, f.expectedBlob),
+    () => verifyPublicPreviewSubpath(localSource, f.destination, f.productionRoot, f.expectedBlob),
     /public destination must not have hard-link aliases/
   );
 });
