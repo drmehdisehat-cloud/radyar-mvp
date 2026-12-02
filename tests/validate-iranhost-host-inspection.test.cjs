@@ -28,7 +28,7 @@ function validRecord() {
     restore_tool: 'IranHost isolated restore service',
     restore_tool_version: 'provider-confirmed-2026-11',
     restore_mode: 'provider-managed-sandbox',
-    inspection_completed_at: '2026-11-30T17:00:00Z',
+    inspection_completed_at: '2026-12-01T18:00:00Z',
     sandbox: {
       sandbox_id: 'sandbox-2026-11-30-01',
       separate_account: true,
