@@ -352,3 +352,27 @@ test('raw free-question and derived identifier strings are released after local 
   assert.match(handler, /normalizedQuestionDigits='';\s*compactIdentifierDigits='';/);
   assert.match(handler, /freeQuestion='';/);
 });
+
+
+test('downloaded report never contains raw free-question text after local review', () => {
+  const h = harness();
+  const rawQuestion = 'در سناریوی ساختگی چک و قرارداد، مسیر بررسی نمونه چیست؟ PRIVACY_SENTINEL_DADYAR_20261202';
+  h.get('free-question').value = rawQuestion;
+  h.fire('free-question', 'input');
+
+  generateEligibleDraft(h);
+  assert.match(h.get('topic-scope-status').textContent, /چندموضوعی/);
+  assert.equal(h.get('free-question').value, '');
+  assert.match(h.get('report').textContent, /متن خام پرسش آزاد برای حفظ حریم خصوصی در گزارش درج نمی‌شود/);
+  assert.doesNotMatch(h.get('report').textContent, /PRIVACY_SENTINEL_DADYAR_20261202/);
+
+  approveLocalReview(h);
+  assert.equal(h.get('download').disabled, false);
+  h.fire('download', 'click');
+  assert.equal(h.downloads.length, 1);
+
+  const exported = h.blobs[0].parts.join('');
+  assert.match(exported, /متن خام پرسش آزاد برای حفظ حریم خصوصی در گزارش درج نمی‌شود/);
+  assert.doesNotMatch(exported, /PRIVACY_SENTINEL_DADYAR_20261202/);
+  assert.doesNotMatch(exported, /در سناریوی ساختگی چک و قرارداد/);
+});
