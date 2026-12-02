@@ -11,8 +11,12 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const TOP_LEVEL_KEYS = [
   'evidence', 'provider', 'account_domain', 'host_ticket_reference',
   'panel_type', 'panel_name', 'panel_confirmed_for_account',
-  'backup_format', 'restore_tool', 'restore_tool_version', 'restore_mode',
+  'backup_format', 'backup_archive', 'restore_tool', 'restore_tool_version', 'restore_mode',
   'inspection_completed_at', 'sandbox'
+];
+const BACKUP_ARCHIVE_KEYS = [
+  'backup_id', 'created_at_utc', 'downloaded_at_utc',
+  'file_name', 'size_bytes', 'sha256'
 ];
 const SANDBOX_KEYS = [
   'sandbox_id', 'separate_account',
@@ -109,12 +113,40 @@ function validateHostInspection(input) {
   if (!safeText(input.backup_format, 80) || /^(unknown|unspecified|complete)$/i.test(input.backup_format || '')) {
     add(issues, 'backup_format_not_identified');
   }
+  const archive = input.backup_archive;
+  let archiveDownloadedAtValid = false;
+  if (exactKeys(archive, BACKUP_ARCHIVE_KEYS, 'backup_archive', issues)) {
+    if (!safeText(archive.backup_id, 80) || !/^[A-Za-z0-9][A-Za-z0-9._/-]{0,79}$/.test(archive.backup_id || '')) {
+      add(issues, 'backup_archive_id_invalid');
+    }
+    if (!safeText(archive.file_name, 128) || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(archive.file_name || '')) {
+      add(issues, 'backup_archive_file_name_invalid');
+    }
+    if (!Number.isSafeInteger(archive.size_bytes) || archive.size_bytes <= 0 || archive.size_bytes > 50 * 1024 ** 3) {
+      add(issues, 'backup_archive_size_bytes_invalid');
+    }
+    if (typeof archive.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(archive.sha256) || /^0{64}$/i.test(archive.sha256)) {
+      add(issues, 'backup_archive_sha256_invalid');
+    }
+    const createdAtValid = validUtcTimestamp(archive.created_at_utc);
+    archiveDownloadedAtValid = validUtcTimestamp(archive.downloaded_at_utc);
+    if (!createdAtValid) add(issues, 'backup_archive_created_at_invalid');
+    if (!archiveDownloadedAtValid) add(issues, 'backup_archive_downloaded_at_invalid');
+    if (createdAtValid && archiveDownloadedAtValid && Date.parse(archive.downloaded_at_utc) < Date.parse(archive.created_at_utc)) {
+      add(issues, 'backup_archive_download_precedes_creation');
+    }
+  }
   if (!safeText(input.restore_tool, 100)) add(issues, 'restore_tool_not_identified');
   if (!safeText(input.restore_tool_version, 80)) add(issues, 'restore_tool_version_not_identified');
   if (!['separate-account', 'provider-managed-sandbox'].includes(input.restore_mode)) {
     add(issues, 'restore_must_target_an_isolated_sandbox');
   }
-  if (!validUtcTimestamp(input.inspection_completed_at)) add(issues, 'invalid_or_future_inspection_timestamp');
+  const inspectionCompletedAtValid = validUtcTimestamp(input.inspection_completed_at);
+  if (!inspectionCompletedAtValid) add(issues, 'invalid_or_future_inspection_timestamp');
+  if (archiveDownloadedAtValid && inspectionCompletedAtValid &&
+      Date.parse(input.backup_archive.downloaded_at_utc) > Date.parse(input.inspection_completed_at)) {
+    add(issues, 'backup_archive_download_after_inspection');
+  }
 
   const sandbox = input.sandbox;
   if (exactKeys(sandbox, SANDBOX_KEYS, 'sandbox', issues)) {
@@ -145,6 +177,7 @@ function result(issues) {
   return {
     status: ready ? 'HOST_INSPECTION_READY_FOR_INDEPENDENT_REVIEW' : 'NOT_READY',
     host_inspection_ready_for_independent_review: ready,
+    backup_archive_bytes_verified: false,
     restore_proven: false,
     destination_validated: false,
     deployment_authorized: false,
