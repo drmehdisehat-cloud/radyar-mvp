@@ -12,7 +12,7 @@
 - مسیر دقیق و بدون redirect برابر /dadyar-preview/.
 - فایل سرو‌شده باید همان بایت‌های فایل مقصد اعتبارسنجی‌شده باشد.
 - هیچ cookie، داده موکل، کلید API، سرویس backend یا اتصال خروجی به API لازم نیست.
-- میزبان باید هدرهای `Cache-Control: no-store`، `X-Content-Type-Options: nosniff`، `Referrer-Policy: no-referrer`، `X-Frame-Options: DENY` و `X-Robots-Tag: noindex, nofollow, noarchive` را ارسال کند.
+- میزبان باید هدرهای `Cache-Control: no-store`، `Strict-Transport-Security: max-age=31536000` (حداقل یک سال)، `X-Content-Type-Options: nosniff`، `Referrer-Policy: no-referrer`، `X-Frame-Options: DENY` و `X-Robots-Tag: noindex, nofollow, noarchive` را ارسال کند. HSTS با `max-age` تکراری، مقدار نامعتبر/کمتر از یک سال یا directive ناشناخته رد می‌شود.
 - هدر `Content-Security-Policy` باید دقیقاً با سیاست CSP داخل meta صفحه برابر باشد؛ نبود یا اختلاف هر هدر، بررسی را متوقف می‌کند.
 - اپراتور باید origin دقیق staging را از کانال مورد اعتماد مالک دریافت و در متغیر محیطی DADYAR_STAGING_ORIGIN pin کند. ابزار بدون این pin هیچ درخواست شبکه‌ای نمی‌فرستد و origin ورودی CLI را به‌تنهایی قابل اعتماد نمی‌داند.
 
