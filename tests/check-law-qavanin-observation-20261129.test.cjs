@@ -42,23 +42,23 @@ test('rendered official text is not promoted without raw bytes, Gazette issue by
   assert.equal(item.decision, 'research-only');
 });
 
-test('registry adds a separate 1372 text observation without replacing the prior metadata observation', () => {
+test('registry tracks the 2026-11-30 1372 recheck while retaining the 2026-11-29 observation file', () => {
   const record = registry.records.find(item => item.id === 'check-issuance-law');
   assert.ok(record);
-  assert.equal(registry.last1372TextObservationAt, '2026-11-29');
-  assert.equal(registry.latest1372TextObservationFile, observation.observationFile);
-  assert.equal(record.latest1372TextObservationFile, observation.observationFile);
-  assert.equal(record.latest1372TextObservation.file, observation.observationFile);
-  assert.equal(record.latest1372TextObservation.observedAt, '2026-11-29');
+  assert.equal(registry.last1372TextObservationAt, '2026-11-30');
+  assert.equal(registry.latest1372TextObservationFile, 'docs/check-law-qavanin-direct-observation-20261130.json');
+  assert.equal(record.latest1372TextObservationFile, 'docs/check-law-qavanin-direct-observation-20261130.json');
+  assert.equal(record.latest1372TextObservation.file, 'docs/check-law-qavanin-direct-observation-20261130.json');
+  assert.equal(record.latest1372TextObservation.observedAt, '2026-11-30');
   assert.equal(record.latest1372TextObservation.metadataRendered, true);
   assert.equal(record.latest1372TextObservation.officialGazetteNumberShown, '14189');
   assert.equal(record.latest1372TextObservation.officialGazettePublicationDateShown, '1372/09/01');
   assert.equal(record.latest1372TextObservation.effectiveDateShown, '1372/09/17');
-  assert.equal(record.latest1372TextObservation.priorMetadataObservation.reverifiedAt, '2026-11-29');
+  assert.equal(record.latest1372TextObservation.priorMetadataObservation.reverifiedAt, '2026-11-30');
   assert.equal(record.latest1372TextObservation.primarySourceVerified, false);
   assert.equal(record.latest1372TextObservation.eventDateVersioningApproved, false);
-  assert.equal(record.latest1372Observation.file, 'docs/check-law-qavanin-recheck-20261125.json');
-  assert.equal(record.latest1372Observation.observedAt, '2026-11-25');
+  assert.equal(record.latest1372Observation.file, 'docs/check-law-qavanin-direct-observation-20261130.json');
+  assert.equal(record.latest1372Observation.observedAt, '2026-11-30');
   assert.equal(record.primarySourceVerified, false);
   assert.equal(record.humanReviewStatus, 'pending');
   assert.equal(record.useInLegalAnswers, false);

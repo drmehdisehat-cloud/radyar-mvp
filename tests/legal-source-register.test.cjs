@@ -38,8 +38,8 @@ test('legal source register is versioned and preserves fail-closed promotion rul
 
 test('Qavanin cheque-law URLs remain non-authorizing research candidates until the consolidated text and event-date amendments are fetched and reviewed', () => {
   const record = register.records.find(item => item.id === 'check-issuance-law');
-  assert.equal(record.latest1372Observation.file, 'docs/check-law-qavanin-recheck-20261125.json');
-  assert.equal(record.latest1372Observation.observedAt, '2026-11-25');
+  assert.equal(record.latest1372Observation.file, 'docs/check-law-qavanin-direct-observation-20261130.json');
+  assert.equal(record.latest1372Observation.observedAt, '2026-11-30');
   assert.ok(record);
   const original = record.officialDocumentUrlCandidates?.find(item =>
     item.url === 'https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131'
@@ -93,16 +93,23 @@ test('Qavanin cheque-law URLs remain non-authorizing research candidates until t
   );
   assert.ok(amendment1372, '1372 official Qavanin text lead must be retained');
   assert.equal(amendment1372.candidateStatus,
-    'official-primary-text-and-metadata-rendered-2026-11-25-raw-bytes-and-gazette-issue-not-captured');
+    'official-primary-text-and-metadata-rendered-2026-11-30-raw-bytes-and-gazette-issue-not-captured');
   assert.equal(amendment1372.approvalDateShown, '1372/08/11');
   assert.equal(amendment1372.guardianCouncilConfirmationDateShown, '1372/08/19');
-  assert.equal(amendment1372.lastDirectFetchAt, '2026-11-25');
+  assert.equal(amendment1372.lastDirectFetchAt, '2026-11-30');
   assert.equal(amendment1372.officialGazetteNumberShown, '14189');
   assert.equal(amendment1372.officialGazetteDateShown, '1372/09/01');
   assert.equal(amendment1372.officialGazettePublicationDateShown, '1372/09/01');
   assert.equal(amendment1372.promulgationDateShown, '1372/08/25');
   assert.equal(amendment1372.effectiveFromShown, '1372/09/17');
-  assert.equal(amendment1372.metadataLastDirectFetchAt, '2026-11-25');
+  assert.equal(amendment1372.metadataLastDirectFetchAt, '2026-11-30');
+  assert.equal(amendment1372.metadataRetrievedAt, '2026-11-30');
+  assert.equal(amendment1372.latestTextObservation.observedAt, '2026-11-30');
+  assert.deepEqual(amendment1372.latestTextObservation.visibleLines, [7,9,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68]);
+  assert.equal(amendment1372.latestMetadataObservation.observedAt, '2026-11-30');
+  assert.deepEqual(amendment1372.latestMetadataObservation.visibleLines, [7,9,19,21,22,24,26,30,32,33,34]);
+  assert.equal(amendment1372.latestMetadataObservation.officialGazetteNumberShown, '14189');
+  assert.equal(amendment1372.latestMetadataObservation.effectiveDateShown, '1372/09/17');
   assert.equal(amendment1372.rawHttpBytesCaptured, false);
   assert.equal(amendment1372.rawResponseSha256, null);
   assert.equal(amendment1372.officialGazetteIssueBytesRetrieved, false);
@@ -141,8 +148,11 @@ test('Qavanin cheque-law URLs remain non-authorizing research candidates until t
   assert.equal(record.useInLegalAnswers, false);
 });
 
-test('registry retains the 2026-11-23 source observations while tracking the 2026-11-29 registry update', () => {
-  assert.equal(register.observedAt, '2026-11-29');
+test('registry retains historical source observations while tracking the 2026-11-30 1372 recheck', () => {
+  assert.equal(register.observedAt, '2026-11-30');
+  assert.equal(register.latest1372TextObservationFile, 'docs/check-law-qavanin-direct-observation-20261130.json');
+  assert.equal(register.last1372TextObservationAt, '2026-11-30');
+  assert.equal(register.last1372MetadataReverificationAt, '2026-11-30');
   const record = register.records.find(item => item.id === 'check-issuance-law');
   const page = record.officialPortalObservation.amendmentPages.find(item => item.id === 'check-amendment-1400');
   assert.ok(page);
@@ -241,7 +251,7 @@ test('1372 Qavanin rendered-text digest binds the exact transcription without ma
   ));
   const capture = observation.renderedTextCapture;
   assert.ok(record && capture, '1372 observation and legal-source record must exist');
-  assert.equal(record.latest1372Observation.file, 'docs/check-law-qavanin-recheck-20261125.json');
+  assert.equal(record.latest1372Observation.file, 'docs/check-law-qavanin-direct-observation-20261130.json');
   assert.equal(capture.path, 'research/qavanin-1372-check-amendment-rendered-20261123.txt');
   const candidate = record.officialDocumentUrlCandidates.find(item =>
     item.documentId === '16863897128756457315'
@@ -266,5 +276,35 @@ test('1372 Qavanin rendered-text digest binds the exact transcription without ma
   assert.equal(observation.verification.eventDateVersioningApproved, false);
   assert.equal(observation.verification.legalAnswerUsePermitted, false);
   assert.equal(candidate.useInLegalAnswers, false);
+  assert.equal(record.useInLegalAnswers, false);
+});
+
+
+test('2026-11-30 official Qavanin recheck is linked and remains non-authorizing', () => {
+  const observation = JSON.parse(fs.readFileSync(
+    path.join(root, 'docs/check-law-qavanin-direct-observation-20261130.json'), 'utf8'
+  ));
+  const record = register.records.find(item => item.id === 'check-issuance-law');
+  assert.ok(record);
+  assert.equal(record.latest1372Observation.file, 'docs/check-law-qavanin-direct-observation-20261130.json');
+  assert.equal(record.latest1372Observation.observedAt, '2026-11-30');
+  assert.equal(observation.observedAt, '2026-11-30');
+  assert.equal(observation.records[0].documentId, '16863897128756457315');
+  assert.equal(observation.records[0].textPage.rendered, true);
+  assert.deepEqual(observation.records[0].textPage.visibleLineRange, [7, 68]);
+  assert.equal(observation.records[0].metadataPage.rendered, true);
+  assert.deepEqual(observation.records[0].metadataPage.metadataVisibleLineRange, [19, 34]);
+  assert.equal(observation.records[0].metadataPage.officialGazetteNumberShown, '14189');
+  assert.equal(observation.records[0].metadataPage.publicationDateShown, '1372/09/01');
+  assert.equal(observation.records[0].metadataPage.promulgationDateShown, '1372/08/25');
+  assert.equal(observation.records[0].metadataPage.effectiveDateShown, '1372/09/17');
+  assert.equal(observation.records[0].evidence.rawHttpResponseBytesCaptured, false);
+  assert.equal(observation.records[0].evidence.rawResponseSha256, null);
+  assert.equal(observation.records[0].evidence.officialGazetteIssueBytesRetrieved, false);
+  assert.equal(observation.records[0].evidence.primarySourceVerified, false);
+  assert.equal(observation.records[0].humanReviewStatus, 'pending');
+  assert.equal(observation.records[0].useInLegalAnswers, false);
+  assert.equal(record.primarySourceVerified, false);
+  assert.equal(record.humanReviewStatus, 'pending');
   assert.equal(record.useInLegalAnswers, false);
 });

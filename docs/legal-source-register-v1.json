@@ -1,6 +1,6 @@
 {
   "schema": "dadyar-legal-source-register-v1",
-  "observedAt": "2026-11-29",
+  "observedAt": "2026-11-30",
   "policy": {
     "approvalRule": "A secondary page, search result, owner image, or plausible official-portal URL is not an authenticated primary legal source.",
     "answerUse": "Only records with an independently verified primary document, event-date version, direct document URL, and approved human review may support a legal answer.",
@@ -666,11 +666,11 @@
         },
         {
           "url": "https://qavanin.ir/Law/TreeText/?IDS=16863897128756457315",
-          "candidateStatus": "official-primary-text-and-metadata-rendered-2026-11-25-raw-bytes-and-gazette-issue-not-captured",
+          "candidateStatus": "official-primary-text-and-metadata-rendered-2026-11-30-raw-bytes-and-gazette-issue-not-captured",
           "documentId": "16863897128756457315",
           "sourceClass": "primary-official-qavanin",
-          "lastDirectFetchAt": "2026-11-25",
-          "lastDirectFetchResult": "Official Qavanin TreeText and Attribute pages independently rendered on 2026-11-25; approval, Council confirmation, Gazette 14189, publication, promulgation and effective-date fields were visible. Raw response bytes, SHA-256 and Gazette issue bytes were not captured.",
+          "lastDirectFetchAt": "2026-11-30",
+          "lastDirectFetchResult": "On 2026-11-30 the official Qavanin TreeText page rendered and its matching Attribute page was reached through the page's own information link; metadata re-confirmed Gazette 14189, publication 1372/09/01, promulgation 1372/08/25 and effective date 1372/09/17. Raw bytes, SHA-256 and Gazette issue bytes were not captured.",
           "approvalDateShown": "1372/08/11",
           "guardianCouncilConfirmationDateShown": "1372/08/19",
           "officialAttributeUrl": "https://qavanin.ir/Law/Attribute/?IDS=16863897128756457315",
@@ -679,9 +679,9 @@
           "effectiveFromShown": "1372/09/17",
           "humanReviewStatus": "pending",
           "useInLegalAnswers": false,
-          "note": "متن و فراداده صفحه رسمی Qavanin در مشاهده مستقیم ۱۴۰۵/۰۹/۰۴ قابل خواندن بودند. شماره روزنامه رسمی ۱۴۱۸۹، انتشار ۱۳۷۲/۰۹/۰۱، ابلاغ ۱۳۷۲/۰۸/۲۵ و اجرا ۱۳۷۲/۰۹/۱۷ نمایش داده شد. بایت خام HTTP، SHA-256 و فایل اصل روزنامه رسمی دریافت نشده و بازبینی انسانی و نسخه معتبر در تاریخ واقعه تأیید نشده‌اند؛ استفاده در پاسخ حقوقی ممنوع است.",
+          "note": "متن و فراداده صفحه رسمی Qavanin در مشاهده مستقیم ۱۴۰۵/۰۹/۰۴ قابل خواندن بودند. شماره روزنامه رسمی ۱۴۱۸۹، انتشار ۱۳۷۲/۰۹/۰۱، ابلاغ ۱۳۷۲/۰۸/۲۵ و اجرا ۱۳۷۲/۰۹/۱۷ نمایش داده شد. بایت خام HTTP، SHA-256 و فایل اصل روزنامه رسمی دریافت نشده و بازبینی انسانی و نسخه معتبر در تاریخ واقعه تأیید نشده‌اند؛ استفاده در پاسخ حقوقی ممنوع است. Rechecked on 2026-11-30: matching official text and metadata pages rendered again; raw response bytes, reproducible SHA-256 and Gazette issue bytes remain unavailable, so the candidate remains research-only.",
           "latestTextObservation": {
-            "observedAt": "2026-11-25",
+            "observedAt": "2026-11-30",
             "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=16863897128756457315",
             "textPageRendered": true,
             "visibleLines": [
@@ -729,7 +729,7 @@
           "officialGazetteIssueBytesRetrieved": false,
           "officialGazettePublicationDateShown": "1372/09/01",
           "promulgationDateShown": "1372/08/25",
-          "metadataLastDirectFetchAt": "2026-11-25",
+          "metadataLastDirectFetchAt": "2026-11-30",
           "textVisibleLines": [
             7,
             9,
@@ -767,21 +767,16 @@
             19,
             21,
             22,
-            23,
             24,
-            25,
             26,
-            27,
-            29,
             30,
-            31,
             32,
             33,
             34
           ],
           "primarySourceVerified": false,
           "latestMetadataObservation": {
-            "observedAt": "2026-11-25",
+            "observedAt": "2026-11-30",
             "directMetadataUrl": "https://qavanin.ir/Law/Attribute/?IDS=16863897128756457315",
             "metadataPageRendered": true,
             "visibleLines": [
@@ -790,14 +785,9 @@
               19,
               21,
               22,
-              23,
               24,
-              25,
               26,
-              27,
-              29,
               30,
-              31,
               32,
               33,
               34
@@ -814,8 +804,39 @@
             "humanReviewStatus": "pending",
             "useInLegalAnswers": false
           },
-          "metadataRetrievedAt": "2026-11-25",
-          "metadataPageRendered": true
+          "metadataRetrievedAt": "2026-11-30",
+          "metadataPageRendered": true,
+          "latestDirectObservationFile": "docs/check-law-qavanin-direct-observation-20261130.json",
+          "latestDirectObservation": {
+            "file": "docs/check-law-qavanin-direct-observation-20261130.json",
+            "observedAt": "2026-11-30",
+            "sourceClass": "primary-official-qavanin-rendered-text-and-metadata-observation",
+            "status": "official portal text and metadata re-rendered; raw HTTP bytes, reproducible hash and Gazette issue bytes absent",
+            "textRendered": true,
+            "textVisibleLines": [
+              7,
+              68
+            ],
+            "metadataRendered": true,
+            "metadataVisibleLines": [
+              19,
+              34
+            ],
+            "approvalDateShown": "1372/08/11",
+            "guardianCouncilConfirmationDateShown": "1372/08/19",
+            "notificationNumberShown": "52663",
+            "officialGazetteNumberShown": "14189",
+            "officialGazettePublicationDateShown": "1372/09/01",
+            "promulgationDateShown": "1372/08/25",
+            "effectiveDateShown": "1372/09/17",
+            "rawHttpBytesCaptured": false,
+            "rawResponseSha256": null,
+            "officialGazetteIssueBytesRetrieved": false,
+            "primarySourceVerified": false,
+            "humanReviewStatus": "pending",
+            "eventDateVersioningApproved": false,
+            "useInLegalAnswers": false
+          }
         },
         {
           "url": "https://qavanin.ir/Law/TreeText/?IDS=5510706429727435487",
@@ -1464,63 +1485,23 @@
         "note": "Fresh rendered-page observation only. The original 1355 act's effective date and the 1403 regulation's effective date are distinct. No event-date legal version is approved until raw bytes, SHA-256, Gazette issue and independent human review are recorded."
       },
       "latest1372Observation": {
-        "file": "docs/check-law-qavanin-recheck-20261125.json",
-        "observedAt": "2026-11-25",
-        "sourceClass": "primary-official-qavanin-rendered-observation",
-        "status": "official-portal-rendered-text-and-metadata-observation-only",
+        "file": "docs/check-law-qavanin-direct-observation-20261130.json",
+        "observedAt": "2026-11-30",
+        "sourceClass": "primary-official-qavanin-rendered-text-and-metadata-observation",
+        "status": "official portal text and metadata re-rendered; raw HTTP bytes, reproducible hash and Gazette issue bytes absent",
         "textRendered": true,
         "textVisibleLines": [
           7,
-          9,
-          42,
-          43,
-          44,
-          45,
-          46,
-          47,
-          48,
-          49,
-          50,
-          51,
-          52,
-          53,
-          54,
-          55,
-          56,
-          57,
-          58,
-          59,
-          60,
-          61,
-          62,
-          63,
-          64,
-          65,
-          66,
-          67,
           68
         ],
         "metadataRendered": true,
         "metadataVisibleLines": [
-          7,
-          9,
           19,
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          29,
-          30,
-          31,
-          32,
-          33,
           34
         ],
         "approvalDateShown": "1372/08/11",
         "guardianCouncilConfirmationDateShown": "1372/08/19",
+        "notificationNumberShown": "52663",
         "officialGazetteNumberShown": "14189",
         "officialGazettePublicationDateShown": "1372/09/01",
         "promulgationDateShown": "1372/08/25",
@@ -1531,7 +1512,13 @@
         "primarySourceVerified": false,
         "humanReviewStatus": "pending",
         "eventDateVersioningApproved": false,
-        "useInLegalAnswers": false
+        "useInLegalAnswers": false,
+        "priorMetadataObservation": {
+          "file": "docs/check-law-qavanin-recheck-20261125.json",
+          "observedAt": "2026-11-25",
+          "reverifiedAt": "2026-11-30",
+          "reverifiedOnLatestObservation": true
+        }
       },
       "latestConsolidatedTextObservation": {
         "file": "docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json",
@@ -1837,10 +1824,10 @@
         "useInLegalAnswers": false,
         "observationFile": "docs/check-law-qavanin-direct-observation-20261128.json"
       },
-      "latest1372TextObservationFile": "docs/check-law-qavanin-direct-observation-20261129.json",
+      "latest1372TextObservationFile": "docs/check-law-qavanin-direct-observation-20261130.json",
       "latest1372TextObservation": {
-        "file": "docs/check-law-qavanin-direct-observation-20261129.json",
-        "observedAt": "2026-11-29",
+        "file": "docs/check-law-qavanin-direct-observation-20261130.json",
+        "observedAt": "2026-11-30",
         "sourceClass": "primary-official-qavanin-rendered-text-and-metadata-observation",
         "status": "official portal text and metadata re-rendered; raw HTTP bytes, reproducible hash and Gazette issue bytes absent",
         "textRendered": true,
@@ -1860,19 +1847,19 @@
         "officialGazettePublicationDateShown": "1372/09/01",
         "promulgationDateShown": "1372/08/25",
         "effectiveDateShown": "1372/09/17",
-        "priorMetadataObservation": {
-          "file": "docs/check-law-qavanin-recheck-20261125.json",
-          "observedAt": "2026-11-25",
-          "reverifiedAt": "2026-11-29",
-          "reverifiedOnLatestObservation": true
-        },
         "rawHttpBytesCaptured": false,
         "rawResponseSha256": null,
         "officialGazetteIssueBytesRetrieved": false,
         "primarySourceVerified": false,
         "humanReviewStatus": "pending",
         "eventDateVersioningApproved": false,
-        "useInLegalAnswers": false
+        "useInLegalAnswers": false,
+        "priorMetadataObservation": {
+          "file": "docs/check-law-qavanin-recheck-20261125.json",
+          "observedAt": "2026-11-25",
+          "reverifiedAt": "2026-11-30",
+          "reverifiedOnLatestObservation": true
+        }
       },
       "latestConsolidatedMetadataObservation": {
         "file": "docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json",
@@ -2300,9 +2287,9 @@
   "latestTextOnlyObservationFile": "docs/check-law-qavanin-text-only-observation-20261127.json",
   "lastDirectObservationAt": "2026-11-28",
   "latestDirectObservationFile": "docs/check-law-qavanin-direct-observation-20261128.json",
-  "last1372TextObservationAt": "2026-11-29",
-  "latest1372TextObservationFile": "docs/check-law-qavanin-direct-observation-20261129.json",
-  "last1372MetadataReverificationAt": "2026-11-29",
+  "last1372TextObservationAt": "2026-11-30",
+  "latest1372TextObservationFile": "docs/check-law-qavanin-direct-observation-20261130.json",
+  "last1372MetadataReverificationAt": "2026-11-30",
   "lastConsolidatedTextObservationAt": "2026-11-29",
   "latestConsolidatedTextObservationFile": "docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json",
   "lastConsolidatedMetadataObservationAt": "2026-12-02",
