@@ -17,6 +17,14 @@ function validRecord() {
     panel_name: 'SolidCP 1.5.1',
     panel_confirmed_for_account: true,
     backup_format: 'provider-full-account-archive',
+    backup_archive: {
+      backup_id: 'backup-2026-11-30-01',
+      created_at_utc: '2026-11-30T16:00:00Z',
+      downloaded_at_utc: '2026-12-01T17:00:00Z',
+      file_name: 'full-account-20261130.tar.gz',
+      size_bytes: 147200000,
+      sha256: 'a'.repeat(64)
+    },
     restore_tool: 'IranHost isolated restore service',
     restore_tool_version: 'provider-confirmed-2026-11',
     restore_mode: 'provider-managed-sandbox',
@@ -40,6 +48,7 @@ test('complete synthetic host report is only ready for independent review, never
   const report = validateHostInspection(validRecord());
   assert.equal(report.status, 'HOST_INSPECTION_READY_FOR_INDEPENDENT_REVIEW', JSON.stringify(report));
   assert.equal(report.host_inspection_ready_for_independent_review, true);
+  assert.equal(report.backup_archive_bytes_verified, false);
   assert.equal(report.restore_proven, false);
   assert.equal(report.destination_validated, false);
   assert.equal(report.deployment_authorized, false);
@@ -80,6 +89,36 @@ test('rejects backup Complete status or an unspecified backup format', () => {
     assert.ok(report.issues.includes('backup_format_not_identified'));
     assert.equal(report.restore_proven, false);
   }
+});
+
+test('requires downloaded archive identity metadata, not a displayed size or Complete label', () => {
+  const mutations = [
+    record => { delete record.backup_archive.sha256; },
+    record => { record.backup_archive.size_bytes = '140.38 MB'; },
+    record => { record.backup_archive.size_bytes = 0; },
+    record => { record.backup_archive.sha256 = '0'.repeat(64); },
+    record => { record.backup_archive.sha256 = 'not-a-sha256'; },
+    record => { record.backup_archive.file_name = '../backup.tar.gz'; },
+    record => { record.backup_archive.downloaded_at_utc = '2026-11-29T17:00:00Z'; },
+    record => { record.backup_archive.downloaded_at_utc = '2026-12-02T17:00:00Z'; }
+  ];
+  for (const mutate of mutations) {
+    const record = validRecord();
+    mutate(record);
+    const report = validateHostInspection(record);
+    assert.equal(report.host_inspection_ready_for_independent_review, false);
+    assert.equal(report.backup_archive_bytes_verified, false);
+    assert.equal(report.restore_proven, false);
+  }
+});
+
+test('a syntactically valid archive SHA-256 remains metadata until actual archive bytes are rehashed', () => {
+  const report = validateHostInspection(validRecord());
+  assert.equal(report.host_inspection_ready_for_independent_review, true);
+  assert.equal(report.backup_archive_bytes_verified, false);
+  assert.equal(report.restore_proven, false);
+  assert.equal(report.destination_validated, false);
+  assert.equal(report.deployment_authorized, false);
 });
 
 test('requires the control panel to be confirmed for the exact hosting account', () => {
