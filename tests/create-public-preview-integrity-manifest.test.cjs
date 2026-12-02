@@ -142,3 +142,34 @@ test('refuses an unexpected branch identity', t => {
   fs.writeFileSync(metadataPath, JSON.stringify(metadata), { mode: 0o600 });
   assert.throws(() => createPublicPreviewIntegrityManifest(f.packageRoot), /unexpected_source_branch/);
 });
+
+
+test('rejects duplicate and Unicode-normalization-colliding metadata keys before manifest creation', t => {
+  const f = fixture(t);
+  const metadataPath = path.join(f.packageRoot, 'handoff', 'PREVIEW-METADATA.json');
+  const original = fs.readFileSync(metadataPath, 'utf8');
+  const duplicate = original.replace(
+    /"api_enabled": false,/,
+    '"api_enabled": true,\\n  "api_enabled": false,'
+  );
+  assert.notEqual(duplicate, original);
+  fs.writeFileSync(metadataPath, duplicate, { mode: 0o600 });
+  assert.throws(
+    () => createPublicPreviewIntegrityManifest(f.packageRoot),
+    /duplicate_json_key:api_enabled/
+  );
+  assert.equal(fs.existsSync(f.manifestPath), false);
+
+  fs.writeFileSync(metadataPath, original, { mode: 0o600 });
+  const normalizedCollision = original.replace(
+    /"api_enabled": false,/,
+    '"api_enabled": false,\\n  "ａｐｉ_enabled": false,'
+  );
+  assert.notEqual(normalizedCollision, original);
+  fs.writeFileSync(metadataPath, normalizedCollision, { mode: 0o600 });
+  assert.throws(
+    () => createPublicPreviewIntegrityManifest(f.packageRoot),
+    /unicode_normalization_collision_json_key/
+  );
+  assert.equal(fs.existsSync(f.manifestPath), false);
+});
