@@ -46,6 +46,7 @@ jobs:
           node --check scripts/create-public-preview-integrity-manifest.cjs
           node --check scripts/verify-public-preview-artifact.cjs
           node --check scripts/verify-public-preview-roundtrip.cjs
+          node --check scripts/verify-staging-preview-http.cjs
           node --check scripts/verify-public-preview-artifact-http.cjs
           node --check scripts/wait-for-experimental-ci.cjs
           node --check tests/real-browser-smoke.cjs
