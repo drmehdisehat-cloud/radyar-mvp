@@ -29,7 +29,8 @@ test('experimental CI push and pull-request scopes are explicit and documented',
   assert.deepEqual(pushBranches, [
     'dadyar/mvp-sync-028',
     'dadyar/preview-auth-policy-20261030',
-    'dadyar/ai-chat-private-20261101'
+    'dadyar/ai-chat-private-20261101',
+    'dadyar/staging-http-verifier-20261130'
   ]);
   assert.deepEqual(pullRequestBranches, [
     'main',
