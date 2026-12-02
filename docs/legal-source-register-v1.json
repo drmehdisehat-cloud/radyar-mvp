@@ -666,7 +666,44 @@
           "primarySourceVerified": false,
           "eventDateVersioningApproved": false,
           "lastMetadataFetchAt": "2026-11-29",
-          "lastMetadataFetchResult": "Official Qavanin Attribute metadata page rendered on 2026-11-29; the separate TreeText request timed out in this retrieval."
+          "lastMetadataFetchResult": "Official Qavanin Attribute metadata page rendered on 2026-11-29; the separate TreeText request timed out in this retrieval.",
+          "latestRecheck20261202": {
+            "observedAt": "2026-12-02",
+            "sourceClass": "primary-official-qavanin-cross-check",
+            "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=634882870797924421",
+            "directMetadataUrl": "https://qavanin.ir/Law/Attribute/?IDS=634882870797924421",
+            "consolidatedLawTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+            "consolidatedLawStatusIndexUrl": "https://qavanin.ir/Law/StatusIndex/?IDS=11400475274213876131",
+            "regulationTextRendered": false,
+            "regulationTextResult": "timeout",
+            "consolidatedLawTextRendered": true,
+            "consolidatedLawTextLines": [
+              7,
+              159
+            ],
+            "statusIndexRendered": true,
+            "statusIndexShowsRegulationAffectingChequeLaw": true,
+            "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+            "article7BandsInRials": [
+              "کمتر از 780/000/000",
+              "780/000/000 تا 3/900/000/000",
+              "بیشتر از 3/900/000/000"
+            ],
+            "approvalDateShown": "1403/03/30",
+            "notificationNumberShown": "56261/ت62298هـ",
+            "officialGazetteNumberShown": "23097",
+            "officialGazettePublicationDateShown": "1403/04/23",
+            "promulgationDateShown": "1403/04/04",
+            "effectiveDateShown": "1403/05/08",
+            "rawHttpBytesCaptured": false,
+            "rawResponseSha256": null,
+            "officialGazetteIssueBytesRetrieved": false,
+            "primarySourceVerified": false,
+            "humanReviewStatus": "pending",
+            "eventDateVersioningApproved": false,
+            "useInLegalAnswers": false,
+            "note": "Cross-check only. The regulation TreeText request timed out; metadata and status-index pages rendered. Raw bytes, SHA-256, Gazette issue bytes and independent human review remain unavailable."
+          }
         },
         {
           "url": "https://qavanin.ir/Law/TreeText/?IDS=16863897128756457315",
@@ -1822,7 +1859,7 @@
         "eventDateVersioningApproved": false,
         "useInLegalAnswers": false
       },
-      "latestDirectObservationFile": "docs/check-law-qavanin-crosscheck-20261202.json",
+      "latestDirectObservationFile": "docs/check-law-qavanin-direct-observation-20261128.json",
       "latestDirectObservation": {
         "observedAt": "2026-11-28",
         "textPageRendered": true,
@@ -1970,7 +2007,8 @@
         "eventDateVersioningApproved": false,
         "humanReviewStatus": "pending",
         "useInLegalAnswers": false
-      }
+      },
+      "latestCrossCheckFile": "docs/check-law-qavanin-crosscheck-20261202.json"
     },
     {
       "id": "uniform-opinion-850",
