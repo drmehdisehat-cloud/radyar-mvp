@@ -137,7 +137,9 @@
             "humanReviewStatus": "pending",
             "eventDateVersioningApproved": false,
             "useInLegalAnswers": false,
-            "observationFile": "docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json"
+            "observationFile": "docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json",
+            "originalGazetteNumberShown": "9210",
+            "originalGazettePublicationDateShown": "1355/05/19"
           },
           "primarySourceVerified": false,
           "latestRecheck": {
@@ -1916,7 +1918,9 @@
         "primarySourceVerified": false,
         "humanReviewStatus": "pending",
         "eventDateVersioningApproved": false,
-        "useInLegalAnswers": false
+        "useInLegalAnswers": false,
+        "originalGazetteNumberShown": "9210",
+        "originalGazettePublicationDateShown": "1355/05/19"
       },
       "latest1403MetadataObservation": {
         "file": "docs/check-law-1403-threshold-metadata-recheck-20261129.json",

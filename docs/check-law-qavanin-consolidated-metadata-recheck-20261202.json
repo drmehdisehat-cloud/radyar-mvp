@@ -63,7 +63,9 @@
     "humanReviewStatus": "pending",
     "eventDateVersioningApproved": false,
     "useInLegalAnswers": false,
-    "observationFile": "docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json"
+    "observationFile": "docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json",
+    "originalGazetteNumberShown": "9210",
+    "originalGazettePublicationDateShown": "1355/05/19"
   },
   "verification": {
     "rawHttpResponseBytesCaptured": false,
