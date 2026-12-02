@@ -12,8 +12,8 @@
 - مسیر دقیق و بدون redirect برابر /dadyar-preview/.
 - فایل سرو‌شده باید همان بایت‌های فایل مقصد اعتبارسنجی‌شده باشد.
 - هیچ cookie، داده موکل، کلید API، سرویس backend یا اتصال خروجی به API لازم نیست.
-- میزبان باید هدرهای `Cache-Control: no-store`، `Strict-Transport-Security: max-age=31536000` (حداقل یک سال)، `X-Content-Type-Options: nosniff`، `Referrer-Policy: no-referrer`، `X-Frame-Options: DENY` و `X-Robots-Tag: noindex, nofollow, noarchive` را ارسال کند. HSTS با `max-age` تکراری، مقدار نامعتبر/کمتر از یک سال یا directive ناشناخته رد می‌شود.
-- هدر `Content-Security-Policy` باید دقیقاً با سیاست CSP داخل meta صفحه برابر باشد؛ نبود یا اختلاف هر هدر، بررسی را متوقف می‌کند.
+- میزبان باید هدرهای `Cache-Control: no-store`، `Strict-Transport-Security: max-age=31536000` (حداقل یک سال)، `X-Content-Type-Options: nosniff`، `Referrer-Policy: no-referrer`، `X-Frame-Options: DENY`، `Cross-Origin-Resource-Policy: same-origin`، `Permissions-Policy: camera=(), microphone=(), geolocation=()` و `X-Robots-Tag: noindex, nofollow, noarchive` را ارسال کند. HSTS با `max-age` تکراری، مقدار نامعتبر/کمتر از یک سال یا directive ناشناخته رد می‌شود.
+- هدر `Content-Security-Policy` باید تمام directiveهای meta را با همان مقادیر حفظ کند و علاوه بر آن `frame-ancestors 'none'` داشته باشد؛ این directive فقط در هدر HTTP قابل اعمال است و نباید به meta منتقل شود.
 - اپراتور باید origin دقیق staging را از کانال مورد اعتماد مالک دریافت و در متغیر محیطی DADYAR_STAGING_ORIGIN pin کند. ابزار بدون این pin هیچ درخواست شبکه‌ای نمی‌فرستد و origin ورودی CLI را به‌تنهایی قابل اعتماد نمی‌داند.
 
 ## اجرا
@@ -37,7 +37,7 @@ DADYAR_STAGING_ORIGIN=https://STAGING-HOST \
 1. origin درخواست دقیقاً با DADYAR_STAGING_ORIGIN مورد اعتماد مالک برابر باشد؛ بدون pin، درخواست شبکه ممنوع است.
 2. پاسخ HTTP دقیقاً 200 باشد و هیچ redirect رخ ندهد.
 3. Content-Type برابر text/html باشد و پاسخ cookie تنظیم نکند.
-4. هدرهای امنیتی HTTP دقیقاً مطابق سیاست بالا باشند و CSP هدر با CSP داخل صفحه تطبیق کند.
+4. هدرهای امنیتی HTTP دقیقاً مطابق سیاست بالا باشند؛ CSP هدر باید سیاست meta را بدون تضعیف حفظ کند و `frame-ancestors 'none'` را در سطح HTTP اضافه کند.
 5. اندازه پاسخ از یک مگابایت بیشتر نباشد.
 6. SHA-256 بایت‌های دریافتی دقیقاً با فایل مقصد بازبینی‌شده برابر باشد.
 7. صفحه فارسی RTL، viewport موبایل، noindex و no-referrer داشته باشد.
