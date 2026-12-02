@@ -46,7 +46,7 @@ test('Qavanin cheque-law URLs remain non-authorizing research candidates until t
   );
   assert.ok(original, 'official original-law text URL must remain discoverable');
   assert.equal(original.candidateStatus, 'official-consolidated-text-and-metadata-rendered-2026-11-29-raw-bytes-not-captured');
-  assert.match(original.lastDirectFetchResult, /consolidated TreeText page and Attribute metadata page both rendered/);
+  assert.match(original.lastDirectFetchResult, /Same-day observations conflict on whether the consolidated TreeText page rendered/);
   assert.equal(original.latestMetadataObservation.observedAt, '2026-12-02');
   assert.equal(original.latestTextObservation.observedAt, '2026-11-29');
   assert.equal(original.latestRecheck.directTextPageRendered, true);
@@ -141,8 +141,8 @@ test('Qavanin cheque-law URLs remain non-authorizing research candidates until t
   assert.equal(record.useInLegalAnswers, false);
 });
 
-test('registry retains the 2026-11-23 source observations while tracking the 2026-11-29 registry update', () => {
-  assert.equal(register.observedAt, '2026-11-29');
+test('registry retains historical source observations while tracking the 2026-12-02 registry update', () => {
+  assert.equal(register.observedAt, '2026-12-02');
   const record = register.records.find(item => item.id === 'check-issuance-law');
   const page = record.officialPortalObservation.amendmentPages.find(item => item.id === 'check-amendment-1400');
   assert.ok(page);
