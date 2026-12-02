@@ -126,6 +126,41 @@
   "decision": {
     "status": "research-only",
     "legalAnswerUsePermitted": false,
-    "reason": "The consolidated official Qavanin page and status index rendered, and the 1403 regulation metadata identifies Gazette 23097 and effective date 1403/05/08. The regulation text request timed out; raw bytes, reproducible SHA-256, Gazette issue bytes and independent legal review remain unavailable. Do not infer a valid event-date rule or use these thresholds in legal answers until the exact regulation text and transition rules are verified."
+    "reason": "The consolidated official Qavanin page and status index rendered, and the 1403 regulation metadata identifies Gazette 23097 and effective date 1403/05/08. The regulation text request timed out; raw bytes, reproducible SHA-256, Gazette issue bytes and independent legal review remain unavailable. Do not infer a valid event-date rule or use these thresholds in legal answers until the exact regulation text and transition rules are verified. A second same-day observation records a transfer interstitial for the same TreeText document while this crosscheck records rendered text; this unresolved conflict is explicitly preserved, and no legal-answer use is permitted."
+  },
+  "sameDayObservationConflict": {
+    "observationDate": "2026-12-02",
+    "documentId": "11400475274213876131",
+    "status": "conflicting_same_day_render_observations",
+    "policy": "unresolved_do_not_choose_or_merge",
+    "observations": [
+      {
+        "file": "docs/check-law-qavanin-crosscheck-20261202.json",
+        "page": "TreeText",
+        "rendered": true,
+        "visibleLineRange": [
+          7,
+          159
+        ],
+        "rawHttpResponseBytesCaptured": false,
+        "rawResponseSha256": null
+      },
+      {
+        "file": "docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json",
+        "page": "TreeText",
+        "rendered": false,
+        "result": "transfer-interstitial-only",
+        "rawHttpResponseBytesCaptured": false,
+        "rawResponseSha256": null
+      }
+    ],
+    "conservativeDisposition": {
+      "primarySourceVerified": false,
+      "eventDateVersioningApproved": false,
+      "humanReviewStatus": "pending",
+      "useInLegalAnswers": false,
+      "legalConclusionPermitted": false
+    },
+    "explanation": "Two observations dated 2026-12-02 report incompatible rendering outcomes for the same consolidated TreeText document. Without raw response bytes and a reproducible digest, neither observation supersedes the other. Preserve both observations and keep the source research-only."
   }
 }
