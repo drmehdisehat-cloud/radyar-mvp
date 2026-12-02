@@ -222,7 +222,9 @@ test('rejects missing or weakened staging security headers and a CSP header that
     ['referrer-policy', 'origin-when-cross-origin', /Referrer-Policy must be no-referrer/],
     ['x-frame-options', 'SAMEORIGIN', /X-Frame-Options must be DENY/],
     ['strict-transport-security', 'max-age=0', /max-age must be at least 31536000 seconds/],
+    ['strict-transport-security', 'max-age=abc', /max-age must be at least 31536000 seconds/],
     ['strict-transport-security', 'max-age=31536000; max-age=0', /exactly one max-age directive/],
+    ['strict-transport-security', 'max-age=31536000; includeSubDomains; includeSubDomains', /must not duplicate directives/],
     ['strict-transport-security', 'max-age=31536000; unknown=value', /unsupported directive/],
     ['x-robots-tag', 'noindex, follow', /X-Robots-Tag must include nofollow/],
     ['content-security-policy', "default-src *", /Content-Security-Policy must exactly match/]
