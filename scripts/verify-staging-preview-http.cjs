@@ -399,11 +399,6 @@ function assertOfflinePreviewHtml(html) {
   }
 
   const directives = cspDirectives(html);
-  for (const name of ['script-src-elem', 'script-src-attr', 'style-src-elem', 'style-src-attr']) {
-    if (Object.prototype.hasOwnProperty.call(directives, name)) {
-      fail('CSP directive must not override the reviewed script/style hash policy: ' + name);
-    }
-  }
   for (const name of ['default-src', 'connect-src', 'img-src', 'font-src', 'object-src', 'frame-src',
     'media-src', 'manifest-src', 'worker-src', 'child-src', 'form-action', 'base-uri']) {
     const values = directives[name] || [];
@@ -413,6 +408,22 @@ function assertOfflinePreviewHtml(html) {
   const styleHash = "'sha256-" + crypto.createHash('sha256').update(styles[0][2], 'utf8').digest('base64') + "'";
   if (JSON.stringify(directives['script-src'] || []) !== JSON.stringify([scriptHash])) fail('CSP script hash does not match exact inline script bytes');
   if (JSON.stringify(directives['style-src'] || []) !== JSON.stringify([styleHash])) fail('CSP style hash does not match exact inline style bytes');
+
+  // Element-specific directives may only repeat the exact reviewed hash policy.
+  // Attribute-specific directives must be exactly 'none'; this permits the
+  // stricter policy already used by the current preview without weakening hashes.
+  const specificPolicies = [
+    ['script-src-elem', [scriptHash]],
+    ['style-src-elem', [styleHash]],
+    ['script-src-attr', ["'none'"]],
+    ['style-src-attr', ["'none'"]]
+  ];
+  for (const [name, expected] of specificPolicies) {
+    if (Object.prototype.hasOwnProperty.call(directives, name) &&
+        JSON.stringify(directives[name]) !== JSON.stringify(expected)) {
+      fail('CSP directive must not override the reviewed script/style hash policy: ' + name);
+    }
+  }
 }
 
 async function readBodyLimited(response, limit) {
