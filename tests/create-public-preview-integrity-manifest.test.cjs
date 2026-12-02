@@ -150,7 +150,7 @@ test('rejects duplicate and Unicode-normalization-colliding metadata keys before
   const original = fs.readFileSync(metadataPath, 'utf8');
   const duplicate = original.replace(
     /"api_enabled": false,/,
-    '"api_enabled": true,\\n  "api_enabled": false,'
+    '"api_enabled": true,"api_enabled": false,'
   );
   assert.notEqual(duplicate, original);
   fs.writeFileSync(metadataPath, duplicate, { mode: 0o600 });
@@ -163,7 +163,7 @@ test('rejects duplicate and Unicode-normalization-colliding metadata keys before
   fs.writeFileSync(metadataPath, original, { mode: 0o600 });
   const normalizedCollision = original.replace(
     /"api_enabled": false,/,
-    '"api_enabled": false,\\n  "ａｐｉ_enabled": false,'
+    '"api_enabled": false,"ａｐｉ_enabled": false,'
   );
   assert.notEqual(normalizedCollision, original);
   fs.writeFileSync(metadataPath, normalizedCollision, { mode: 0o600 });
