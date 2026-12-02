@@ -101,15 +101,27 @@ test('rejects duplicate CSP directives instead of accepting a misleading last va
   assert.throws(() => assertOfflinePreviewHtml(unsafe), /CSP directive must not be duplicated: connect-src/);
 });
 
-test('rejects CSP element and attribute directives that can override reviewed script/style hash policy', () => {
+test('accepts strict attribute none policies and rejects element or attribute policies that weaken reviewed hashes', () => {
   const base = htmlWith();
+  const scriptHash = "'sha256-" + hash(script) + "'";
+  const styleHash = "'sha256-" + hash(style) + "'";
+  const strictSpecificPolicies = base.replace(
+    "script-src " + scriptHash + "; style-src " + styleHash,
+    "script-src-elem " + scriptHash + "; script-src-attr 'none'; " +
+      "style-src-elem " + styleHash + "; style-src-attr 'none'; " +
+      "script-src " + scriptHash + "; style-src " + styleHash
+  );
+  assert.doesNotThrow(() => assertOfflinePreviewHtml(strictSpecificPolicies));
+
   for (const directive of [
     "script-src-elem 'unsafe-inline'",
+    "script-src-elem *",
     "script-src-attr 'unsafe-inline'",
     "style-src-elem 'unsafe-inline'",
+    "style-src-elem *",
     "style-src-attr 'unsafe-inline'"
   ]) {
-    const unsafe = base.replace("style-src '", directive + "; style-src '");
+    const unsafe = base.replace("style-src " + styleHash, directive + "; style-src " + styleHash);
     assert.throws(
       () => assertOfflinePreviewHtml(unsafe),
       /CSP directive must not override the reviewed script\/style hash policy/
