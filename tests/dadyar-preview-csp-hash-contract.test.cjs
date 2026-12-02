@@ -21,8 +21,8 @@ test('offline preview authorizes only the exact inline script and stylesheet has
   assert.match(csp, /default-src 'none'/);
   assert.match(csp, /connect-src 'none'/);
   assert.match(csp, /form-action 'none'/);
-  assert.match(csp, /(?:^|;)\\s*script-src-attr 'none'/, 'inline event-handler attributes must be explicitly blocked');
-  assert.match(csp, /(?:^|;)\\s*style-src-attr 'none'/, 'inline style attributes must be explicitly blocked');
+  assert.match(csp, /(?:^|;)\s*script-src-attr 'none'/, 'inline event-handler attributes must be explicitly blocked');
+  assert.match(csp, /(?:^|;)\s*style-src-attr 'none'/, 'inline style attributes must be explicitly blocked');
   assert.match(csp, /base-uri 'none'/);
   assert.doesNotMatch(csp, /(?:^|;)\s*prefetch-src\b/i, 'unsupported prefetch-src directive must not generate Chromium CSP warnings');
   assert.ok(csp.includes("script-src 'sha256-" + cspHash(script) + "'"), 'script hash does not match exact inline bytes; expected sha256-' + cspHash(script));
