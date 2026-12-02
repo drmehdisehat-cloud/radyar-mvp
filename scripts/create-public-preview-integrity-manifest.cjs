@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { readStableRegularFile } = require('./stable-file-integrity.cjs');
+const { parseJsonRejectDuplicateKeys } = require('./strict-json.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const BRANCH = 'dadyar/ai-chat-private-20261101';
@@ -86,8 +87,13 @@ function createPublicPreviewIntegrityManifest(packageRootArg) {
 
   let metadata;
   try {
-    metadata = JSON.parse(metadataRead.bytes.toString('utf8'));
-  } catch {
+    metadata = parseJsonRejectDuplicateKeys(metadataRead.bytes.toString('utf8'));
+  } catch (error) {
+    if (error instanceof SyntaxError &&
+        (String(error.message).startsWith('duplicate_json_key:') ||
+         error.message === 'unicode_normalization_collision_json_key')) {
+      throw error;
+    }
     fail('preview_metadata_invalid_json');
   }
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
