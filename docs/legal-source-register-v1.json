@@ -1,6 +1,6 @@
 {
   "schema": "dadyar-legal-source-register-v1",
-  "observedAt": "2026-11-29",
+  "observedAt": "2026-12-02",
   "policy": {
     "approvalRule": "A secondary page, search result, owner image, or plausible official-portal URL is not an authenticated primary legal source.",
     "answerUse": "Only records with an independently verified primary document, event-date version, direct document URL, and approved human review may support a legal answer.",
@@ -479,56 +479,60 @@
         },
         {
           "url": "https://qavanin.ir/Law/TreeText/?IDS=634882870797924421",
-          "candidateStatus": "official-regulation-text-and-metadata-rendered-2026-11-26-raw-bytes-not-captured",
+          "candidateStatus": "official-Qavanin-status-index-and-attribute-metadata-rechecked-2026-12-02; regulation-text-timeout; raw-bytes-not-captured",
           "documentId": "634882870797924421",
           "sourceClass": "primary-official-qavanin",
           "discoverySource": "https://qavanin.ir/Law/StatusIndex/?IDS=11400475274213876131",
-          "lastDirectFetchAt": "2026-11-26",
-          "lastDirectFetchResult": "On 2026-11-26 the official Qavanin TreeText and Attribute pages for the 1403 executive regulation both rendered. The cheque-law Article 7 schedule row is visible at lines 787-793; metadata shows Gazette 23097, publication 1403/04/23 and effective date 1403/05/08. Raw bytes, SHA-256 and Gazette scan/PDF bytes were not captured.",
+          "lastDirectFetchAt": "2026-12-02",
+          "lastDirectFetchResult": "On 2026-12-02 the consolidated cheque-law TreeText page and StatusIndex rendered; the StatusIndex row 10 identifies the 1403/03/30 regulation as affecting the law and Article 7 shows the 1403/03/30 amendment marker. The regulation Attribute page rendered and shows Gazette 23097, publication 1403/04/23 and effective date 1403/05/08; the regulation TreeText request timed out. Raw bytes, SHA-256, Gazette issue bytes and independent human review remain unavailable.",
           "approvalDateShown": "1403/03/30",
           "humanReviewStatus": "pending",
           "useInLegalAnswers": false,
           "note": "بازبینی مستقیم ۱۴۰۵/۰۹/۰۵: متن و فراداده مصوبه ۱۴۰۳/۰۳/۳۰ در Qavanin نمایش داده شد؛ ردیف ماده ۷ قانون صدور چک و حدود ریالی آن در جدول قابل مشاهده است. فراداده شماره روزنامه رسمی ۲۳۰۹۷، تاریخ انتشار ۱۴۰۳/۰۴/۲۳، ابلاغ ۱۴۰۳/۰۴/۰۴ و اجرا ۱۴۰۳/۰۵/۰۸ را نشان می‌دهد. صفحه تصویر روزنامه رسمی باز شد اما فایل تصویر/PDF دریافت و هش‌گذاری نشد؛ بنابراین این منبع هنوز برای پاسخ حقوقی مجاز نیست.",
           "latestRecheck": {
-            "observedAt": "2026-11-26",
-            "sourceClass": "primary-official-qavanin",
-            "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=634882870797924421",
-            "directMetadataUrl": "https://qavanin.ir/Law/Attribute/?IDS=634882870797924421",
-            "textPageRendered": true,
-            "textPageLines": [
-              7,
-              45
-            ],
-            "chequeArticle7TableLines": [
-              787,
-              793
-            ],
-            "article7BandsInRials": [
-              "780/000/000",
-              "780/000/000 تا 3/900/000/000",
-              "3/900/000/000"
-            ],
-            "metadataPageRendered": true,
-            "metadataPageLines": [
-              19,
-              34
-            ],
-            "decisionDateShown": "1403/03/30",
-            "notificationNumberShown": "56261/ت62298هـ",
-            "officialGazetteNumberShown": "23097",
-            "officialGazettePublicationDateShown": "1403/04/23",
-            "promulgationDateShown": "1403/04/04",
-            "effectiveDateShown": "1403/05/08",
-            "lastStatusShown": "1403/08/27",
-            "rawHttpBytesCaptured": false,
-            "rawResponseSha256": null,
-            "officialGazetteIssueBytesRetrieved": false,
-            "primarySourceVerified": false,
-            "humanReviewStatus": "pending",
-            "eventDateVersioningApproved": false,
-            "useInLegalAnswers": false,
-            "note": "Direct official text and metadata rendered; no raw bytes, SHA-256 or Gazette scan/PDF bytes.",
-            "instrumentType": "executive-regulation"
+            "titleShown": "اصلاح ميزان مبالغ مربوط به جرائم و تخلفات مندرج در قوانين مختلف",
+            "documentId": "634882870797924421",
+            "directUrls": {
+              "text": "https://qavanin.ir/Law/TreeText/?IDS=634882870797924421",
+              "metadata": "https://qavanin.ir/Law/Attribute/?IDS=634882870797924421",
+              "image": "https://qavanin.ir/Law/ImageText/?IDS=634882870797924421"
+            },
+            "textPage": {
+              "attempted": true,
+              "rendered": false,
+              "result": "timeout"
+            },
+            "metadataPage": {
+              "rendered": true,
+              "visibleLineRange": [
+                7,
+                34
+              ],
+              "instrumentTypeShown": "مقرره",
+              "approvingAuthorityShown": "هیأت وزیران",
+              "approvalDateShown": "1403/03/30",
+              "notificationNumberShown": "56261/ت62298هـ",
+              "notifyingAuthorityShown": "معاون اول رئیس جمهور",
+              "officialGazetteNumberShown": "23097",
+              "officialGazettePublicationDateShown": "1403/04/23",
+              "promulgationDateShown": "1403/04/04",
+              "effectiveDateShown": "1403/05/08",
+              "latestStatusShown": "1403/08/27"
+            },
+            "relatedOfficialAmendments": [
+              {
+                "titleShown": "قانون اصلاح قانون صدور چك",
+                "adoptionDateShown": "1397/08/13",
+                "documentId": "3613585600919945767",
+                "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=3613585600919945767"
+              },
+              {
+                "titleShown": "قانون اصلاح قانون صدور چك",
+                "adoptionDateShown": "1400/01/29",
+                "documentId": "8508483613671622689",
+                "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=8508483613671622689"
+              }
+            ]
           },
           "latestMetadataObservation": {
             "file": "docs/check-law-1403-threshold-metadata-recheck-20261129.json",
@@ -1818,7 +1822,7 @@
         "eventDateVersioningApproved": false,
         "useInLegalAnswers": false
       },
-      "latestDirectObservationFile": "docs/check-law-qavanin-direct-observation-20261128.json",
+      "latestDirectObservationFile": "docs/check-law-qavanin-crosscheck-20261202.json",
       "latestDirectObservation": {
         "observedAt": "2026-11-28",
         "textPageRendered": true,
@@ -1875,43 +1879,30 @@
         "useInLegalAnswers": false
       },
       "latestConsolidatedMetadataObservation": {
-        "file": "docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json",
+        "file": "docs/check-law-qavanin-crosscheck-20261202.json",
         "observedAt": "2026-12-02",
         "documentId": "11400475274213876131",
-        "sourceClass": "primary-official-qavanin-metadata-rendered-observation",
+        "sourceClass": "primary-official-qavanin-rendered-text-metadata-and-status-index",
         "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
         "directMetadataUrl": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131",
-        "textPageRendered": false,
-        "textPageResult": "transfer-interstitial-only",
-        "metadataRendered": true,
-        "metadataVisibleLines": [
+        "statusIndexUrl": "https://qavanin.ir/Law/StatusIndex/?IDS=11400475274213876131",
+        "textPageRendered": true,
+        "textPageLines": [
           7,
-          9,
-          19,
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          29,
-          30,
-          31,
-          32,
-          33,
-          34
+          159
         ],
-        "originalAdoptionDateShown": "1355/04/16",
-        "notificationNumberShown": "33206",
-        "officialGazetteNumberShown": "9210",
-        "officialGazettePublicationDateShown": "1355/05/19",
-        "promulgationDateShown": "1355/05/09",
+        "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+        "article7ThresholdBandsRials": [
+          "کمتر از 780/000/000",
+          "780/000/000 تا 3/900/000/000",
+          "بیشتر از 3/900/000/000"
+        ],
+        "metadataPageRendered": true,
+        "originalGazetteNumberShown": "9210",
+        "originalGazettePublicationDateShown": "1355/05/19",
         "originalEffectiveDateShown": "1355/06/04",
         "latestStatusShown": "اصلاحي 1403/03/30",
-        "publicationDateFieldShown": "blank",
-        "officialGazetteNumberScope": "original-1355-act-only",
-        "amendmentGazetteIssueIdentified": false,
+        "statusIndexRow10Shows1403Regulation": true,
         "rawHttpResponseBytesCaptured": false,
         "rawResponseSha256": null,
         "officialGazetteIssueBytesRetrieved": false,
@@ -1919,32 +1910,17 @@
         "humanReviewStatus": "pending",
         "eventDateVersioningApproved": false,
         "useInLegalAnswers": false,
-        "originalGazetteNumberShown": "9210",
-        "originalGazettePublicationDateShown": "1355/05/19"
+        "observationFile": "docs/check-law-qavanin-crosscheck-20261202.json"
       },
       "latest1403MetadataObservation": {
-        "file": "docs/check-law-1403-threshold-metadata-recheck-20261129.json",
-        "observedAt": "2026-11-29",
+        "file": "docs/check-law-qavanin-crosscheck-20261202.json",
+        "observedAt": "2026-12-02",
         "documentId": "634882870797924421",
         "sourceClass": "primary-official-qavanin-metadata-rendered-observation",
         "directMetadataUrl": "https://qavanin.ir/Law/Attribute/?IDS=634882870797924421",
         "metadataPageRendered": true,
         "metadataPageLines": [
           7,
-          9,
-          19,
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          29,
-          30,
-          31,
-          32,
-          33,
           34
         ],
         "approvalDateShown": "1403/03/30",
@@ -1954,12 +1930,45 @@
         "promulgationDateShown": "1403/04/04",
         "effectiveDateShown": "1403/05/08",
         "latestStatusShown": "1403/08/27",
+        "regulationTextPageRendered": false,
+        "regulationTextPageResult": "timeout",
         "rawHttpBytesCaptured": false,
         "rawResponseSha256": null,
         "officialGazetteIssueBytesRetrieved": false,
         "primarySourceVerified": false,
         "humanReviewStatus": "pending",
         "eventDateVersioningApproved": false,
+        "useInLegalAnswers": false
+      },
+      "latestCrossCheck": {
+        "file": "docs/check-law-qavanin-crosscheck-20261202.json",
+        "observedAt": "2026-12-02",
+        "sourceClass": "primary-official-qavanin-rendered-cross-check",
+        "consolidatedLawTextRendered": true,
+        "consolidatedLawVisibleLines": [
+          7,
+          159
+        ],
+        "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+        "article7ThresholdBandsRials": [
+          "کمتر از 780/000/000",
+          "780/000/000 تا 3/900/000/000",
+          "بیشتر از 3/900/000/000"
+        ],
+        "statusIndexRendered": true,
+        "affectingRegulationTitle": "اصلاح ميزان مبالغ مربوط به جرائم و تخلفات مندرج در قوانين مختلف",
+        "regulationDocumentId": "634882870797924421",
+        "regulationTextRendered": false,
+        "regulationTextResult": "timeout",
+        "regulationGazetteNumberShown": "23097",
+        "regulationGazettePublicationDateShown": "1403/04/23",
+        "regulationEffectiveDateShown": "1403/05/08",
+        "rawHttpResponseBytesCaptured": false,
+        "rawResponseSha256": null,
+        "officialGazetteIssueBytesRetrieved": false,
+        "primarySourceVerified": false,
+        "eventDateVersioningApproved": false,
+        "humanReviewStatus": "pending",
         "useInLegalAnswers": false
       }
     },
