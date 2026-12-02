@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const observation = require('../docs/check-law-qavanin-consolidated-recheck-20261129.json');
 const latestObservation = require('../docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json');
+const currentMetadataObservation = require('../docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json');
 const registry = require('../docs/legal-source-register-v1.json');
 const record = registry.records.find(item => item.id === 'check-issuance-law');
 
@@ -48,13 +49,16 @@ test('rendered text and numeric thresholds remain research-only, not an approved
 test('source registry points to the latest consolidated observation without promoting the source', () => {
   assert.ok(record);
   assert.equal(registry.latestConsolidatedTextObservationFile, 'docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json');
-  assert.equal(registry.latestConsolidatedMetadataObservationFile, 'docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json');
+  assert.equal(registry.latestConsolidatedMetadataObservationFile, 'docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json');
   assert.equal(registry.lastConsolidatedTextObservationAt, '2026-11-29');
   assert.equal(record.latestConsolidatedTextObservation.file, 'docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json');
   assert.equal(record.latestConsolidatedTextObservation.observedAt, '2026-11-29');
   assert.equal(record.latestConsolidatedTextObservation.article7AmendmentMarker, 'اصلاحي 30ˏ03ˏ1403');
   assert.equal(record.latestConsolidatedTextObservation.metadataRendered, true);
   assert.equal(record.latestConsolidatedMetadataObservation.metadataRendered, true);
+  assert.equal(record.latestConsolidatedMetadataObservation.file, 'docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json');
+  assert.equal(record.latestConsolidatedMetadataObservation.observedAt, '2026-12-02');
+  assert.equal(record.latestConsolidatedMetadataObservation.textPageRendered, false);
   assert.equal(record.latestConsolidatedMetadataObservation.officialGazetteNumberShown, '9210');
   assert.equal(latestObservation.metadataPage.rendered, true);
   assert.equal(latestObservation.metadataPage.officialGazetteNumberShown, '9210');
@@ -67,4 +71,30 @@ test('source registry points to the latest consolidated observation without prom
   assert.equal(record.humanReviewStatus, 'pending');
   assert.equal(record.useInLegalAnswers, false);
   assert.equal(registry.policy.defaultUseInLegalAnswers, false);
+});
+
+
+test('2026-12-02 Qavanin recheck records metadata-only rendering and keeps the source research-only', () => {
+  assert.equal(currentMetadataObservation.observedAt, '2026-12-02');
+  assert.equal(currentMetadataObservation.textPage.rendered, false);
+  assert.equal(currentMetadataObservation.textPage.result, 'transfer-interstitial-only');
+  assert.equal(currentMetadataObservation.metadataPage.metadataPageRendered, true);
+  assert.equal(currentMetadataObservation.metadataPage.officialGazetteNumberShown, '9210');
+  assert.equal(currentMetadataObservation.metadataPage.officialGazetteNumberScope, 'original-1355-act-only');
+  assert.equal(currentMetadataObservation.metadataPage.latestStatusShown, 'اصلاحي 1403/03/30');
+  assert.equal(currentMetadataObservation.metadataPage.publicationDateFieldShown, 'blank');
+  assert.equal(currentMetadataObservation.metadataPage.amendmentGazetteIssueIdentified, false);
+  assert.equal(currentMetadataObservation.verification.rawHttpResponseBytesCaptured, false);
+  assert.equal(currentMetadataObservation.verification.rawResponseSha256, null);
+  assert.equal(currentMetadataObservation.verification.primarySourceVerified, false);
+  assert.equal(currentMetadataObservation.verification.humanReviewStatus, 'pending');
+  assert.equal(currentMetadataObservation.verification.eventDateVersioningApproved, false);
+  assert.equal(currentMetadataObservation.verification.legalAnswerUsePermitted, false);
+  assert.equal(registry.latestConsolidatedTextObservationFile, 'docs/check-law-qavanin-consolidated-metadata-recheck-20261129.json');
+  assert.equal(registry.latestConsolidatedMetadataObservationFile, 'docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json');
+  assert.equal(registry.lastConsolidatedTextObservationAt, '2026-11-29');
+  assert.equal(registry.lastConsolidatedMetadataObservationAt, '2026-12-02');
+  assert.equal(record.primarySourceVerified, false);
+  assert.equal(record.humanReviewStatus, 'pending');
+  assert.equal(record.useInLegalAnswers, false);
 });

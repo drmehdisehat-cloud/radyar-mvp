@@ -1,0 +1,83 @@
+{
+  "schema": "dadyar-qavanin-rendered-observation-v1",
+  "observedAt": "2026-12-02",
+  "documentId": "11400475274213876131",
+  "sourceClass": "primary-official-qavanin-metadata-rendered-observation",
+  "directUrls": {
+    "text": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+    "metadata": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131"
+  },
+  "textPage": {
+    "attempted": true,
+    "rendered": false,
+    "result": "transfer-interstitial-only",
+    "visibleLines": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "messageShown": "در حال انتقال به سایت مورد نظر هستید..."
+  },
+  "metadataPage": {
+    "observedAt": "2026-12-02",
+    "observationMethod": "web-rendered-direct-page",
+    "metadataPageRendered": true,
+    "visibleLines": [
+      7,
+      9,
+      19,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "instrumentTitleShown": "قانون صدور چك",
+    "originalAdoptionDateShown": "1355/04/16",
+    "adoptingAuthorityShown": "مجلس شوراي ملي-مجلس سنا",
+    "notificationNumberShown": "33206",
+    "notifyingAuthorityShown": "نخست وزير",
+    "officialGazetteNumberShown": "9210",
+    "officialGazettePublicationDateShown": "1355/05/19",
+    "promulgationDateShown": "1355/05/09",
+    "originalEffectiveDateShown": "1355/06/04",
+    "latestStatusShown": "اصلاحي 1403/03/30",
+    "publicationDateFieldShown": "blank",
+    "officialGazetteNumberScope": "original-1355-act-only",
+    "amendmentGazetteIssueIdentified": false,
+    "textPageRendered": false,
+    "textPageResult": "transfer-interstitial-only",
+    "rawHttpResponseBytesCaptured": false,
+    "rawResponseSha256": null,
+    "officialGazetteIssueBytesRetrieved": false,
+    "primarySourceVerified": false,
+    "humanReviewStatus": "pending",
+    "eventDateVersioningApproved": false,
+    "useInLegalAnswers": false,
+    "observationFile": "docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json"
+  },
+  "verification": {
+    "rawHttpResponseBytesCaptured": false,
+    "rawResponseSha256": null,
+    "officialGazetteIssueBytesRetrieved": false,
+    "primarySourceVerified": false,
+    "eventDateVersioningApproved": false,
+    "humanReviewStatus": "pending",
+    "legalAnswerUsePermitted": false
+  },
+  "decision": {
+    "registerStatus": "research-only",
+    "releaseSourceEligible": false,
+    "legalConclusionPermitted": false,
+    "reason": "The official metadata page rendered, but the direct consolidated-text page returned only a transfer interstitial. The visible Gazette number and dates identify the original 1355 act only; they do not identify the Gazette issue or effective date of the 1403 amendment. Raw response bytes, reproducible SHA-256, amendment Gazette issue bytes, event-date versioning and independent human review remain unavailable."
+  }
+}
