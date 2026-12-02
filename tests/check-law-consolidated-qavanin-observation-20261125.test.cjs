@@ -52,7 +52,7 @@ test('keeps the consolidated law non-authorizing until raw bytes, Gazette issues
   assert.equal(source.legalAnswerUsePermitted, false);
   assert.equal(candidate.lastDirectFetchAt, '2026-11-29');
   assert.equal(candidate.latestTextObservation.observedAt, '2026-11-29');
-  assert.equal(candidate.latestMetadataObservation.observedAt, '2026-11-29');
+  assert.equal(candidate.latestMetadataObservation.observedAt, '2026-12-02');
   assert.equal(candidate.latestRecheck.directTextPageRendered, true);
   assert.equal(candidate.latestRecheck.directTextResult, 'browser-rendered-direct-page');
   assert.equal(candidate.primarySourceVerified, false);

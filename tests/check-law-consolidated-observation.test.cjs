@@ -49,7 +49,7 @@ test('raw bytes and independent human review remain mandatory before legal-answe
   assert.equal(observation.verification.legalAnswerUsePermitted, false);
   assert.equal(candidate.lastDirectFetchAt, '2026-11-29');
   assert.equal(candidate.latestTextObservation.observedAt, '2026-11-29');
-  assert.equal(candidate.latestMetadataObservation.observedAt, '2026-11-29');
+  assert.equal(candidate.latestMetadataObservation.observedAt, '2026-12-02');
   assert.equal(candidate.latestTextObservation.rawHttpResponseBytesCaptured, false);
   assert.equal(candidate.latestMetadataObservation.originalGazetteNumberShown, '9210');
   assert.equal(candidate.primarySourceVerified, false);

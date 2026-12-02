@@ -43,7 +43,7 @@ test('metadata-only observation remains non-authorizing and preserves the last r
   assert.equal(source.eventDateVersioningApproved, false);
   assert.equal(source.legalAnswerUsePermitted, false);
   assert.equal(candidate.lastDirectFetchAt, '2026-11-29');
-  assert.equal(candidate.latestMetadataObservation.observedAt, '2026-11-29');
+  assert.equal(candidate.latestMetadataObservation.observedAt, '2026-12-02');
   assert.equal(candidate.latestMetadataObservation.originalGazetteNumberShown, '9210');
   assert.equal(candidate.latestMetadataObservation.originalGazettePublicationDateShown, '1355/05/19');
   assert.equal(candidate.latestMetadataObservation.rawHttpResponseBytesCaptured, false);
