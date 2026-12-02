@@ -259,7 +259,7 @@ test('HTTP CSP preserves every reviewed meta directive and adds frame-ancestors 
     [metaCsp, /frame-ancestors/],
     [metaCsp + "; frame-ancestors *", /frame-ancestors/],
     [metaCsp.replace("connect-src 'none'", "connect-src *") + "; frame-ancestors 'none'", /preserve exact meta directive: connect-src/],
-    [metaCsp + "; script-src 'unsafe-inline'; frame-ancestors 'none'", /unreviewed additional directive: script-src/]
+    [metaCsp + "; require-trusted-types-for 'script'; frame-ancestors 'none'", /unreviewed additional directive: require-trusted-types-for/]
   ];
   for (const [policy, expected] of cases) {
     await assert.rejects(
