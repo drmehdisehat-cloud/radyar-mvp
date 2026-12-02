@@ -1,6 +1,6 @@
 {
   "schema": "dadyar-legal-source-register-v1",
-  "observedAt": "2026-11-29",
+  "observedAt": "2026-12-02",
   "policy": {
     "approvalRule": "A secondary page, search result, owner image, or plausible official-portal URL is not an authenticated primary legal source.",
     "answerUse": "Only records with an independently verified primary document, event-date version, direct document URL, and approved human review may support a legal answer.",
@@ -59,8 +59,8 @@
           "sourceClass": "primary-official-qavanin",
           "discoverySource": "docs/check-law-source-handoff-20261026.json",
           "officialAttributeUrl": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131",
-          "lastDirectFetchAt": "2026-11-29",
-          "lastDirectFetchResult": "Official Qavanin consolidated TreeText page and Attribute metadata page both rendered on 2026-11-29; raw response bytes, SHA-256 and original Gazette issue bytes were not captured.",
+          "lastDirectFetchAt": "2026-12-02",
+          "lastDirectFetchResult": "Same-day observations conflict on whether the consolidated TreeText page rendered; raw response bytes and a reproducible digest are unavailable. Preserve both observations and keep research-only.",
           "originalGazetteNumberShown": "9210",
           "originalGazetteDateShown": "1355/05/19",
           "lastStatusShown": "اصلاحي 1403/03/30",
@@ -303,7 +303,22 @@
             "useInLegalAnswers": false
           },
           "lastMetadataFetchAt": "2026-12-02",
-          "lastMetadataFetchResult": "Official Qavanin Attribute page rendered; consolidated TreeText page returned only a transfer interstitial. Raw response bytes and SHA-256 were not captured."
+          "lastMetadataFetchResult": "Official Qavanin Attribute page rendered; consolidated TreeText page returned only a transfer interstitial. Raw response bytes and SHA-256 were not captured.",
+          "sameDayObservationConflict": {
+            "observedAt": "2026-12-02",
+            "status": "conflicting_same_day_render_observations",
+            "observationFiles": [
+              "docs/check-law-qavanin-crosscheck-20261202.json",
+              "docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json"
+            ],
+            "policy": "unresolved_do_not_choose_or_merge",
+            "rawHttpResponseBytesCaptured": false,
+            "rawResponseSha256": null,
+            "primarySourceVerified": false,
+            "humanReviewStatus": "pending",
+            "eventDateVersioningApproved": false,
+            "useInLegalAnswers": false
+          }
         },
         {
           "url": "https://qavanin.ir/Law/TreeText/?IDS=8508483613671622689",
