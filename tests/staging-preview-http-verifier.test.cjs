@@ -35,6 +35,7 @@ function response(body, { status = 200, contentType = 'text/html; charset=utf-8'
     'referrer-policy': 'no-referrer',
     'x-robots-tag': 'noindex, nofollow, noarchive',
     'x-frame-options': 'DENY',
+    'strict-transport-security': 'max-age=31536000; includeSubDomains',
     'content-security-policy': metaCsp
   };
   return new Response(body, { status, headers: { 'content-type': contentType, ...securityHeaders, ...headers } });
@@ -220,6 +221,9 @@ test('rejects missing or weakened staging security headers and a CSP header that
     ['x-content-type-options', 'sniff', /X-Content-Type-Options must be nosniff/],
     ['referrer-policy', 'origin-when-cross-origin', /Referrer-Policy must be no-referrer/],
     ['x-frame-options', 'SAMEORIGIN', /X-Frame-Options must be DENY/],
+    ['strict-transport-security', 'max-age=0', /max-age must be at least 31536000 seconds/],
+    ['strict-transport-security', 'max-age=31536000; max-age=0', /exactly one max-age directive/],
+    ['strict-transport-security', 'max-age=31536000; unknown=value', /unsupported directive/],
     ['x-robots-tag', 'noindex, follow', /X-Robots-Tag must include nofollow/],
     ['content-security-policy', "default-src *", /Content-Security-Policy must exactly match/]
   ];
@@ -230,7 +234,7 @@ test('rejects missing or weakened staging security headers and a CSP header that
     );
   }
   for (const name of ['cache-control', 'x-content-type-options', 'referrer-policy',
-    'x-frame-options', 'x-robots-tag', 'content-security-policy']) {
+    'x-frame-options', 'strict-transport-security', 'x-robots-tag', 'content-security-policy']) {
     await assert.rejects(
       verify(target, digest, { fetchImpl: fakeFetch(response(bytes, { headers: { [name]: '' } })) }),
       new RegExp('missing the ' + name + ' security header')
@@ -391,6 +395,7 @@ test('pins the HTTPS socket lookup to the exact public A/AAAA answers checked be
           'referrer-policy': 'no-referrer',
           'x-robots-tag': 'noindex, nofollow, noarchive',
           'x-frame-options': 'DENY',
+          'strict-transport-security': 'max-age=31536000; includeSubDomains',
           'content-security-policy': metaCsp
         };
         response.destroy = () => {};
