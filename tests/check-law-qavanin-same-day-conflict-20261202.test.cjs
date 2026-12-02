@@ -11,6 +11,9 @@ const crosscheck = JSON.parse(fs.readFileSync(
 const metadataRecheck = JSON.parse(fs.readFileSync(
   path.join(root, 'docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json'), 'utf8'
 ));
+const legalRegister = JSON.parse(fs.readFileSync(
+  path.join(root, 'docs/legal-source-register-v1.json'), 'utf8'
+));
 
 test('same-day Qavanin observations are recognized as conflicting for the exact same document', () => {
   assert.equal(crosscheck.observedAt, '2026-12-02');
@@ -63,4 +66,22 @@ test('the 1355 Gazette metadata remains scoped to the original act, not the 1403
   assert.equal(crosscheck.amendmentRegulation.metadataPage.officialGazetteNumberShown, '23097');
   assert.equal(crosscheck.amendmentRegulation.metadataPage.effectiveDateShown, '1403/05/08');
   assert.equal(crosscheck.verification.officialGazetteIssueBytesRetrieved, false);
+});
+
+test('the legal source register links the conflict and keeps the cheque law research-only', () => {
+  assert.equal(legalRegister.observedAt, '2026-12-02');
+  const record = legalRegister.records.find(item => item.id === 'check-issuance-law');
+  assert.ok(record);
+  assert.equal(record.primarySourceVerified, false);
+  assert.equal(record.humanReviewStatus, 'pending');
+  assert.equal(record.useInLegalAnswers, false);
+  const candidate = record.officialDocumentUrlCandidates.find(
+    item => item.documentId === '11400475274213876131'
+  );
+  assert.ok(candidate);
+  assert.equal(candidate.sameDayObservationConflict.status, 'conflicting_same_day_render_observations');
+  assert.equal(candidate.sameDayObservationConflict.policy, 'unresolved_do_not_choose_or_merge');
+  assert.equal(candidate.sameDayObservationConflict.rawHttpResponseBytesCaptured, false);
+  assert.equal(candidate.sameDayObservationConflict.rawResponseSha256, null);
+  assert.equal(candidate.sameDayObservationConflict.useInLegalAnswers, false);
 });
