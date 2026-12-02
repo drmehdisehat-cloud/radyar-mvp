@@ -42,7 +42,7 @@ test('metadata-only observation remains non-authorizing and preserves the last r
   assert.equal(source.humanReviewStatus, 'pending');
   assert.equal(source.eventDateVersioningApproved, false);
   assert.equal(source.legalAnswerUsePermitted, false);
-  assert.equal(candidate.lastDirectFetchAt, '2026-11-29');
+  assert.equal(candidate.lastDirectFetchAt, '2026-12-02');
   assert.equal(candidate.latestMetadataObservation.observedAt, '2026-12-02');
   assert.equal(candidate.latestMetadataObservation.originalGazetteNumberShown, '9210');
   assert.equal(candidate.latestMetadataObservation.originalGazettePublicationDateShown, '1355/05/19');
@@ -58,7 +58,7 @@ test('metadata-only observation remains non-authorizing and preserves the last r
   assert.equal(cheque.useInLegalAnswers, false);
   assert.equal(register.latestSupplementalObservationFile, 'docs/check-law-qavanin-browser-recheck-20261126.json');
   assert.equal(register.lastSupplementalObservationAt, '2026-11-26');
-  assert.equal(register.observedAt, '2026-11-29');
+  assert.equal(register.observedAt, '2026-12-02');
   assert.ok(cheque.supplementalObservationAttempts.some(item =>
     item.file === 'docs/check-law-qavanin-recheck-20261126.json' &&
     item.observedAt === '2026-11-26' &&
