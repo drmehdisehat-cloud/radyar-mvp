@@ -487,7 +487,7 @@ function assertStagingSecurityHeaders(response, metaCsp) {
   if (maxAgeDirectives.length !== 1) {
     fail('HTTP Strict-Transport-Security must contain exactly one max-age directive');
   }
-  const maxAgeMatch = /^max-age=(\\d+)$/.exec(maxAgeDirectives[0]);
+  const maxAgeMatch = /^max-age=(\d+)$/.exec(maxAgeDirectives[0]);
   if (!maxAgeMatch || !Number.isSafeInteger(Number(maxAgeMatch[1])) || Number(maxAgeMatch[1]) < 31536000) {
     fail('HTTP Strict-Transport-Security max-age must be at least 31536000 seconds');
   }
