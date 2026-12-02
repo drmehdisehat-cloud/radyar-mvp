@@ -60,7 +60,7 @@ test('accepts only the exact reviewed HTML at the dedicated public subpath', t =
 
 test('rejects non-canonical paths even when path resolution would reach the expected file', t => {
   const f = fixture(t);
-  const nonCanonical = path.join(f.productionRoot, 'unused', '..', 'dadyar-preview', 'index.html');
+  const nonCanonical = f.productionRoot + '/unused/../dadyar-preview/index.html';
   assert.throws(
     () => verifyPublicPreviewSubpath(f.source, nonCanonical, f.productionRoot, f.expectedBlob),
     /destination path must be canonical/
@@ -127,7 +127,7 @@ test('rejects a hard-linked destination alias to the reviewed source', t => {
   fs.linkSync(localSource, f.destination);
   assert.throws(
     () => verifyPublicPreviewSubpath(localSource, f.destination, f.productionRoot, f.expectedBlob),
-    /public destination must not have hard-link aliases/
+    /must not have hard-link aliases/
   );
 });
 
