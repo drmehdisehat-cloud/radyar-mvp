@@ -327,8 +327,7 @@ function cspMetaContent(html) {
   return attributes.content;
 }
 
-function cspDirectives(html) {
-  const content = cspMetaContent(html);
+function parseCspDirectives(content) {
   const directives = Object.create(null);
   for (const part of content.split(';')) {
     const tokens = part.trim().split(/\s+/).filter(Boolean);
@@ -342,6 +341,10 @@ function cspDirectives(html) {
     directives[name] = tokens.slice(1);
   }
   return directives;
+}
+
+function cspDirectives(html) {
+  return parseCspDirectives(cspMetaContent(html));
 }
 
 function assertOfflinePreviewHtml(html) {
@@ -399,6 +402,9 @@ function assertOfflinePreviewHtml(html) {
   }
 
   const directives = cspDirectives(html);
+  if (Object.prototype.hasOwnProperty.call(directives, 'frame-ancestors')) {
+    fail('frame-ancestors must be enforced by the HTTP CSP header, not the meta policy');
+  }
   for (const name of ['default-src', 'connect-src', 'img-src', 'font-src', 'object-src', 'frame-src',
     'media-src', 'manifest-src', 'worker-src', 'child-src', 'form-action', 'base-uri']) {
     const values = directives[name] || [];
@@ -503,6 +509,30 @@ function assertStagingSecurityHeaders(response, metaCsp) {
     seenHstsFlags.add(directive);
   }
 
+  if (requireResponseHeader(response, 'cross-origin-resource-policy').toLowerCase() !== 'same-origin') {
+    fail('HTTP Cross-Origin-Resource-Policy must be same-origin');
+  }
+
+  const permissionEntries = new Map();
+  const permissionParts = requireResponseHeader(response, 'permissions-policy').split(',');
+  for (const part of permissionParts) {
+    const match = /^([a-z][a-z0-9-]*)\s*=\s*(.*?)$/i.exec(part.trim());
+    if (!match) fail('HTTP Permissions-Policy contains a malformed directive');
+    const name = match[1].toLowerCase();
+    if (permissionEntries.has(name)) fail('HTTP Permissions-Policy must not duplicate directives');
+    permissionEntries.set(name, match[2].replace(/\s+/g, '').toLowerCase());
+  }
+  for (const feature of ['camera', 'microphone', 'geolocation']) {
+    if (permissionEntries.get(feature) !== '()') {
+      fail('HTTP Permissions-Policy must disable ' + feature);
+    }
+  }
+
+  const disposition = response.headers?.get?.('content-disposition');
+  if (disposition && disposition.trim().toLowerCase() !== 'inline') {
+    fail('HTTP Content-Disposition must be absent or exactly inline');
+  }
+
   const robots = requireResponseHeader(response, 'x-robots-tag')
     .split(/[,;\s]+/)
     .map(value => value.trim().toLowerCase())
@@ -512,8 +542,21 @@ function assertStagingSecurityHeaders(response, metaCsp) {
   }
 
   const headerCsp = requireResponseHeader(response, 'content-security-policy');
-  if (headerCsp !== metaCsp) {
-    fail('HTTP Content-Security-Policy must exactly match the reviewed meta policy');
+  const metaDirectives = parseCspDirectives(metaCsp);
+  const headerDirectives = parseCspDirectives(headerCsp);
+
+  for (const [name, values] of Object.entries(metaDirectives)) {
+    if (JSON.stringify(headerDirectives[name] || []) !== JSON.stringify(values)) {
+      fail('HTTP CSP must preserve exact meta directive: ' + name);
+    }
+  }
+  for (const name of Object.keys(headerDirectives)) {
+    if (!Object.prototype.hasOwnProperty.call(metaDirectives, name) && name !== 'frame-ancestors') {
+      fail('HTTP CSP contains an unreviewed additional directive: ' + name);
+    }
+  }
+  if (JSON.stringify(headerDirectives['frame-ancestors'] || []) !== JSON.stringify(["'none'"])) {
+    fail("HTTP CSP must include frame-ancestors 'none'");
   }
 }
 
