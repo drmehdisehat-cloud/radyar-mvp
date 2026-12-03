@@ -9,9 +9,9 @@ const html = fs.readFileSync(
   path.join(__dirname, '../dadyar-preview/index.html'),
   'utf8'
 );
-const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] || '';
-const hints = script.match(/const topicHints = \[([\s\S]*?)\n\];/)?.[1] || '';
-const ids = [...hints.matchAll(/"id"\s*:\s*"([^"]+)"/g)].map(match => match[1]);
+const script = html.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1] || '';
+const hints = script.match(/const topicHints = \\[([\\s\\S]*?)\\n\\];/)?.[1] || '';
+const ids = [...hints.matchAll(/"id"\\s*:\\s*"([^"]+)"/g)].map(match => match[1]);
 
 test('preview clearly limits the 27 topic hints to local classification, not legal analysis', () => {
   assert.equal(ids.length, 27, 'exactly 27 topic hints must be present');
@@ -28,6 +28,10 @@ test('preview must not imply verified legal sources or an authenticated reviewer
 
 test('free-text intake remains offline and cannot submit to a remote API', () => {
   assert.match(html, /id="free-question"/);
+  assert.match(html, /default-src 'none'/);
   assert.match(html, /connect-src 'none'/);
-  assert.doesNotMatch(html, /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource/);
+  assert.match(html, /form-action 'none'/);
+  assert.doesNotMatch(html, /\\bfetch\\s*\\(|XMLHttpRequest|WebSocket|EventSource|navigator\\s*\\.\\s*sendBeacon|serviceWorker\\s*\\.\\s*register|importScripts\\s*\\(/i);
+  assert.doesNotMatch(html, /<form\\b|<script\\b[^>]*\\bsrc\\s*=|<iframe\\b|<img\\b[^>]*\\bsrc\\s*=/i);
+  assert.doesNotMatch(html, /https?:\\/\\//i, 'preview must not embed remote HTTP(S) endpoints');
 });
