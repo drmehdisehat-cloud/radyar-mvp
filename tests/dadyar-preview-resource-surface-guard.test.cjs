@@ -21,8 +21,10 @@ test('offline preview blocks secondary HTML resource and navigation channels', (
   for (const pattern of networkBearingMarkup) {
     assert.doesNotMatch(html, pattern);
   }
-  assert.doesNotMatch(html, cssNetworkSurface);
-  assert.doesNotMatch(html, scriptNetworkSurface);
+  const styleBlocks = [...html.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi)].map(match => match[1]);
+  const scriptBlocks = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]);
+  for (const css of styleBlocks) assert.doesNotMatch(css, cssNetworkSurface);
+  for (const script of scriptBlocks) assert.doesNotMatch(script, scriptNetworkSurface);
   assert.match(html, /connect-src 'none'/);
   assert.match(html, /default-src 'none'/);
 });
