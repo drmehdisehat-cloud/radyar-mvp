@@ -51,3 +51,29 @@ test('resource-surface guard catches representative non-src URL bypasses', () =>
       'fixture escaped network-surface guard: ' + fixture);
   }
 });
+
+
+test('cheque report export is gated by a fresh local review of the exact report', () => {
+  assert.match(html, /<button[^>]*id="download"[^>]*disabled/i);
+  assert.match(html, /<button[^>]*id="record-review"[^>]*disabled/i);
+  assert.match(html, /id="export-ack"[^>]*type="checkbox"/i);
+  assert.match(html, /id="review-decision"[^>]*>[\\s\\S]*?<option value="pending"/i);
+  assert.match(html, /id="review-checklist"[\\s\\S]*?<input type="checkbox"/i);
+
+  // The browser must bind approval to the exact report snapshot and all four
+  // review checks, not merely to a user-controlled "approved" select value.
+  assert.match(html, /reviewRecord\\.decision==='approved'/);
+  assert.match(html, /reviewRecord\\.reportSnapshot===report/);
+  assert.match(html, /reviewRecord\\.checklist\\.length===4/);
+  assert.match(html, /reviewRecord\\.checklist\\.every\\(item=>item\\.checked===true\\)/);
+  assert.match(html, /downloadButton\\.disabled=!exportEligible \\|\\| !exportAck\\.checked \\|\\| !approvedReview/);
+  assert.match(html, /if\\(!reviewRecord \\|\\| reviewRecord\\.reportSnapshot!==report\\)return/);
+});
+
+test('case changes invalidate prior approval and keep export disabled', () => {
+  assert.match(html, /function invalidateHumanReview\\([\\s\\S]*?reviewRecord=null/);
+  assert.match(html, /function invalidateDraft\\([\\s\\S]*?reviewRecord=null/);
+  assert.match(html, /reviewChecklistItems\\.forEach\\(item=>item\\.addEventListener\\('change',\\(\\)=>invalidateHumanReview/);
+  assert.match(html, /for\\(const answer of document\\.querySelectorAll\\('#interview select'\\)\\) answer\\.addEventListener\\('change',invalidateDraft\\)/);
+  assert.match(html, /document\\.getElementById\\('free-question'\\)\\.addEventListener\\('input',invalidateDraft\\)/);
+});
