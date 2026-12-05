@@ -56,7 +56,7 @@ test('resource-surface guard catches representative non-src URL bypasses', () =>
 test('cheque report export is gated by a fresh local review of the exact report', () => {
   assert.match(html, /<button[^>]*id="download"[^>]*disabled/i);
   assert.match(html, /<button[^>]*id="record-review"[^>]*disabled/i);
-  assert.match(html, /id="export-ack"[^>]*type="checkbox"/i);
+  assert.match(html, /<input[^>]*type="checkbox"[^>]*id="export-ack"|<input[^>]*id="export-ack"[^>]*type="checkbox"/i);
   assert.match(html, /id="review-decision"[^>]*>[\s\S]*?<option value="pending"/i);
   assert.match(html, /id="review-checklist"[\s\S]*?<input type="checkbox"/i);
 
