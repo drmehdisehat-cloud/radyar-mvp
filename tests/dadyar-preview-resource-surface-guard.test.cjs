@@ -8,14 +8,14 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '../dadyar-preview/index.html'), 'utf8');
 
 const networkBearingMarkup = [
-  /\\b(?:srcset|imagesrcset|poster|background|ping|action|formaction)\\s*=\\s*["'][^"']*(?:https?:|\\/\\/)/i,
-  /<meta\\b[^>]*http-equiv\\s*=\\s*["']?refresh/i,
-  /<link\\b[^>]*rel\\s*=\\s*["'][^"']*(?:preconnect|dns-prefetch|prefetch|preload|modulepreload)/i,
-  /<iframe\\b|<object\\b|<embed\\b/i
+  /\b(?:srcset|imagesrcset|poster|background|ping|action|formaction)\s*=\s*["'][^"']*(?:https?:|\/\/)/i,
+  /<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i,
+  /<link\b[^>]*rel\s*=\s*["'][^"']*(?:preconnect|dns-prefetch|prefetch|preload|modulepreload)/i,
+  /<iframe\b|<object\b|<embed\b/i
 ];
 
-const cssNetworkSurface = /@import\\b|url\\s*\\(/i;
-const scriptNetworkSurface = /\\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\\s*\\(|navigator\\.serviceWorker\\s*\\.register\\s*\\(/i;
+const cssNetworkSurface = /@import\b|url\s*\(/i;
+const scriptNetworkSurface = /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(|navigator\.serviceWorker\s*\.register\s*\(/i;
 
 test('offline preview blocks secondary HTML resource and navigation channels', () => {
   for (const pattern of networkBearingMarkup) {
