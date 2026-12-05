@@ -15,7 +15,7 @@ const networkBearingMarkup = [
 ];
 
 const cssNetworkSurface = /@import\b|url\s*\(/i;
-const scriptNetworkSurface = /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(|navigator\s*(?:\.\s*serviceWorker|\[\s*['"]serviceWorker['"]\s*\])\s*(?:\?\.\s*)?(?:\.\s*register|\[\s*['"]register['"]\s*\])/i;
+const scriptNetworkSurface = /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(|navigator\s*(?:\.\s*serviceWorker|\[\s*['"]serviceWorker['"]\s*\])\s*(?:\?\.\s*(?:register|\[\s*['"]register['"]\s*\])|\.\s*register|\[\s*['"]register['"]\s*\])/i;
 
 test('offline preview blocks secondary HTML resource and navigation channels', () => {
   for (const pattern of networkBearingMarkup) {
