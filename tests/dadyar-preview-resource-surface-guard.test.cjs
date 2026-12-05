@@ -15,7 +15,7 @@ const networkBearingMarkup = [
 ];
 
 const cssNetworkSurface = /@import\b|url\s*\(/i;
-const scriptNetworkSurface = /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(|navigator\.serviceWorker\s*\.register\s*\(/i;
+const scriptNetworkSurface = /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(|navigator\s*(?:\.\s*serviceWorker|\[\s*['"]serviceWorker['"]\s*\])\s*(?:\?\.\s*)?(?:\.\s*register|\[\s*['"]register['"]\s*\])/i;
 
 test('offline preview blocks secondary HTML resource and navigation channels', () => {
   for (const pattern of networkBearingMarkup) {
@@ -41,7 +41,9 @@ test('resource-surface guard catches representative non-src URL bypasses', () =>
     '<link rel="preconnect" href="https://example.invalid">',
     '<style>@import url(https://example.invalid/a.css)</style>',
     '<style>body{background-image:url(https://example.invalid/a.png)}</style>',
-    '<script>navigator.serviceWorker.register("/sw.js")</script>'
+    '<script>navigator.serviceWorker.register("/sw.js")</script>',
+    '<script>navigator.serviceWorker?.register("/sw.js")</script>',
+    '<script>navigator["serviceWorker"]["register"]("/sw.js")</script>'
   ];
   for (const fixture of fixtures) {
     const markupHit = networkBearingMarkup.some(pattern => pattern.test(fixture));
