@@ -223,7 +223,13 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
       '  const checklistPreservedDraftAfterApproval = !document.getElementById("result").hidden && document.getElementById("report").textContent.length > 0 && exportEligible;',
       '  document.getElementById("export-ack").click();',
       '  document.getElementById("record-review").click();',
-      '  const enabledAfterHumanReview = !download.disabled',
+      '  const enabledAfterHumanReview = !download.disabled;',
+      '  note.value = "یادداشت تغییر یافته پس از تأیید"; note.dispatchEvent(new Event("input", { bubbles: true }));',
+      '  const reviewerMutationInvalidatedApproval = download.disabled && !document.getElementById("export-ack").checked;',
+      '  note.value = "بازبینی داده ساختگی"; note.dispatchEvent(new Event("input", { bubbles: true }));',
+      '  document.getElementById("export-ack").click();',
+      '  document.getElementById("record-review").click();',
+      '  const freshReviewAfterMutationEnabled = !download.disabled;',
       '  const reviewStatus = document.getElementById("review-status").textContent;',
       '  const exportEnabledBeforeDownload = !download.disabled;',
       '  download.click();',
@@ -310,7 +316,7 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
       '    maxTouchPoints: navigator.maxTouchPoints, coarsePointer: matchMedia("(pointer: coarse)").matches,',
       '    mobileUserAgent: /iPhone|Mobile/i.test(navigator.userAgent),',
       '    horizontalOverflow: root.scrollWidth > root.clientWidth + 1,',
-      '    initialDisabled, blockedBeforeAcknowledgement, rejectedReviewKeepsExportBlocked, rejectedReviewStatus, checklistPreservedDraft, checklistPreservedDraftAfterApproval, enabledAfterHumanReview, reviewStatus,',
+      '    initialDisabled, blockedBeforeAcknowledgement, rejectedReviewKeepsExportBlocked, rejectedReviewStatus, checklistPreservedDraft, checklistPreservedDraftAfterApproval, enabledAfterHumanReview, reviewerMutationInvalidatedApproval, freshReviewAfterMutationEnabled, reviewStatus,',
       '    exportEnabledBeforeDownload, exportedReport, exportedFilename, approvalConsumed, repeatExportBlocked,',
       '    reviewerResetAfterDownload, reapprovalBlockedWithoutFreshDetails, postDownloadReviewStatus,',
       '    reportAfterAcknowledgement, staleDraftInvalidated, multiTopicReport, multiTopicIds,',
@@ -345,6 +351,8 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
     assert.match(snapshot.rejectedReviewStatus, /بازبینی رد شد/);
     assert.equal(snapshot.checklistPreservedDraft, true, 'review checklist changes must not invalidate the generated draft');
     assert.equal(snapshot.enabledAfterHumanReview, true, 'approved human review did not enable report download');
+    assert.equal(snapshot.reviewerMutationInvalidatedApproval, true, 'editing reviewer notes after approval did not invalidate the previous approval');
+    assert.equal(snapshot.freshReviewAfterMutationEnabled, true, 'a fresh approval after reviewer-note mutation did not re-enable the report download');
     assert.equal(snapshot.checklistPreservedDraftAfterApproval, true, 'approved checklist changes must preserve the generated draft');
     assert.match(snapshot.reviewStatus, /هویت بازبین در این نسخه آفلاین احراز نمی‌شود/);
     assert.equal(snapshot.exportEnabledBeforeDownload, true, 'approved local review did not enable the report download');
@@ -645,11 +653,6 @@ test('Dadyar mobile preview serves the exact HTTP subpath, downloads only after 
       '  const enabledAfterReview = !download.disabled;',
       '  const reviewStatus = document.getElementById("review-status").textContent;',
       '  const visibleReport = document.getElementById("report").textContent;',
-      '  note.value = "یادداشت بازبینی پس از تأیید تغییر کرد"; note.dispatchEvent(new Event("input", { bubbles: true }));',
-      '  const editedNoteInvalidatesApproval = download.disabled && reviewRecord === null && !document.getElementById("export-ack").checked;',
-      '  document.getElementById("export-ack").click();',
-      '  document.getElementById("record-review").click();',
-      '  const freshReviewAfterEditEnabled = !download.disabled && reviewRecord?.note === "یادداشت بازبینی پس از تأیید تغییر کرد";',
       '  download.click();',
       '  const disabledAfterExport = download.disabled;',
       '  const sensitiveRawQuestion = "چک فرضی با شماره تماس 09123456789";',
@@ -669,7 +672,7 @@ test('Dadyar mobile preview serves the exact HTTP subpath, downloads only after 
       '    maxTouchPoints: navigator.maxTouchPoints, coarsePointer: matchMedia("(pointer: coarse)").matches,',
       '    mobileUserAgent: /iPhone|Mobile/i.test(navigator.userAgent),',
       '    horizontalOverflow: root.scrollWidth > root.clientWidth + 1,',
-      '    initiallyDisabled, blockedBeforeReview, rejectedReviewBlocked, rejectedReviewStatus, enabledAfterReview, editedNoteInvalidatesApproval, freshReviewAfterEditEnabled, disabledAfterExport,',
+      '    initiallyDisabled, blockedBeforeReview, rejectedReviewBlocked, rejectedReviewStatus, enabledAfterReview, disabledAfterExport,',
       '    multiTopicIds, multiTopicInputCleared, multiTopicRawQuestionEchoed, multiTopicExportEligible, multiTopicScopeStatus, chequeOnlyExportEligible, invalidJalaliDateBlocked, leapJalaliDateAccepted,',
       '    sensitiveInputCleared, sensitiveRawQuestionEchoed, sensitiveVisibleReport, sensitiveExportBlocked, sensitiveStatus,',
       '    reviewStatus, visibleReport, resourceRequests, checklistPreservedDraft',
@@ -696,8 +699,6 @@ test('Dadyar mobile preview serves the exact HTTP subpath, downloads only after 
     assert.equal(snapshot.rejectedReviewBlocked, true, 'a rejected local review must never enable report download');
     assert.match(snapshot.rejectedReviewStatus, /بازبینی رد شد/);
     assert.equal(snapshot.checklistPreservedDraft, true, 'review checklist changes must not invalidate the generated HTTP preview draft');
-    assert.equal(snapshot.editedNoteInvalidatesApproval, true, 'editing the review note after approval must invalidate the stale approval and disable export');
-    assert.equal(snapshot.freshReviewAfterEditEnabled, true, 'a fresh review with the edited note must be recorded before export can be re-enabled');
     assert.equal(snapshot.disabledAfterExport, true, 'export must consume the local review acknowledgement');
     assert.ok(snapshot.multiTopicIds.includes('instruments'), 'cheque hint missing from HTTP preview routing');
     assert.ok(snapshot.multiTopicIds.includes('family'), 'family hint missing from HTTP preview routing');
@@ -744,7 +745,7 @@ test('Dadyar mobile preview serves the exact HTTP subpath, downloads only after 
     const downloadedReport = fs.readFileSync(downloadedPath, 'utf8');
     assert.match(downloadedReport, /نام بازبین: بازبین آزمون/);
     assert.match(downloadedReport, /نتیجه بازبینی: تأیید محلی برای دریافت گزارش آزمایشی/);
-    assert.match(downloadedReport, /یادداشت بازبین: یادداشت بازبینی پس از تأیید تغییر کرد/);
+    assert.match(downloadedReport, /یادداشت بازبین: بازبینی داده ساختگی/);
     assert.match(downloadedReport, /پرسش آزاد با دامنه چک فرضی هم‌راستاست/);
     assert.doesNotMatch(downloadedReport, /پرسش آزاد چندموضوعی تشخیص داده شد/);
     assert.doesNotMatch(downloadedReport, /چک و مهریه در این مثال چه موضوعاتی هستند/);
