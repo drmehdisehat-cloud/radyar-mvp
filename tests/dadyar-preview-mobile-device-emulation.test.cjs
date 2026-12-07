@@ -203,6 +203,7 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
       '    control.value = value;',
       '    control.dispatchEvent(new Event("change", { bubbles: true }));',
       '  }',
+      '  const preExportQuestion = document.getElementById("free-question"); preExportQuestion.value = "اطلاعات محرمانه ساختگی که نباید در گزارش باشد";',
       '  document.getElementById("generate").click();',
       '  const blockedBeforeAcknowledgement = download.disabled;',
       '  const reviewer = document.getElementById("reviewer-name");',
@@ -229,6 +230,7 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
       '  download.click();',
       '  const exportBlob = window.__dadyarExportBlob;',
       '  const exportedReport = exportBlob ? await exportBlob.text() : "";',
+      '  const rawFreeTextExcludedFromExport = !exportedReport.includes("اطلاعات محرمانه ساختگی که نباید در گزارش باشد");',
       '  const exportedFilename = window.__dadyarDownloadName || "";',
       '  const approvalConsumed = download.disabled && !document.getElementById("export-ack").checked;',
       '  window.__dadyarExportBlob = null; window.__dadyarDownloadName = "";',
@@ -349,6 +351,7 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
     assert.match(snapshot.reviewStatus, /هویت بازبین در این نسخه آفلاین احراز نمی‌شود/);
     assert.equal(snapshot.exportEnabledBeforeDownload, true, 'approved local review did not enable the report download');
     assert.equal(snapshot.exportedFilename, 'dadyar-synthetic-cheque.txt');
+    assert.equal(snapshot.rawFreeTextExcludedFromExport, true, 'raw free-text question leaked into exported report');
     assert.match(snapshot.exportedReport, /ثبت بازبینی انسانی \(اظهار محلی؛ هویت احراز نشده\)/);
     assert.match(snapshot.exportedReport, /نام بازبین: بازبین آزمون/);
     assert.match(snapshot.exportedReport, /نتیجه بازبینی: تأیید محلی برای دریافت گزارش آزمایشی/);
