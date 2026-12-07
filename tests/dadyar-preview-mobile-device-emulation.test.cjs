@@ -203,7 +203,7 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
       '    control.value = value;',
       '    control.dispatchEvent(new Event("change", { bubbles: true }));',
       '  }',
-      '  const preExportQuestion = document.getElementById("free-question"); preExportQuestion.value = "اطلاعات محرمانه ساختگی که نباید در گزارش باشد";',
+      '  const preExportQuestion = document.getElementById("free-question"); preExportQuestion.value = "چک فرضی؛ اطلاعات محرمانه ساختگی که نباید در گزارش باشد";',
       '  document.getElementById("generate").click();',
       '  const blockedBeforeAcknowledgement = download.disabled;',
       '  const reviewer = document.getElementById("reviewer-name");',
