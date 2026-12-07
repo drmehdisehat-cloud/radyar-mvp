@@ -73,7 +73,12 @@ test('free-text question is transient, locally classified, omitted from report a
   assert.match(html, /internalTopicMatches=hasSensitiveIdentifier\?\[\]:classifyQuestion\(freeQuestion\)/);
   assert.match(html, /const displayQuestion=hasSensitiveIdentifier/);
   assert.match(html, /متن خام پرسش آزاد برای حفظ حریم خصوصی در گزارش درج نمی‌شود/);
-  assert.match(html, /پرسش آزاد کاربر درباره داده ساختگی: '\+\(displayQuestion/);
+  const reportStart = html.indexOf("report=['");
+  const reportEnd = html.indexOf('out.textContent=report', reportStart);
+  assert.ok(reportStart >= 0 && reportEnd > reportStart, 'report construction block missing');
+  const reportSource = html.slice(reportStart, reportEnd);
+  assert.match(reportSource, /topicScopeMessage/);
+  assert.doesNotMatch(reportSource, /freeQuestion|displayQuestion/);
   assert.match(html, /freeQuestion='';/);
   assert.match(html, /window\.addEventListener\('pagehide'/);
   assert.match(html, /clearInterviewState\(\);/);
