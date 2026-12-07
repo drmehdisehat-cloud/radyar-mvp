@@ -324,7 +324,7 @@ test('mixed cheque and civil free-text is classified locally without exporting r
   completeSyntheticInterview(h);
   h.fire('generate', 'click');
   assert.match(h.get('topic-scope-status').textContent, /چندموضوعی/);
-  assert.match(h.get('report').textContent, /متن خام پرسش آزاد برای حفظ حریم خصوصی/);
+  assert.match(h.get('report').textContent, /متن خام پرسش در گزارش درج نمی‌شود/);
   assert.doesNotMatch(h.get('report').textContent, /در این سناریوی ساختگی چک و قرارداد/);
   assert.equal(h.get('free-question').value, '');
 });
@@ -363,7 +363,7 @@ test('downloaded report never contains raw free-question text after local review
   generateEligibleDraft(h);
   assert.match(h.get('topic-scope-status').textContent, /چندموضوعی/);
   assert.equal(h.get('free-question').value, '');
-  assert.match(h.get('report').textContent, /متن خام پرسش آزاد برای حفظ حریم خصوصی در گزارش درج نمی‌شود/);
+  assert.match(h.get('report').textContent, /متن خام پرسش در گزارش درج نمی‌شود/);
   assert.doesNotMatch(h.get('report').textContent, /PRIVACY_SENTINEL_DADYAR_20261202/);
 
   approveLocalReview(h);
@@ -372,7 +372,7 @@ test('downloaded report never contains raw free-question text after local review
   assert.equal(h.downloads.length, 1);
 
   const exported = h.blobs[0].parts.join('');
-  assert.match(exported, /متن خام پرسش آزاد برای حفظ حریم خصوصی در گزارش درج نمی‌شود/);
+  assert.match(exported, /متن خام پرسش در گزارش درج نمی‌شود/);
   assert.doesNotMatch(exported, /PRIVACY_SENTINEL_DADYAR_20261202/);
   assert.doesNotMatch(exported, /در سناریوی ساختگی چک و قرارداد/);
 });
