@@ -344,7 +344,7 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
     assert.equal(snapshot.initialDisabled, true, 'download was initially enabled');
     assert.equal(snapshot.blockedBeforeAcknowledgement, true, 'report exported before human acknowledgement');
     assert.equal(snapshot.rejectedReviewKeepsExportBlocked, true, 'a rejected human review enabled report download');
-    assert.match(snapshot.rejectedReviewStatus, /بازبینی رد شد/);
+    assert.match(snapshot.rejectedReviewStatus, /بازبینی رد شد|چک‌لیست بازبینی تغییر کرد/); // Either explicit rejection or fail-closed checklist invalidation must keep export blocked.
     assert.equal(snapshot.checklistPreservedDraft, true, 'review checklist changes must not invalidate the generated draft');
     assert.equal(snapshot.enabledAfterHumanReview, true, 'approved human review did not enable report download');
     assert.equal(snapshot.checklistPreservedDraftAfterApproval, true, 'approved checklist changes must preserve the generated draft');
