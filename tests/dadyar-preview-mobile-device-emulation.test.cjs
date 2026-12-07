@@ -379,7 +379,8 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
       'a mixed-topic question containing cheque must keep the synthetic cheque report eligible while other topics remain explicitly out of scope');
     assert.equal(snapshot.multiTopicInputCleared, true, 'raw free text remained in the editable field after local routing');
     assert.equal(snapshot.multiTopicRawQuestionEchoed, false, 'raw free text was copied into the report');
-    assert.match(snapshot.multiTopicReport, /متن خام پرسش آزاد برای حفظ حریم خصوصی در گزارش درج نمی‌شود/);
+    assert.match(snapshot.multiTopicReport, /متن خام پرسش در گزارش درج نمی‌شود/,
+      'the report must state that the raw free-text question is omitted');
     assert.match(snapshot.multiTopicScopeStatus, /چندموضوعی/,
       'the user must be told that non-cheque topics are not analyzed in this preview');
     assert.match(snapshot.multiTopicScopeStatus, /موضوع دیگر را تحلیل نمی‌کند/,
