@@ -55,7 +55,7 @@ test('the browser uses internal matches for a neutral scope notice and clears st
   assert.match(html, /describeTopicScope\(internalTopicMatches,freeQuestion\)/);
   assert.match(html, /topicScopeStatus\.textContent=topicScopeMessage/);
   assert.match(html, /topicScopeStatus\.textContent=''/);
-  assert.match(html, /دامنه بررسی پرسش آزاد:/);
+  assert.match(html, /پرسش آزاد چندموضوعی/);
   assert.doesNotMatch(html, /topicScopeStatus\.textContent[^;]*(?:family|property|instruments)/);
 });
 
