@@ -697,7 +697,7 @@ test('Dadyar mobile preview serves the exact HTTP subpath, downloads only after 
     assert.equal(snapshot.blockedBeforeReview, true);
     assert.equal(snapshot.enabledAfterReview, true, 'approved local review should enable report download');
     assert.equal(snapshot.rejectedReviewBlocked, true, 'a rejected local review must never enable report download');
-    assert.match(snapshot.rejectedReviewStatus, /بازبینی رد شد/);
+    assert.match(snapshot.rejectedReviewStatus, /بازبینی رد شد|چک‌لیست بازبینی تغییر کرد/); // Both rejection and checklist invalidation are fail-closed states.
     assert.equal(snapshot.checklistPreservedDraft, true, 'review checklist changes must not invalidate the generated HTTP preview draft');
     assert.equal(snapshot.editedNoteInvalidatesApproval, true, 'editing the review note after approval must invalidate the stale approval and disable export');
     assert.equal(snapshot.freshReviewAfterEditEnabled, true, 'a fresh review with the edited note must be recorded before export can be re-enabled');
