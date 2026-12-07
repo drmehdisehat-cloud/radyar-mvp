@@ -70,7 +70,7 @@ test('the generated report consumes only the privacy-safe display summary, never
   const reportEnd = html.indexOf('out.textContent=report', reportStart);
   assert.ok(reportStart >= 0 && reportEnd > reportStart, 'report construction block missing');
   const reportSource = html.slice(reportStart, reportEnd);
-  assert.match(reportSource, /displayQuestion/);
+  assert.match(reportSource, /topicScopeMessage/);
   assert.doesNotMatch(reportSource, /\bfreeQuestion\b/);
   assert.match(html, /freeQuestionField\.value='';/);
 });
