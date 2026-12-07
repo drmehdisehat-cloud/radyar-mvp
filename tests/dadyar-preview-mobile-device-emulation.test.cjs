@@ -351,7 +351,7 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
     assert.match(snapshot.reviewStatus, /هویت بازبین در این نسخه آفلاین احراز نمی‌شود/);
     assert.equal(snapshot.exportEnabledBeforeDownload, true, 'approved local review did not enable the report download');
     assert.equal(snapshot.exportedFilename, 'dadyar-synthetic-cheque.txt');
-    assert.equal(snapshot.rawFreeTextExcludedFromExport, true, 'raw free-text question leaked into exported report');
+    assert.equal(snapshot.privacyRawAbsentFromExport, true, 'raw free-text question or synthetic address leaked into exported report');
     assert.match(snapshot.exportedReport, /ثبت بازبینی انسانی \(اظهار محلی؛ هویت احراز نشده\)/);
     assert.match(snapshot.exportedReport, /نام بازبین: بازبین آزمون/);
     assert.match(snapshot.exportedReport, /نتیجه بازبینی: تأیید محلی برای دریافت گزارش آزمایشی/);
