@@ -14,8 +14,10 @@ const workflow = fs.readFileSync(workflowPath, 'utf8');
 test('public preview workflow is review-only and cannot deploy', () => {
   assert.match(workflow, /name:\s*Dadyar public-only preview review artifact/i);
   assert.match(workflow, /on:\s*\n\s+push:/);
+  // YAML step labels are descriptive metadata, not executable commands.
+  // Exclude both top-level and list-item names, plus full-line comments.
   const executableWorkflow = workflow.split(/\r?\n/)
-    .filter(line => !/^\s*#/.test(line) && !/^\s*name:\s/.test(line))
+    .filter(line => !/^\s*#/.test(line) && !/^\s*(?:-\s*)?name:\s/.test(line))
     .join('\n');
   assert.doesNotMatch(executableWorkflow, /\bdeploy(?:ment)?\b|rsync|scp\s|ftp-action|ssh-action/i,
     'review artifact workflow must not contain deployment mechanisms');
