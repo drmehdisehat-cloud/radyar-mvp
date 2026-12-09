@@ -225,6 +225,12 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
       '  document.getElementById("export-ack").click();',
       '  document.getElementById("record-review").click();',
       '  const enabledAfterHumanReview = !download.disabled',
+      '  note.value = "یادداشت تغییر یافته پس از تأیید"; note.dispatchEvent(new Event("input", { bubbles: true }));',
+      '  const reviewerMutationInvalidatedApproval = download.disabled && !document.getElementById("export-ack").checked;',
+      '  note.value = "بازبینی داده ساختگی"; note.dispatchEvent(new Event("input", { bubbles: true }));',
+      '  document.getElementById("export-ack").click();',
+      '  document.getElementById("record-review").click();',
+      '  const freshReviewAfterMutationEnabled = !download.disabled;',
       '  const reviewStatus = document.getElementById("review-status").textContent;',
       '  const exportEnabledBeforeDownload = !download.disabled;',
       '  download.click();',
@@ -312,7 +318,7 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
       '    maxTouchPoints: navigator.maxTouchPoints, coarsePointer: matchMedia("(pointer: coarse)").matches,',
       '    mobileUserAgent: /iPhone|Mobile/i.test(navigator.userAgent),',
       '    horizontalOverflow: root.scrollWidth > root.clientWidth + 1,',
-      '    initialDisabled, blockedBeforeAcknowledgement, rejectedReviewKeepsExportBlocked, rejectedReviewStatus, checklistPreservedDraft, checklistPreservedDraftAfterApproval, enabledAfterHumanReview, reviewStatus,',
+      '    initialDisabled, blockedBeforeAcknowledgement, rejectedReviewKeepsExportBlocked, rejectedReviewStatus, checklistPreservedDraft, checklistPreservedDraftAfterApproval, enabledAfterHumanReview, reviewerMutationInvalidatedApproval, freshReviewAfterMutationEnabled, reviewStatus,',
       '    exportEnabledBeforeDownload, exportedReport, exportedFilename, approvalConsumed, repeatExportBlocked,',
       '    reviewerResetAfterDownload, reapprovalBlockedWithoutFreshDetails, postDownloadReviewStatus,',
       '    reportAfterAcknowledgement, staleDraftInvalidated, multiTopicReport, multiTopicIds,',
@@ -347,6 +353,8 @@ test('Dadyar preview uses real Chromium mobile device emulation and preserves of
     assert.match(snapshot.rejectedReviewStatus, /بازبینی رد شد|چک‌لیست بازبینی تغییر کرد/); // Either explicit rejection or fail-closed checklist invalidation must keep export blocked.
     assert.equal(snapshot.checklistPreservedDraft, true, 'review checklist changes must not invalidate the generated draft');
     assert.equal(snapshot.enabledAfterHumanReview, true, 'approved human review did not enable report download');
+    assert.equal(snapshot.reviewerMutationInvalidatedApproval, true, 'editing reviewer notes after approval did not invalidate the previous approval');
+    assert.equal(snapshot.freshReviewAfterMutationEnabled, true, 'a fresh approval after reviewer-note mutation did not re-enable the report download');
     assert.equal(snapshot.checklistPreservedDraftAfterApproval, true, 'approved checklist changes must preserve the generated draft');
     assert.match(snapshot.reviewStatus, /هویت بازبین در این نسخه آفلاین احراز نمی‌شود/);
     assert.equal(snapshot.exportEnabledBeforeDownload, true, 'approved local review did not enable the report download');
