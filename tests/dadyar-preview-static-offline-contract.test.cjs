@@ -14,10 +14,10 @@ function sha256Csp(value) {
 }
 
 test('Dadyar preview is a noindex, Persian RTL, default-deny offline document', () => {
-  assert.match(html, /<html\\s+lang="fa"\\s+dir="rtl"/i);
-  assert.match(html, /name="robots"\\s+content="noindex,nofollow,noarchive"/i);
+  assert.match(html, /<html\s+lang="fa"\s+dir="rtl"/i);
+  assert.match(html, /name="robots"\s+content="noindex,nofollow,noarchive"/i);
   assert.match(html, /name="viewport"[^>]*width=device-width/i);
-  const policy = html.match(/http-equiv="Content-Security-Policy"\\s+content="([^"]+)"/i);
+  const policy = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
   assert.ok(policy, 'CSP meta policy is required');
   assert.match(policy[1], /default-src 'none'/);
   assert.match(policy[1], /connect-src 'none'/);
@@ -27,9 +27,9 @@ test('Dadyar preview is a noindex, Persian RTL, default-deny offline document', 
 });
 
 test('inline script and stylesheet are pinned by the exact CSP hashes', () => {
-  const policy = html.match(/http-equiv="Content-Security-Policy"\\s+content="([^"]+)"/i)[1];
-  const style = html.match(/<style>([\\s\\S]*?)<\\/style>/i);
-  const script = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+  const policy = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)[1];
+  const style = html.match(/<style>([\s\S]*?)<\/style>/i);
+  const script = html.match(/<script>([\s\S]*?)<\/script>/i);
   assert.ok(style, 'inline stylesheet missing');
   assert.ok(script, 'inline script missing');
   assert.ok(policy.includes(sha256Csp(style[1])), 'stylesheet CSP hash does not match source');
@@ -39,15 +39,15 @@ test('inline script and stylesheet are pinned by the exact CSP hashes', () => {
 test('free-text routing remains local and exposes exactly 27 internal topic hints', () => {
   assert.match(html, /id="free-question"/);
   assert.match(html, /طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی/);
-  const hints = html.match(/const topicHints\\s*=\\s*\\[([\\s\\S]*?)\\n\\];/);
+  const hints = html.match(/const topicHints\s*=\s*\[([\s\S]*?)\n\];/);
   assert.ok(hints, 'topicHints array missing');
-  assert.equal((hints[1].match(/"id"\\s*:/g) || []).length, 27);
-  assert.doesNotMatch(hints[1], /https?:|fetch\\s*\\(/i);
+  assert.equal((hints[1].match(/"id"\s*:/g) || []).length, 27);
+  assert.doesNotMatch(hints[1], /https?:|fetch\s*\(/i);
 });
 
 test('preview source contains no browser network, cookie or persistent-storage APIs', () => {
-  const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]).join('\\n');
-  assert.doesNotMatch(scripts, /\\bfetch\\s*\\(|\\bXMLHttpRequest\\b|\\bWebSocket\\b|navigator\\.sendBeacon|document\\.cookie|localStorage|sessionStorage/);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(match => match[1]).join('\n');
+  assert.doesNotMatch(scripts, /\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b|navigator\.sendBeacon|document\.cookie|localStorage|sessionStorage/);
   assert.doesNotMatch(html, /<(?:script|link)[^>]+(?:src|href)=["']https?:/i);
 });
 
@@ -58,11 +58,11 @@ test('synthetic cheque report requires a current approved local review and one-s
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(html, /id="local-review-warning"/);
-  assert.match(html, /reviewRecord\\.decision===['"]approved['"]/);
-  assert.match(html, /reviewRecord\\.reportSnapshot===report/);
+  assert.match(html, /reviewRecord\.decision===['"]approved['"]/);
+  assert.match(html, /reviewRecord\.reportSnapshot===report/);
   assert.match(html, /reviewChecklistComplete/);
-  assert.match(html, /if\\(!report \\|\\| downloadButton\\.disabled\\)return/);
-  assert.match(html, /URL\\.revokeObjectURL/);
+  assert.match(html, /if\(!report \|\| downloadButton\.disabled\)return/);
+  assert.match(html, /URL\.revokeObjectURL/);
   assert.match(html, /بازبین.*احراز نمی‌شود|هویت.*احراز نمی‌شود/);
 });
 
