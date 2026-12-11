@@ -5,14 +5,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '../dadyar-preview/index.html'), 'utf8');
-const script = html.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1] || '';
+const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] || '';
 
 test('preview keeps free-text intake offline at the browser policy boundary', () => {
   assert.match(html, /id="free-question"/);
   assert.match(html, /connect-src 'none'/);
   assert.match(html, /default-src 'none'/);
   assert.match(html, /form-action 'none'/);
-  assert.doesNotMatch(script, /\\bfetch\\s*\\(|\\bXMLHttpRequest\\b|\\bWebSocket\\b|\\bEventSource\\b|\\bsendBeacon\\b/);
+  assert.doesNotMatch(script, /\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b|\bEventSource\b|\bsendBeacon\b/);
 });
 
 test('local review cannot be represented as authenticated professional approval', () => {
@@ -31,6 +31,6 @@ test('review export remains explicit, approval-gated and one-shot', () => {
   assert.match(html, /id="review-decision"/);
   assert.match(html, /id="export-ack"/);
   assert.match(html, /id="record-review"/);
-  assert.match(html, /downloadButton\\.disabled=!exportEligible \\|\\| !exportAck\\.checked \\|\\| !approvedReview/);
-  assert.match(script, /exportAck\\.checked=false/);
+  assert.match(html, /downloadButton\.disabled=!exportEligible \|\| !exportAck\.checked \|\| !approvedReview/);
+  assert.match(script, /exportAck\.checked=false/);
 });
