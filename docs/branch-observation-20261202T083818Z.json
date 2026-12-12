@@ -1,0 +1,162 @@
+{
+  "schema": "dadyar-branch-observation-v1",
+  "observed_at_utc": "2026-12-02T08:38:18Z",
+  "repository": {
+    "full_name": "drmehdisehat-cloud/radyar-mvp",
+    "visibility": "public",
+    "default_branch": "main",
+    "main_sha": "d3f02e3b0d4cd3f5d40aabc63bd5d3d93d792318",
+    "branch": "dadyar/ai-chat-private-20261101",
+    "branch_head_sha": "e9d7584e3e26343b437d917f7803b331fb433d0f",
+    "branch_protected": false,
+    "ahead_by": 2060,
+    "behind_by": 0,
+    "posture_blockers": [
+      "repository_must_be_private",
+      "release_branch_protection_disabled"
+    ]
+  },
+  "head_commit": {
+    "sha": "e9d7584e3e26343b437d917f7803b331fb433d0f",
+    "message": "test(security): lock public preview artifact to exact allowlist",
+    "committed_at_utc": "2026-12-02T07:40:26Z",
+    "parent_sha": "57b8c4fea2c48858d2317b5e3694a4b6f7a7b96e",
+    "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/commit/e9d7584e3e26343b437d917f7803b331fb433d0f"
+  },
+  "ci": {
+    "stage0_push": {
+      "run_id": 46834587211,
+      "conclusion": "success",
+      "head_sha": "e9d7584e3e26343b437d917f7803b331fb433d0f",
+      "contract_tests": {
+        "passed": 1691,
+        "failed": 0,
+        "skipped": 0
+      },
+      "browser_tests": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/46834587211"
+    },
+    "public_preview_artifact": {
+      "run_id": 46834587082,
+      "conclusion": "success",
+      "head_sha": "e9d7584e3e26343b437d917f7803b331fb433d0f",
+      "artifact_id": 15580819460,
+      "artifact_name": "dadyar-public-preview-review-e9d7584e3e26343b437d917f7803b331fb433d0f",
+      "roundtrip_job_conclusion": "success",
+      "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/46834587082"
+    },
+    "pull_request_checks": [
+      {
+        "run_id": 46834594237,
+        "conclusion": "success",
+        "head_sha": "e9d7584e3e26343b437d917f7803b331fb433d0f"
+      },
+      {
+        "run_id": 46834594586,
+        "conclusion": "success",
+        "head_sha": "e9d7584e3e26343b437d917f7803b331fb433d0f"
+      },
+      {
+        "run_id": 46834594193,
+        "conclusion": "success",
+        "head_sha": "e9d7584e3e26343b437d917f7803b331fb433d0f"
+      }
+    ],
+    "historical_baseline": {
+      "commit_sha": "4d4f7530c47f438a1d89e18afef246cec026391f",
+      "run_id": 42206234440,
+      "conclusion": "success",
+      "head_sha": "4d4f7530c47f438a1d89e18afef246cec026391f",
+      "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/42206234440"
+    }
+  },
+  "artifact": {
+    "artifact_id": 15580819460,
+    "size_bytes": 19909,
+    "zip_sha256": "663bb194fb683ad3950f425c91366d787a99779620a080e8cdf62322d6193361",
+    "files": [
+      {
+        "path": "INTEGRITY.json",
+        "size_bytes": 967,
+        "sha256": "ae4fddd3128c41d536e5345066c62caa9a87683d16773cc2c6388395c38c7acc"
+      },
+      {
+        "path": "index.html",
+        "size_bytes": 66377,
+        "sha256": "17285f201de117922cf3e9e604060a59a820853c1a13865e54413d2d33684a8a",
+        "git_blob_sha1": "48e983009c18e2d3175e2ac30481430c1c0b518a"
+      }
+    ],
+    "manifest": {
+      "source_commit": "e9d7584e3e26343b437d917f7803b331fb433d0f",
+      "target_subpath": "/dadyar-preview/",
+      "topic_hint_count": 27,
+      "api_enabled": false,
+      "public_ai_enabled": false,
+      "reviewer_authentication": "not-configured",
+      "backup_restore_verified": false,
+      "destination_verified": false,
+      "deployment_authorized": false
+    },
+    "independently_downloaded_and_verified": true,
+    "archive_entries_exact": [
+      "INTEGRITY.json",
+      "index.html"
+    ]
+  },
+  "pull_requests": [
+    {
+      "number": 8,
+      "state": "open",
+      "draft": true,
+      "head_sha": "e9d7584e3e26343b437d917f7803b331fb433d0f",
+      "review_count": 0
+    },
+    {
+      "number": 16,
+      "state": "open",
+      "draft": true,
+      "head_sha": "e9d7584e3e26343b437d917f7803b331fb433d0f",
+      "review_count": 0
+    },
+    {
+      "number": 17,
+      "state": "open",
+      "draft": true,
+      "head_sha": "e9d7584e3e26343b437d917f7803b331fb433d0f",
+      "review_count": 0
+    }
+  ],
+  "release_readiness": {
+    "status": "NOT_READY",
+    "source_coverage": "0/6",
+    "human_legal_review_coverage": "0/6",
+    "unchecked_gates": 10,
+    "backup_restore_verified": false,
+    "destination_verified": false,
+    "reviewer_authentication": "not-configured",
+    "deployment_authorized": false,
+    "api_enabled": false,
+    "public_ai_enabled": false
+  },
+  "external_access": {
+    "cpanel_session_available": false,
+    "ssh_sftp_sandbox_access_available": false,
+    "live_site_web_probe": "not_accessible_from_current_web_fetch",
+    "probe_interpretation": "This does not establish DNS failure or site outage.",
+    "previously_reported_backup_size": "140.38 MB",
+    "backup_size_independently_revalidated_this_run": false,
+    "restore_proof": false
+  },
+  "owner_actions": [
+    "Have IranHost provision a sandbox outside the production Document Root with a separate database and database user.",
+    "Restore the archive in that sandbox and provide the restore log, archive SHA-256, restored marker SHA-256, database SELECT 1 result, and canonical realpaths.",
+    "Provide a restricted read-only HTTPS staging origin for exact destination-file hash verification.",
+    "Configure the repository private if that is the owner's intended security posture, and enable required CI plus independent review protection on the experimental release branch.",
+    "Provide owner-pinned reviewer identity-provider metadata and public-key fingerprints through a trusted channel; never place passwords, OTPs, tokens or private keys in chat or Git."
+  ]
+}
