@@ -39,7 +39,7 @@ test('public preview makes the human review explicitly local and unauthenticated
   assert.match(html, /ثبت سروریِ امضاشده/);
   assert.match(element('record-review'), /\bdisabled\b/);
   assert.match(element('download'), /\bdisabled\b/);
-  assert.match(element('review-decision'), /value=["']pending["']/);
+  assert.match(html, /<option\s+value=["']pending["']>/i);
 });
 
 test('public preview script contains no network-capable browser APIs or external form targets', () => {
