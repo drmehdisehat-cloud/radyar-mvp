@@ -14,7 +14,7 @@ function fixture(t, prefix) {
   const restoredRoot = path.join(dir, 'restored');
   const productionDocumentRoot = path.join(dir, 'public_html');
   fs.mkdirSync(restoredRoot); fs.mkdirSync(productionDocumentRoot);
-  return { archive, restoredRoot, productionDocumentRoot, dir };
+  return { archive, restoredRoot, productionDocumentRoot };
 }
 test('empty archive is rejected despite matching SHA-256 and nonempty restored marker', t => {
   const f = fixture(t, 'dadyar-empty-archive-');
