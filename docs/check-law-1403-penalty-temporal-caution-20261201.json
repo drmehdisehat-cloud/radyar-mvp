@@ -1,0 +1,96 @@
+{
+  "schema": "dadyar-legal-temporal-caution-v1",
+  "observedAt": "2026-12-01",
+  "topic": "check",
+  "status": "research-only",
+  "recordId": "check-issuance-law",
+  "purpose": "Prevent a later Article 7 fine threshold from being selected solely because a judgment date is later than the 1403 adjustment.",
+  "officialPortalObservations": {
+    "consolidatedChequeLaw": {
+      "portal": "qavanin.ir",
+      "titleShown": "قانون صدور چک",
+      "documentId": "11400475274213876131",
+      "textUrl": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+      "metadataUrl": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131",
+      "observedAt": "2026-12-01",
+      "textPageRendered": true,
+      "article7RenderedLines": [83, 86],
+      "article7AmountsInRial": {
+        "lessThan": "780000000",
+        "from": "780000000",
+        "through": "3900000000",
+        "greaterThan": "3900000000"
+      },
+      "rawHttpBytesCaptured": false,
+      "rawResponseSha256": null,
+      "officialGazetteIssueBytesRetrieved": false
+    },
+    "1403AdjustmentRegulation": {
+      "portal": "qavanin.ir",
+      "titleShown": "اصلاح میزان مبالغ مربوط به جرائم و تخلفات مندرج در قوانین مختلف",
+      "documentId": "634882870797924421",
+      "metadataUrl": "https://qavanin.ir/Law/Attribute/?IDS=634882870797924421",
+      "textUrl": "https://qavanin.ir/Law/TreeText/?IDS=634882870797924421",
+      "observedAt": "2026-12-01",
+      "instrumentTypeShown": "مقرره",
+      "approvingAuthorityShown": "هیأت وزیران",
+      "approvalDateShown": "1403/03/30",
+      "notificationNumberShown": "56261/ت62298هـ",
+      "promulgationDateShown": "1403/04/04",
+      "officialGazetteNumberShown": "23097",
+      "officialGazettePublicationDateShown": "1403/04/23",
+      "effectiveDateShown": "1403/05/08",
+      "latestStatusShown": "1403/08/27",
+      "metadataPageRendered": true,
+      "visibleLines": [7, 9, 19, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34],
+      "textPageRenderedInThisObservation": false,
+      "textPageResult": "timeout",
+      "rawHttpBytesCaptured": false,
+      "rawResponseSha256": null,
+      "officialGazetteIssueBytesRetrieved": false
+    }
+  },
+  "secondaryTemporalResearchLeads": [
+    {
+      "opinionNumber": "7/1403/588",
+      "caseNumber": "1403-186/1-588ک",
+      "opinionDate": "1403/08/23",
+      "url": "https://asbahi-lawyer.ir/nazariyeh/%D9%86%D8%B8%D8%B1%DB%8C%D9%87-%D9%85%D8%B4%D8%A7%D9%88%D8%B1%D8%AA%DB%8C-%D8%B4%D9%85%D8%A7%D8%B1%D9%87-%DB%B7-%DB%B1%DB%B4%DB%B0%DB%B3-%DB%B5%DB%B8%DB%B8-%D9%85%D9%88%D8%B1%D8%AE-%DB%B1%DB%B4%DB%B0%DB%B3/",
+      "sourceClass": "secondary-reproduction",
+      "reportedHolding": "The reproduced text says the fine amount for an offence is determined by the amount applicable at the date of the offence, rather than applying a later adjustment merely because judgment is issued later.",
+      "binding": false,
+      "officialOriginalRetrieved": false
+    },
+    {
+      "opinionNumber": "7/1403/809",
+      "caseNumber": "1403-186/1-809ک",
+      "opinionDate": "1403/10/30",
+      "url": "https://asbahi-lawyer.ir/nazariyeh/%D9%86%D8%B8%D8%B1%DB%8C%D9%87-%D9%85%D8%B4%D8%A7%D9%88%D8%B1%D8%AA%DB%8C-%D8%B4%D9%85%D8%A7%D8%B1%D9%87-%DB%B7-%DB%B1%DB%B4%DB%B0%DB%B3-%DB%B8%DB%B0%DB%B9-%D9%85%D9%88%D8%B1%D8%AE-%DB%B1%DB%B4%DB%B0%DB%B3/",
+      "sourceClass": "secondary-reproduction",
+      "reportedHolding": "The reproduced text addresses both the offence-date amount for grading and jurisdiction and the 15-day period after Official Gazette publication for the regulation to take effect.",
+      "binding": false,
+      "officialOriginalRetrieved": false
+    }
+  ],
+  "temporalSafetyRule": {
+    "eventDateMustBeCaptured": true,
+    "judgmentDateAloneMaySelectPenaltyVersion": false,
+    "automaticVersionSelectionApproved": false,
+    "humanLegalReviewRequired": true,
+    "caution": "از اعمال خودکار آستانه‌های اصلاحی ۱۴۰۳ ماده ۷ صرفاً به دلیل صدور حکم پس از ۱۴۰۳/۰۵/۰۸ خودداری کنید. تاریخ وقوع جرم و تاریخ صدور حکم را جداگانه نگه دارید. متن بازنشرشده نظریات مشورتی فقط سرنخ پژوهشی است؛ پیش از انتخاب نسخه، اصل نظریات، شماره روزنامه رسمی و تحلیل عدم عطف به ماسبق باید بررسی حقوقی شود."
+  },
+  "verification": {
+    "primarySourceVerified": false,
+    "eventDateVersioningApproved": false,
+    "humanReviewStatus": "pending",
+    "legalAnswerUsePermitted": false,
+    "rawOfficialBytesCaptured": false,
+    "reproducibleDocumentSha256Available": false,
+    "officialGazettePdfBytesRetrieved": false
+  },
+  "decision": {
+    "registerStatus": "research-only",
+    "legalConclusionPermitted": false,
+    "reason": "The official Qavanin pages rendered, but the regulation text timed out in this observation; the original Gazette issue and original advisory opinions were not retrieved as raw official bytes, and independent legal review is absent."
+  }
+}
