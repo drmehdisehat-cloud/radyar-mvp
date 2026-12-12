@@ -20,7 +20,7 @@ test('public preview has a deny-by-default CSP and no network-capable script API
     "base-uri 'none'",
     "script-src",
     "style-src"
-  ]) assert.ok(csp[1].includes(directive), \`missing CSP directive: \${directive}\`);
+  ]) assert.ok(csp[1].includes(directive), 'missing CSP directive: ' + directive);
 
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1]).join('\n');
@@ -37,7 +37,7 @@ test('public preview has a deny-by-default CSP and no network-capable script API
     [/\b(?:localStorage|sessionStorage|indexedDB)\b/, 'persistent browser storage']
   ];
   for (const [pattern, label] of forbidden) {
-    assert.doesNotMatch(scripts, pattern, \`offline preview must not use \${label}\`);
+    assert.doesNotMatch(scripts, pattern, 'offline preview must not use ' + label);
   }
 
   assert.doesNotMatch(html, /<script\b[^>]*\bsrc\s*=/i, 'no external script may be loaded');
