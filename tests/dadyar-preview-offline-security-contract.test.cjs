@@ -57,3 +57,17 @@ test('report export is gated by a fresh local review bound to the current report
   assert.match(html, /connect-src 'none'/,
     'this test covers an offline preview, not a remotely authenticated review workflow');
 });
+
+
+test('offline review requires an approved decision and all four checked items for the exact report', () => {
+  assert.match(html, /reviewChecklistComplete\(\)[\s\S]*?reviewChecklistItems\.length===4[\s\S]*?every\(item=>item\.checked===true\)/,
+    'all four review checklist items must be checked');
+  assert.match(html, /approvedReview=Boolean\(reviewRecord && reviewRecord\.decision==='approved' && reviewRecord\.reportSnapshot===report/,
+    'only an approved review bound to the current report may unlock export');
+  assert.match(html, /reviewDecision\.value\)/,
+    'the selected review decision must be captured');
+  assert.match(html, /decision==='approved'[\s\S]*?بازبینی انسانی با اظهار بازبین ثبت شد[\s\S]*?:[\s\S]*?بازبینی رد شد؛ دریافت گزارش غیرفعال باقی می‌ماند/,
+    'a rejected review must remain non-exportable');
+  assert.match(html, /هویت بازبین در این نسخه آفلاین احراز نمی‌شود/,
+    'local review must not be represented as authenticated identity');
+});
