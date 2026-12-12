@@ -11,7 +11,7 @@ const html = fs.readFileSync(
 );
 
 test('public preview has a deny-by-default CSP and no network-capable script APIs', () => {
-  const csp = html.match(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]+content=["']([^"']+)["']/i);
+  const csp = html.match(/<meta\\b[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]+)"/i);
   assert.ok(csp, 'CSP meta tag must exist');
   for (const directive of [
     "default-src 'none'",
