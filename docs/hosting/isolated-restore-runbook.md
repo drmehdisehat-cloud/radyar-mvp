@@ -1,6 +1,6 @@
 # Isolated hosting restore and preview acceptance runbook
 
-> **Candidate freshness notice (2026-12-13):** The historical artifact pin below is superseded and MUST NOT be deployed. It points to commit 18243cf and artifact 16657594802. A later branch candidate was recorded at commit ee54d9901090753ce0af49212bf25ce756fbe673 with CI runs 49123391206 (stage-0) and 49123391135 (preview artifact). Before any staging copy, re-read the current branch HEAD and obtain the artifact produced for that exact SHA; do not assume the historical ID remains available or matches the current branch. The later artifact ID/digest must be retrieved from GitHub's artifact metadata at execution time and entered into a fresh evidence record. This notice is not deployment authorization and does not change any release gate.
+> **Candidate freshness notice (2026-12-13):** This runbook is pinned to the latest verified candidate observed in this run: commit `83b6c34a7ae38b26d3e1808f8d0398a210828fbd`, stage-0 run `49129506866`, preview run `49129506803`, artifact `16682009609`, archive digest `sha256:c07987b6c417e66fea3080e7a071136e66dc7244aacc8b0725928c42a3d2948e`. This is review-only, not deployment authorization. Re-read branch HEAD and artifact metadata immediately before any staging copy; if either differs, stop and regenerate this evidence record.
 
 Status: operational procedure only. This document does not authorize deployment.
 
@@ -17,12 +17,14 @@ Status: operational procedure only. This document does not authorize deployment.
 For the 2026-12-13 candidate, GitHub reported:
 
 - Branch: `dadyar/ai-chat-private-20261101`
-- Source commit: `18243cfab60c821f12fe42d59b772218cb535239`
-- Workflow run: `49072322251`
-- Artifact ID: `16657594802`
-- Artifact archive SHA-256: `1dac1fafe48522b560deb6d096a9a25bd27c71278f1beb3789efcd9ac775b8dc`
+- Source commit: `83b6c34a7ae38b26d3e1808f8d0398a210828fbd`
+- Stage-0 workflow run: `49129506866` (SUCCESS)
+- Preview workflow run: `49129506803` (SUCCESS)
+- Artifact ID: `16682009609`
+- Artifact size: `19,912` bytes
+- Artifact archive digest: `sha256:c07987b6c417e66fea3080e7a071136e66dc7244aacc8b0725928c42a3d2948e`
 
-Artifact URL: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49072322251/artifacts/16657594802
+Artifact URL: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49129506803/artifacts/16682009609
 
 Artifacts expire. Before use, confirm the artifact is still available, its source SHA is the reviewed branch head, and its GitHub digest matches the value displayed by GitHub. If a newer branch head exists, do not use this candidate; obtain the artifact produced for that exact head.
 
