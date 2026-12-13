@@ -9,7 +9,7 @@ const html = fs.readFileSync(path.join(__dirname, '../dadyar-preview/index.html'
 
 const remoteAttributePatterns = [
   'srcset', 'imagesrcset', 'poster', 'background', 'ping', 'action', 'formaction'
-].map(name => new RegExp(name + "\\s*=\\s*[\"'][^\"']*(?:https?:|//)", 'i'));
+].map(name => new RegExp(name + "\\s*=\\s*(?:[\"'][^\"']*(?:https?:|//)[^\"']*[\"']|(?:https?:)?//[^\\s>]+)", 'i'));
 
 const cssNetworkSurface = new RegExp('@import\\b|url\\s*\\(', 'i');
 const scriptNetworkSurface = new RegExp(
@@ -43,6 +43,8 @@ test('offline preview blocks secondary HTML resource and navigation channels', (
 test('resource-surface guard catches representative non-src URL bypasses', () => {
   const fixtures = [
     '<img srcset="https://example.invalid/a.png 1x">',
+    '<img srcset=https://example.invalid/a.png>',
+    '<form action=//example.invalid/collect>',
     '<video poster="//example.invalid/poster.jpg">',
     '<body background="https://example.invalid/bg.png">',
     '<form action="https://example.invalid/collect">',
