@@ -1,5 +1,7 @@
 > **Evidence reconciliation (2026-12-14):** The latest observed push workflow pair for `dadyar/ai-chat-private-20261101` is on head SHA `bdd6b8a16be9c2a48a716c261d1e5e541efbc989`: stage-0 run `49160830597` and public-preview run `49160830577`, both completed SUCCESS. The preview run uploaded and round-trip verified artifact `16696261837` (19,911 bytes; SHA-256 `ecbb94e9c60b9d0df32334cb929fbd4541d9cec3ff191794630322576dab3591`). This supersedes the earlier failed 6ed/491417 run note below. It is a review-only artifact, not deployment authorization. The connector confirms the workflow's `head_branch` and `head_sha`; re-read the live branch ref immediately before any later release decision.
 
+**Current release candidate: none verified.** The last known artifact is pinned to an earlier commit and must not be treated as the current branch candidate. Re-read the live branch ref and require a successful push CI plus an artifact whose source SHA exactly matches that ref before any hosting transfer.
+
 Status: operational procedure only. This document does not authorize deployment.
 
 ## Hard boundary
