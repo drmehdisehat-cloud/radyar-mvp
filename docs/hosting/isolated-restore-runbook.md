@@ -12,19 +12,9 @@ Status: operational procedure only. This document does not authorize deployment.
 
 ## 1. Pin the candidate artifact
 
-For the 2026-12-13 candidate, GitHub reported:
+The live branch ref was observed at `6edb0603b55b1e4e35610fbd64df386af1f72601` during the 2026-12-13 reconciliation. The recorded workflow runs `49011576628` and `49011576606` have `head_sha=88ad95552113e62cb9e95beff99404f7c7fc2d09`; they are not evidence for the live branch head. Artifact `16682009609` belongs to older commit `83b6c34` and is historical only.
 
-- Branch: `dadyar/ai-chat-private-20261101`
-- Source commit: `83b6c34a7ae38b26d3e1808f8d0398a210828fbd`
-- Stage-0 workflow run: `49129506866` (SUCCESS)
-- Preview workflow run: `49129506803` (SUCCESS)
-- Artifact ID: `16682009609`
-- Artifact size: `19,912` bytes
-- Artifact archive digest: `sha256:c07987b6c417e66fea3080e7a071136e66dc7244aacc8b0725928c42a3d2948e`
-
-Artifact URL: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49129506803/artifacts/16682009609
-
-Artifacts expire. Before use, confirm the artifact is still available, its source SHA is the reviewed branch head, and its GitHub digest matches the value displayed by GitHub. If a newer branch head exists, do not use this candidate; obtain the artifact produced for that exact head.
+**Current release candidate: none verified.** Do not copy any previously listed artifact. Before staging, obtain a new successful push CI run whose `head_sha` exactly equals the live branch ref, then verify the artifact metadata, source SHA, archive digest, public-file manifest, and destination hashes. If the branch moves, restart this pinning step.
 
 ## 2. Prepare the isolated destination
 
