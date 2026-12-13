@@ -9,17 +9,17 @@ const html = fs.readFileSync(path.join(__dirname, '../dadyar-preview/index.html'
 
 const remoteAttributePatterns = [
   'srcset', 'imagesrcset', 'poster', 'background', 'ping', 'action', 'formaction'
-].map(name => new RegExp(name + String.raw\`\\s*=\\s*["'][^"']*(?:https?:|\\/\\/)\`, 'i'));
+].map(name => new RegExp(name + "\\s*=\\s*[\"'][^\"']*(?:https?:|//)", 'i'));
 
-const cssNetworkSurface = new RegExp(String.raw\`@import\\b|url\\s*\\(\`, 'i');
+const cssNetworkSurface = new RegExp('@import\\b|url\\s*\\(', 'i');
 const scriptNetworkSurface = new RegExp(
-  String.raw\`\\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\\s*\\(|navigator\\s*(?:\\.\\s*serviceWorker|\\[\\s*['"]serviceWorker['"]\\s*\\])\\s*(?:\\?\\.\\s*(?:register|\\[\\s*['"]register['"]\\s*\\])|\\.\\s*register|\\[\\s*['"]register['"]\\s*\\])\`,
+  "\\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\\s*\\(|navigator\\s*(?:\\.\\s*serviceWorker|\\[\\s*['\"]serviceWorker['\"]\\s*\\])\\s*(?:\\?\\.\\s*(?:register|\\[\\s*['\"]register['\"]\\s*\\])|\\.\\s*register|\\[\\s*['\"]register['\"]\\s*\\])",
   'i'
 );
 
 function blocks(source, tag) {
-  const open = new RegExp('<' + tag + '\\\\b[^>]*>', 'ig');
-  const close = new RegExp('</' + tag + '\\\\s*>', 'ig');
+  const open = new RegExp('<' + tag + '\\b[^>]*>', 'ig');
+  const close = new RegExp('</' + tag + '\\s*>', 'ig');
   const found = [];
   let match;
   while ((match = open.exec(source))) {
@@ -36,8 +36,8 @@ test('offline preview blocks secondary HTML resource and navigation channels', (
   for (const pattern of remoteAttributePatterns) assert.doesNotMatch(html, pattern);
   for (const css of blocks(html, 'style')) assert.doesNotMatch(css, cssNetworkSurface);
   for (const script of blocks(html, 'script')) assert.doesNotMatch(script, scriptNetworkSurface);
-  assert.match(html, new RegExp("connect-src 'none'"));
-  assert.match(html, new RegExp("default-src 'none'"));
+  assert.ok(html.includes("connect-src 'none'"));
+  assert.ok(html.includes("default-src 'none'"));
 });
 
 test('resource-surface guard catches representative non-src URL bypasses', () => {
