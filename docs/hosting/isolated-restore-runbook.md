@@ -1,4 +1,4 @@
-> **Live-ref reconciliation (2026-12-14):** The live branch ref was observed at `6edb0603b55b1e4e35610fbd64df386af1f72601`. Exact-head push workflows `49141779375` (stage-0) and `49141779344` (public preview) both failed because a committed contract test still required obsolete artifact metadata. Their logs show 1,783 passed and 1 failed in the contract suite. No current deployable artifact exists. Do not use any historical artifact ID or digest.
+> **Evidence reconciliation (2026-12-14):** The latest observed push workflow pair for `dadyar/ai-chat-private-20261101` is on head SHA `bdd6b8a16be9c2a48a716c261d1e5e541efbc989`: stage-0 run `49160830597` and public-preview run `49160830577`, both completed SUCCESS. The preview run uploaded and round-trip verified artifact `16696261837` (19,911 bytes; SHA-256 `ecbb94e9c60b9d0df32334cb929fbd4541d9cec3ff191794630322576dab3591`). This supersedes the earlier failed 6ed/491417 run note below. It is a review-only artifact, not deployment authorization. The connector confirms the workflow's `head_branch` and `head_sha`; re-read the live branch ref immediately before any later release decision.
 
 Status: operational procedure only. This document does not authorize deployment.
 
@@ -12,7 +12,7 @@ Status: operational procedure only. This document does not authorize deployment.
 
 ## 1. Pin the candidate artifact
 
-The live branch ref was observed at `6edb0603b55b1e4e35610fbd64df386af1f72601`. The latest exact-head push workflows failed; therefore **Current release candidate: none verified.** Do not copy any previously listed artifact. After the contract fix, require a successful push workflow on the exact live SHA, then verify the artifact metadata, source SHA, archive digest, public-file manifest, and destination hashes. If the branch moves, restart this pinning step.
+Latest observed successful push candidate: `bdd6b8a16be9c2a48a716c261d1e5e541efbc989` with artifact `16696261837`. Before installation, re-read the branch ref and require that it still equals this SHA; verify the artifact metadata, archive digest, public-file manifest, and destination hashes. If the branch moves, discard this candidate and repeat the checks.
 
 ## 2. Prepare the isolated destination
 
