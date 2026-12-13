@@ -12,8 +12,7 @@ test('isolated restore runbook keeps production and release gates explicit', () 
     'Never restore into the production document root or production database.',
     'SELECT 1;',
     'SHOW TABLES;',
-    'Artifact ID: `16657594802`',
-    '1dac1fafe48522b560deb6d096a9a25bd27c71278f1beb3789efcd9ac775b8dc',
+    'Current release candidate: none verified.',
     '`/dadyar-preview/`',
     "connect-src 'none'",
     '390×844',
@@ -24,6 +23,7 @@ test('isolated restore runbook keeps production and release gates explicit', () 
   ]) {
     assert.ok(runbook.includes(required), 'runbook is missing required acceptance gate: ' + required);
   }
+  assert.doesNotMatch(runbook, /Artifact ID: `16657594802`|1dac1fafe48522b560deb6d096a9a25bd27c71278f1beb3789efcd9ac775b8dc/);
   assert.match(runbook, /Do not record credentials/);
   assert.match(runbook, /synthetic cheque data only/i);
 });
