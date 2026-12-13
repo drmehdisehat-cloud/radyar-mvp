@@ -1,5 +1,7 @@
 # Isolated hosting restore and preview acceptance runbook
 
+> **Candidate freshness notice (2026-12-13):** The historical artifact pin below is superseded and MUST NOT be deployed. It points to commit 18243cf and artifact 16657594802. A later branch candidate was recorded at commit ee54d9901090753ce0af49212bf25ce756fbe673 with CI runs 49123391206 (stage-0) and 49123391135 (preview artifact). Before any staging copy, re-read the current branch HEAD and obtain the artifact produced for that exact SHA; do not assume the historical ID remains available or matches the current branch. The later artifact ID/digest must be retrieved from GitHub's artifact metadata at execution time and entered into a fresh evidence record. This notice is not deployment authorization and does not change any release gate.
+
 Status: operational procedure only. This document does not authorize deployment.
 
 ## Hard boundary
