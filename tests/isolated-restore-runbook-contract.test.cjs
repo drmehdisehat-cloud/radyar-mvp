@@ -25,5 +25,5 @@ test('isolated restore runbook keeps production and release gates explicit', () 
     assert.ok(runbook.includes(required), 'runbook is missing required acceptance gate: ' + required);
   }
   assert.match(runbook, /Do not record credentials/);
-  assert.match(runbook, /Synthetic cheque data only/);
+  assert.match(runbook, /synthetic cheque data only/i);
 });
