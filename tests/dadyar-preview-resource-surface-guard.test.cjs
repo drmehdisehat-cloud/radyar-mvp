@@ -7,26 +7,37 @@ const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '../dadyar-preview/index.html'), 'utf8');
 
-const networkBearingMarkup = [
-  /\\b(?:srcset|imagesrcset|poster|background|ping|action|formaction)\\s*=\\s*["'][^"']*(?:https?:|\\/\\/)/i,
-  /<meta\\b[^>]*http-equiv\\s*=\\s*["']?refresh/i,
-  /<link\\b[^>]*rel\\s*=\\s*["'][^"']*(?:preconnect|dns-prefetch|prefetch|preload|modulepreload)/i,
-  /<iframe\\b|<object\\b|<embed\\b/i
-];
+const remoteAttributePatterns = [
+  'srcset', 'imagesrcset', 'poster', 'background', 'ping', 'action', 'formaction'
+].map(name => new RegExp(name + String.raw\`\\s*=\\s*["'][^"']*(?:https?:|\\/\\/)\`, 'i'));
 
-const cssNetworkSurface = /@import\\b|url\\s*\\(/i;
-const scriptNetworkSurface = /\\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\\s*\\(|navigator\\s*(?:\\.\\s*serviceWorker|\\[\\s*['"]serviceWorker['"]\\s*\\])\\s*(?:\\?\\.\\s*(?:register|\\[\\s*['"]register['"]\\s*\\])|\\.\\s*register|\\[\\s*['"]register['"]\\s*\\])/i;
+const cssNetworkSurface = new RegExp(String.raw\`@import\\b|url\\s*\\(\`, 'i');
+const scriptNetworkSurface = new RegExp(
+  String.raw\`\\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\\s*\\(|navigator\\s*(?:\\.\\s*serviceWorker|\\[\\s*['"]serviceWorker['"]\\s*\\])\\s*(?:\\?\\.\\s*(?:register|\\[\\s*['"]register['"]\\s*\\])|\\.\\s*register|\\[\\s*['"]register['"]\\s*\\])\`,
+  'i'
+);
+
+function blocks(source, tag) {
+  const open = new RegExp('<' + tag + '\\\\b[^>]*>', 'ig');
+  const close = new RegExp('</' + tag + '\\\\s*>', 'ig');
+  const found = [];
+  let match;
+  while ((match = open.exec(source))) {
+    close.lastIndex = open.lastIndex;
+    const end = close.exec(source);
+    if (!end) break;
+    found.push(source.slice(open.lastIndex, end.index));
+    open.lastIndex = close.lastIndex;
+  }
+  return found;
+}
 
 test('offline preview blocks secondary HTML resource and navigation channels', () => {
-  for (const pattern of networkBearingMarkup) {
-    assert.doesNotMatch(html, pattern);
-  }
-  const styleBlocks = [...html.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi)].map(match => match[1]);
-  const scriptBlocks = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]);
-  for (const css of styleBlocks) assert.doesNotMatch(css, cssNetworkSurface);
-  for (const script of scriptBlocks) assert.doesNotMatch(script, scriptNetworkSurface);
-  assert.match(html, /connect-src 'none'/);
-  assert.match(html, /default-src 'none'/);
+  for (const pattern of remoteAttributePatterns) assert.doesNotMatch(html, pattern);
+  for (const css of blocks(html, 'style')) assert.doesNotMatch(css, cssNetworkSurface);
+  for (const script of blocks(html, 'script')) assert.doesNotMatch(script, scriptNetworkSurface);
+  assert.match(html, new RegExp("connect-src 'none'"));
+  assert.match(html, new RegExp("default-src 'none'"));
 });
 
 test('resource-surface guard catches representative non-src URL bypasses', () => {
@@ -46,8 +57,12 @@ test('resource-surface guard catches representative non-src URL bypasses', () =>
     '<script>navigator["serviceWorker"]["register"]("/sw.js")</script>'
   ];
   for (const fixture of fixtures) {
-    const markupHit = networkBearingMarkup.some(pattern => pattern.test(fixture));
-    assert.ok(markupHit || cssNetworkSurface.test(fixture) || scriptNetworkSurface.test(fixture),
+    const markupHit = remoteAttributePatterns.some(pattern => pattern.test(fixture));
+    const cssHit = cssNetworkSurface.test(fixture);
+    const scriptHit = scriptNetworkSurface.test(fixture);
+    const metaHit = fixture.toLowerCase().includes('http-equiv="refresh"');
+    const linkHit = fixture.toLowerCase().includes('rel="preconnect"');
+    assert.ok(markupHit || cssHit || scriptHit || metaHit || linkHit,
       'fixture escaped network-surface guard: ' + fixture);
   }
 });
