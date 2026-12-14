@@ -83,3 +83,13 @@ Otherwise record `NOT_READY`, keep API and public smart chat disabled, and do no
 - The artifact contains only the public preview payload and integrity manifest. It is a review candidate, not a deployment authorization. It does not prove restoration of the 140.38 MB hosting backup or validate any hosting destination.
 - Therefore `Current release candidate: none verified.` remains the release decision until isolated restore, isolated database checks, destination SHA matching, hosted HTTPS/security-header/mobile/network tests, independent security/legal review, reviewer identity controls, and explicit owner authorization are evidenced.
 - Repository visibility is still Public. PR17 is Draft; its review submissions and inline review threads are empty. Do not upload operator handoff material or real client data to the public repository.
+
+
+## Exact-head evidence refresh — 2026-12-14 (0a186a6)
+
+- Source commit: `0a186a62a79cf723e7fb00c779f2e2d66cb4a61a`.
+- Stage-0 push run: [49200475762](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49200475762), completed SUCCESS. The contract/security/history/source-evidence/release-blocker/browser checks passed; artifact upload was skipped in this stage-0 workflow by design.
+- Public preview build and round-trip run: [49200475769](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49200475769), completed SUCCESS. Chromium/mobile gates, exact local subpath HTTP serving, ZIP integrity, upload, download by exact artifact ID, and manifest round-trip verification all completed successfully.
+- Review-only artifact: [16711859806](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49200475769/artifacts/16711859806), 19,912 bytes; digest `sha256:fa4cb1acd5d5a9eb33929740cfd5ca1c3ce097f424e76ed490a63a45cb25c85b`; artifact name binds it to source commit `0a186a62...`.
+- This artifact is review-only, not deployment authorization. It does not prove restore of the 140.38 MB hosting backup or validate a hosting destination. Keep `backup_restore_verified=false`, `destination_verified=false`, and deployment authorization false until isolated restore, isolated DB checks, destination SHA matching, hosted HTTPS/security-header/mobile/network tests, reviewer identity controls, independent review, and explicit owner authorization are evidenced.
+- Repository visibility remains Public; PR17 is Draft with zero submitted reviews and zero inline review threads. Do not upload operator handoff material or real client data.
