@@ -72,3 +72,14 @@ Release remains blocked unless all of these are independently evidenced:
 - the owner grants a separate, explicit authorization for this exact artifact and destination.
 
 Otherwise record `NOT_READY`, keep API and public smart chat disabled, and do not provide a public deployment link. After evidence is reviewed, securely remove the temporary database, files, subdomain/directory, and temporary accounts. Record cleanup completion. No production resources are to be modified by this procedure.
+
+
+## CI evidence refresh — 2026-12-14 (review artifact only)
+
+- Push head observed in GitHub Actions: `5c3de265fbe3c11ae3c9ed1726938471c48ada69` on `dadyar/ai-chat-private-20261101`.
+- Stage-0 push run: [49173905015](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49173905015), completed SUCCESS.
+- Public preview build and round-trip run: [49173905103](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49173905103), completed SUCCESS. The build, local subpath HTTP check, ZIP integrity verification, upload, download-by-artifact-ID, and round-trip manifest verification steps completed successfully.
+- Review-only artifact: [16700274246](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49173905103/artifacts/16700274246), 19,911 bytes; GitHub artifact digest `sha256:34ffaac09d2592f1a16779cbbbd4c675931321272adf57c211fe311ee931f57a`; name binds it to source SHA `5c3de265...`; expiry 2026-12-20T22:41:51Z.
+- The artifact contains only the public preview payload and integrity manifest. It is a review candidate, not a deployment authorization. It does not prove restoration of the 140.38 MB hosting backup or validate any hosting destination.
+- Therefore `Current release candidate: none verified.` remains the release decision until isolated restore, isolated database checks, destination SHA matching, hosted HTTPS/security-header/mobile/network tests, independent security/legal review, reviewer identity controls, and explicit owner authorization are evidenced.
+- Repository visibility is still Public. PR17 is Draft; its review submissions and inline review threads are empty. Do not upload operator handoff material or real client data to the public repository.
