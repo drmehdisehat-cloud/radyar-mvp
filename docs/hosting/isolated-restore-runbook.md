@@ -162,3 +162,19 @@ Otherwise record `NOT_READY`, keep API and public smart chat disabled, and do no
 - PR-triggered Stage-0 runs on this exact head: [49299784978](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49299784978), [49299781662](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49299781662), and [49299780354](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49299780354), all completed SUCCESS.
 - PR #17 remains Draft, with zero submitted reviews and zero inline review threads. Repository visibility remains Public. Do not publish operator handoff material or client data.
 - This artifact is review-only, not deployment authorization. No evidence proves isolated restoration of the 140.38 MB hosting backup, isolated DB health, destination SHA matching, hosted HTTPS/security-header/mobile/network checks, authenticated reviewer identity, independent legal/security approval, or owner authorization. Keep `backup_restore_verified=false`, `destination_verified=false`, and `deployment_authorized=false`; keep API and public smart chat disabled. Do not deploy from this runbook.
+
+
+## Live branch-head reconciliation — 2026-12-14 14:41 UTC (authoritative for this run)
+
+This section supersedes every older “latest/current head” statement above. Those historical entries are retained only as history and must not be used to select an artifact.
+
+- Live branch API ref: `dadyar/ai-chat-private-20261101` -> `6ebc7893af5ed6028161d5b5118d492928dced97` (parent `f9a8da0b9bdb4b0b2904343befe78690bbb0169f`). Branch protection is disabled.
+- PR #17 live metadata independently reports the same `head_sha=6ebc7893af5ed6028161d5b5118d492928dced97`; it remains Open and Draft. Its submitted reviews and inline review threads are both empty.
+- Exact-head push Stage-0 [49311574179](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49311574179): completed SUCCESS.
+- Exact-head public preview workflow [49311574349](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49311574349): completed SUCCESS. Both `build-public-preview` and `roundtrip-verify` jobs succeeded. Steps include full-history secret-signature audit, committed contract suite, release-blocker assertion, Chromium/mobile gates, local subpath HTTP, ZIP/manifest checks, upload, exact-ID download, and downloaded-payload re-verification.
+- Review-only artifact [16763648179](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49311574349/artifacts/16763648179): 19,912 bytes; digest `sha256:e6cb3dfe0e42e4cc647435d8a3b5a21f1a3a6151cdaac15a9fa48431cf3e6023`; artifact metadata pins branch and exact source SHA above; expires 2026-12-21T14:41:02Z.
+- Repository API reports `private=false`; branch protection reports `protected=false`. Do not place operator handoff, backup contents, credentials, or client data in this public repository.
+- PR #17 current metadata: Open, Draft, 917 commits, 341 changed files; no submitted reviews or inline threads. Keep Draft; do not merge.
+- Historical cheque gate remains: commit `4d4f7530c47f438a1d89e18afef246cec026391f` tests evidence selection and an explicit acknowledgement gate. Historical Stage-0 run [42206234440](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/42206234440) is retained as the baseline, not as evidence for the current head.
+
+**Release remains NOT_READY.** No hosting cPanel session or isolated restore evidence is available in this run. The 140.38 MB provider backup has not been restored here; isolated DB checks, destination SHA-256 comparison, actual hosted HTTPS/security headers/mobile/network tests, authenticated reviewer identity, independent legal/security review, and explicit authorization for this exact artifact and URL remain unproven. Keep API/public smart chat disabled and do not deploy. No production files, main, DNS, or production database may be changed.
