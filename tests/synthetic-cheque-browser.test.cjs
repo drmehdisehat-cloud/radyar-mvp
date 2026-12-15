@@ -289,3 +289,11 @@ test('offline preview explicitly labels local review as unauthenticated and deni
  assert.equal(h.get('download').disabled,true);
  assert.match(h.get('export-status').textContent,/تأیید بازبینی انسانی/);
 });
+
+test('offline preview blocks external resource loading and all network-capable primitives',()=>{
+ assert.match(html,/default-src 'none'; connect-src 'none'/);
+ assert.doesNotMatch(html,/<(?:script|link|img|iframe|source|video|audio)\\b[^>]*(?:src|href)\\s*=\\s*["']https?:/i);
+ assert.doesNotMatch(html,/@import\\s+(?:url\\()?\\s*["']?https?:/i);
+ assert.doesNotMatch(html,/\\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\\s*(?:\\(|\\.)/);
+ assert.match(html,/form-action 'none'/);
+});
