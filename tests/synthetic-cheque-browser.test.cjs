@@ -277,3 +277,15 @@ test('synthetic follow-up checklist changes with interview facts without inventi
  assert.match(report,/روشن‌کردن وجود یا نبود ادعای پرداخت یا دفاع/);
  assert.doesNotMatch(report,/مهلت قانونی محاسبه شد/);
 });
+
+test('offline preview explicitly labels local review as unauthenticated and denies network egress',()=>{
+ const h=harness();
+ assert.match(html,/connect-src 'none'/);
+ assert.match(html,/هویت احراز نشده/);
+ assert.match(html,/اظهار محلی/);
+ assert.match(html,/هیچ داده‌ای به سرور ارسال نشد/);
+ assert.doesNotMatch(html,/fetch\\s*\\(|XMLHttpRequest|WebSocket|navigator\\.sendBeacon/);
+ h.handlers['generate:click']();
+ assert.equal(h.get('download').disabled,true);
+ assert.match(h.get('export-status').textContent,/تأیید بازبینی انسانی/);
+});
