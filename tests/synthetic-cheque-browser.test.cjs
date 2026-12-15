@@ -284,7 +284,7 @@ test('offline preview explicitly labels local review as unauthenticated and deni
  assert.match(html,/هویت احراز نشده/);
  assert.match(html,/اظهار محلی/);
  assert.match(html,/هیچ داده‌ای به سرور ارسال نشد/);
- assert.doesNotMatch(html,/fetch\\s*\\(|XMLHttpRequest|WebSocket|navigator\\.sendBeacon/);
+ assert.doesNotMatch(html,/fetch\s*\(|XMLHttpRequest|WebSocket|navigator\.sendBeacon/);
  h.handlers['generate:click']();
  assert.equal(h.get('download').disabled,true);
  assert.match(h.get('export-status').textContent,/تأیید بازبینی انسانی/);
