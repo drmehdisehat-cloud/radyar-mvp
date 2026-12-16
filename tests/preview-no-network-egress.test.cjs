@@ -34,3 +34,24 @@ test('offline preview keeps restrictive network and form CSP directives', () => 
   assert.match(csp, /form-action 'none'/);
   assert.match(csp, /default-src 'none'/);
 });
+
+test('offline preview blocks secondary HTML, CSS and worker resource channels', () => {
+  const forbiddenMarkup = [
+    [/\\bsrcset\\s*=/i, 'srcset'],
+    [/\\bposter\\s*=/i, 'poster'],
+    [/\\bbackground\\s*=/i, 'background'],
+    [/\\bping\\s*=/i, 'ping'],
+    [/\\bformaction\\s*=/i, 'formaction'],
+    [/<meta\\b[^>]*http-equiv\\s*=\\s*["']?refresh/i, 'meta refresh'],
+    [/<link\\b[^>]*rel\\s*=\\s*["'][^"']*(?:preload|prefetch|modulepreload|preconnect)/i, 'speculative link']
+  ];
+  for (const [pattern, name] of forbiddenMarkup) {
+    assert.doesNotMatch(html, pattern, name + ' must not load external resources');
+  }
+  const style = html.match(/<style>([\\s\\S]*?)<\\/style>/i)?.[1] || '';
+  assert.doesNotMatch(style, /@import\\b|url\\s*\\(/i, 'CSS must not load external resources');
+  const script = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)]
+    .map(match => match[1]).join('\\n');
+  assert.doesNotMatch(script, /navigator\\s*\\.\\s*serviceWorker\\s*\\.\\s*register|new\\s+Worker\\s*\\(/,
+    'preview must not register workers');
+});
