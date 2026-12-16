@@ -23,8 +23,8 @@ test('document is Persian RTL, mobile-aware, unindexed, and default-deny', () =>
   assert.match(html, /connect-src 'none'/);
   assert.match(html, /form-action 'none'/);
   assert.match(html, /base-uri 'none'/);
-  assert.doesNotMatch(html, /<script\\b[^>]*\\bsrc\\s*=/i);
-  assert.doesNotMatch(html, /<link\\b[^>]*\\bhref\\s*=/i);
+  assert.doesNotMatch(html, /<script\b[^>]*\bsrc\s*=/i);
+  assert.doesNotMatch(html, /<link\b[^>]*\bhref\s*=/i);
 });
 
 test('CSP hashes exactly bind the inline script and stylesheet', () => {
@@ -34,18 +34,18 @@ test('CSP hashes exactly bind the inline script and stylesheet', () => {
 
 test('preview has no network or persistent browser-storage code path', () => {
   for (const api of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'sendBeacon']) {
-    assert.doesNotMatch(script, new RegExp('\\\\b' + api + '\\\\b'));
+    assert.doesNotMatch(script, new RegExp('\\b' + api + '\\b'));
   }
   for (const store of ['localStorage', 'sessionStorage', 'indexedDB', 'caches']) {
-    assert.doesNotMatch(script, new RegExp('\\\\b' + store + '\\\\b'));
+    assert.doesNotMatch(script, new RegExp('\\b' + store + '\\b'));
   }
-  assert.doesNotMatch(script, /document\\.cookie/);
+  assert.doesNotMatch(script, /document\.cookie/);
 });
 
 test('free-text topic hints remain internal and cover exactly 27 domains', () => {
   assert.match(html, /id="free-question"/);
   assert.match(html, /طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
-  const match = script.match(/const topicHints = (\\[[\\s\\S]*?\\]);/);
+  const match = script.match(/const topicHints = (\[[\s\S]*?\]);/);
   assert.ok(match, 'topic hint list missing');
   const hints = JSON.parse(match[1]);
   assert.equal(hints.length, 27);
@@ -54,21 +54,21 @@ test('free-text topic hints remain internal and cover exactly 27 domains', () =>
 });
 
 test('review is explicitly local and unauthenticated; only an approved matching report can export', () => {
-  assert.match(html, /بازبینی محلی توسط انسان \\(بدون احراز هویت\\)/);
+  assert.match(html, /بازبینی محلی توسط انسان \(بدون احراز هویت\)/);
   assert.match(html, /هویت یا سمت بازبین احراز نمی‌شود/);
   assert.match(html, /id="reviewer-name"[^>]*readonly/);
   assert.match(html, /id="download" disabled/);
-  assert.match(script, /reviewRecord\\.decision==='approved'/);
-  assert.match(script, /reviewRecord\\.reportSnapshot===report/);
-  assert.match(script, /reviewRecord\\.checklist\\.length===4/);
-  assert.match(script, /reviewRecord\\.checklist\\.every\\(item=>item\\.checked===true\\)/);
-  assert.match(script, /ثبت بازبینی انسانی \\(اظهار محلی؛ هویت احراز نشده\\)/);
+  assert.match(script, /reviewRecord\.decision==='approved'/);
+  assert.match(script, /reviewRecord\.reportSnapshot===report/);
+  assert.match(script, /reviewRecord\.checklist\.length===4/);
+  assert.match(script, /reviewRecord\.checklist\.every\(item=>item\.checked===true\)/);
+  assert.match(script, /ثبت بازبینی انسانی \(اظهار محلی؛ هویت احراز نشده\)/);
 });
 
 test('report export is one-shot and its local review record is invalidated after download', () => {
-  assert.match(script, /downloadButton\\.disabled=!exportEligible \\|\\| !exportAck\\.checked \\|\\| !approvedReview/);
-  assert.match(script, /reviewRecord=null;\\s*exportAck\\.checked=false/);
-  assert.match(script, /URL\\.revokeObjectURL\\(url\\)/);
+  assert.match(script, /downloadButton\.disabled=!exportEligible \|\| !exportAck\.checked \|\| !approvedReview/);
+  assert.match(script, /reviewRecord=null;\s*exportAck\.checked=false/);
+  assert.match(script, /URL\.revokeObjectURL\(url\)/);
 });
 
 test('legal limitations and simulated roles are disclosed; mobile controls meet touch sizing', () => {
