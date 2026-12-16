@@ -8,8 +8,8 @@ const html = fs.readFileSync(
   path.join(__dirname, '..', 'dadyar-preview', 'index.html'),
   'utf8'
 );
-const script = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)]
-  .map(match => match[1]).join('\\n');
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+const script = scripts.map(match => match[1]).join('\n');
 
 test('preview export requires an explicitly approved local review', () => {
   assert.match(script, /reviewRecord\.decision\s*===\s*['"]approved['"]/);
@@ -29,7 +29,7 @@ test('changing the review invalidates its prior approval record', () => {
 });
 
 test('preview export consumes the approval and requires a fresh review', () => {
-  assert.match(script, /reviewRecord\s*=\s*null;[\\s\\S]*?exportAck\.checked\s*=\s*false/);
+  assert.match(script, /reviewRecord\s*=\s*null;[\s\S]*?exportAck\.checked\s*=\s*false/);
   assert.match(html, /هویت بازبین احراز نمی‌شود/);
   assert.match(html, /connect-src 'none'/);
 });
