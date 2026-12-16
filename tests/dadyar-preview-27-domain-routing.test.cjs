@@ -69,7 +69,7 @@ test('delay-damages free text routes to civil law and Article 522 to civil proce
   const delay = Array.from(classify('خسارت تأخیر تأدیه چک'), item => item.id);
   assert.ok(delay.includes('civil'), 'delay-damages phrase must map to civil domain');
   assert.ok(delay.includes('instruments'), 'cheque part must remain independently discoverable');
-  for (const phrase of ['ماده ۵۲۲', 'ماده 522', 'آیین دادرسی مدنی']) {
+  for (const phrase of ['ماده ۵۲۲', 'ماده ٥٢٢', 'ماده 522', 'آیین دادرسی مدنی']) {
     assert.ok(Array.from(classify(phrase), item => item.id).includes('civil-procedure'),
       'procedure hint missing for ' + phrase);
   }
