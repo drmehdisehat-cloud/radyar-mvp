@@ -12,16 +12,16 @@ const html = fs.readFileSync(
 );
 
 test('offline preview has no executable network transport calls', () => {
-  const script = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)]
-    .map(match => match[1]).join('\\n');
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map(match => match[1]).join('\n');
   assert.ok(script.length > 0, 'inline preview script exists');
   const forbidden = [
-    [/\\bfetch\\s*\\(/, 'fetch'],
-    [/\\bXMLHttpRequest\\b/, 'XMLHttpRequest'],
-    [/\\bWebSocket\\b/, 'WebSocket'],
-    [/\\bEventSource\\b/, 'EventSource'],
-    [/\\bsendBeacon\\s*\\(/, 'sendBeacon'],
-    [/\\bimportScripts\\s*\\(/, 'importScripts']
+    [/\bfetch\s*\(/, 'fetch'],
+    [/\bXMLHttpRequest\b/, 'XMLHttpRequest'],
+    [/\bWebSocket\b/, 'WebSocket'],
+    [/\bEventSource\b/, 'EventSource'],
+    [/\bsendBeacon\s*\(/, 'sendBeacon'],
+    [/\bimportScripts\s*\(/, 'importScripts']
   ];
   for (const [pattern, name] of forbidden) {
     assert.doesNotMatch(script, pattern, name + ' must not be used');
