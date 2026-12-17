@@ -68,3 +68,14 @@ test('resource-surface guard catches representative non-src URL bypasses', () =>
       'fixture escaped network-surface guard: ' + fixture);
   }
 });
+
+test('actual preview document has no browser-initiated navigation or connection hints', () => {
+  const forbiddenDocumentHints = [
+    /<meta\\b[^>]*http-equiv\\s*=\\s*["']?refresh\\b/i,
+    /<link\\b[^>]*rel\\s*=\\s*["']?(?:preconnect|dns-prefetch|prefetch|preload|modulepreload)\\b/i,
+    /<link\\b[^>]*href\\s*=\\s*["']https?:\\/\\//i
+  ];
+  for (const pattern of forbiddenDocumentHints) {
+    assert.doesNotMatch(html, pattern, 'unexpected browser navigation/connection hint: ' + pattern);
+  }
+});
