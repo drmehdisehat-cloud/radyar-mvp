@@ -238,3 +238,14 @@ This section supersedes every older “latest/current head” statement above. T
 - The preview remains offline and local-review-only: local acknowledgement is not authenticated reviewer identity; substantive legal analysis is limited to the cheque scenario; no official legal source is verified. Do not represent the 27 topic hints as 27 completed legal engines.
 - Restore of the 140.38 MB provider backup, isolated DB validation, destination SHA match, actual hosted HTTPS/security-header/mobile/network acceptance, authenticated reviewer, independent legal/security review, and explicit owner authorization remain unproven. Keep `backup_restore_verified=false`, `destination_verified=false`, `deployment_authorized=false`; keep public API/chat disabled. No production deployment.
 
+
+
+## Exact-head verification — 2026-12-18 02:05 Asia/Tehran
+
+- PR #17 live metadata reports branch `dadyar/ai-chat-private-20261101` at exact head `ba0708937d6b75077dd4b133387c897f2c59e916`; PR remains open and Draft. Branch search confirms the branch exists.
+- Exact-SHA push workflows: Stage-0 [50152164088](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50152164088) and public-only preview [50152164028](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50152164028), both completed SUCCESS.
+- Three PR-triggered runs on the same head [50152177930](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50152177930), [50152177400](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50152177400), and [50152174154](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50152174154) completed SUCCESS.
+- Review artifact [17161412459](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50152164028/artifacts/17161412459): 19,914 bytes; digest `sha256:2192dda05d0390d0b4f7d60d04cef70281459247f9c6ec17f5c824b322a866be`; created 2026-12-17T20:39:09Z; expires 2026-12-24T20:39:09Z. Metadata binds it to the exact branch and source SHA. Review-only; not deployment authorization.
+- PR #17 review submissions: zero; inline review threads: zero. Repository remains public. Keep Draft and do not deploy.
+- Historical cheque anchor `4d4f7530c47f438a1d89e18afef246cec026391f` was re-fetched; push run [42206234440](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/42206234440) is completed SUCCESS on that exact historical SHA (2026-11-06).
+- Release remains NOT_READY: no evidence of isolated restore of the 140.38 MB hosting backup, separate database validation, destination checksum match, hosted HTTPS/mobile/network acceptance, authenticated reviewer identity, independent legal/security review, or exact-artifact owner authorization. Keep API/public smart chat disabled and do not change production files, DNS, database, or `main`. No cPanel session is available to this run.
