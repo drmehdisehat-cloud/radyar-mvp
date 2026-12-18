@@ -74,3 +74,13 @@ This addendum supersedes the stale candidate SHA/artifact references above for a
 Important: the available connector could list the branch name but did not return its live ref SHA. Therefore `88ad955...` is the latest SHA evidenced by the PR body, not independently re-confirmed as the live branch ref in this run. Re-read the branch ref and PR head immediately before producing/transferring a new artifact. Do not use the older `627a666...` artifact as a candidate for a newer head.
 
 No hosting restore evidence, destination-file SHA evidence, hosted HTTPS/mobile/network evidence, authenticated reviewer identity, independent legal/security approval, or owner authorization was supplied in this run. Keep all release flags false. No deployment is authorized by this record.
+
+
+## Automation verification — 2026-12-18 19:07 Asia/Tehran
+
+- Re-fetched this file from the named branch; the prior blob was `50be8d8e8165a067fc6b7421fef2189c0bcc01f6`.
+- Re-fetched historical cheque commit `4d4f7530c47f438a1d89e18afef246cec026391f`; its exact diff updates the synthetic-cheque test harness to fail on unknown selectors and asserts the local export acknowledgement. Push run `42206234440` is completed SUCCESS.
+- The previous report's candidate commit `14e834d05a98c3f8b8f243f74169f5aa05bda07b` has two completed SUCCESS push runs: Stage-0 `50317610839` and public-only preview build `50317610820`. These runs are evidence for that commit only; they do not prove that it is still the live branch head.
+- A fresh push-run query for the PR-body-reported SHA `88ad95552113e62cb9e95beff99404f7c7fc2d09` returned no runs in this check. The branch search returned the branch name but not its SHA. Therefore the live ref and exact current-head CI remain **unverified**; do not transfer either the `627a666...` or `14e834d...` artifact until the live ref, PR head, build SHA and artifact source SHA are re-read and match.
+- PR #17 review submissions and inline review threads were queried directly; both lists were empty. PR remains open/Draft according to its latest returned snapshot.
+- No isolated-host restore, destination-file digest, hosted HTTPS/mobile/network evidence, authenticated reviewer, independent legal/security sign-off or owner authorization was available. Release flags remain false.
