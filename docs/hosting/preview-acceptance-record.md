@@ -2,12 +2,12 @@
 
 Status: **NOT READY — no hosting deployment authorized**
 
-Last verified: 2026-12-18 (UTC). This record is pinned to the GitHub PR head and branch candidate below; re-read the live ref and exact-head CI immediately before any transfer.
+Last verified: 2026-12-18 18:46 UTC. This record is pinned to the exact branch candidate below. Re-read the live branch ref, PR head, exact-head CI and artifact metadata immediately before any transfer.
 
 ## Exact candidate
 
 - Branch: `dadyar/ai-chat-private-20261101`
-- Verified branch/PR head: `241d6a9547ebccc9a94a86dfac034148c1b0fd2b`
+- Verified candidate commit: `c1b2c5026054b9e371bf2c83e5f1f2938aeff941`
 - PR #17: https://github.com/drmehdisehat-cloud/radyar-mvp/pull/17
 - PR state: open, Draft; PR head SHA matches candidate.
 - Independent review submissions: 0.
@@ -15,23 +15,24 @@ Last verified: 2026-12-18 (UTC). This record is pinned to the GitHub PR head and
 
 ## Exact-head CI
 
-Push CI on the exact SHA:
-- Stage-0: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50352102278 — completed SUCCESS.
-- Public-only preview build and round-trip: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50352102287 — completed SUCCESS.
+Push CI on the exact candidate SHA `c1b2c5026054b9e371bf2c83e5f1f2938aeff941`:
+- Stage-0: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50363639948 — completed SUCCESS.
+- Public-only preview build and round-trip: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50363639901 — completed SUCCESS.
+- Three PR-triggered Stage-0 runs on the same SHA: 50363651269, 50363648914 and 50363649095 — all completed SUCCESS.
 
-Verified job steps include source syntax, full-history secret-signature audit, contract tests, release-posture audit, cheque-source evidence audit, fail-closed release assertion, real Chromium/mobile gates, isolated public payload build, exact local HTTP subpath serving, ZIP verification, artifact upload, exact-ID download and round-trip verification.
+Verified jobs include source syntax, full-history secret-signature audit, all committed contract tests, release-posture and cheque-source evidence audits, fail-closed release assertion, real Chromium/mobile gates, isolated public payload build, exact local HTTP subpath serving, ZIP verification, upload, exact-ID download and round-trip verification. The Stage-0 workflow intentionally skipped public artifact upload; the dedicated public preview workflow completed it.
 
-The CI proves the tested offline package behavior only. It does not prove a restore or deployment on IranHost.
+The CI proves the tested offline package behavior only. It does not prove restore or deployment on IranHost.
 
 ## Artifact tied to this exact SHA
 
-- Run: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50352102287
-- Artifact ID: `17250544940`
-- Name: `dadyar-public-preview-review-241d6a9547ebccc9a94a86dfac034148c1b0fd2b`
+- Run: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50363639901
+- Artifact ID: `17255973294`
+- Name: `dadyar-public-preview-review-c1b2c5026054b9e371bf2c83e5f1f2938aeff941`
 - Size: 19,912 bytes.
-- GitHub digest: `sha256:59c07239a50790cc7e477265a228526959c412b82885e43656963bf8110d84fe`
-- Created: 2026-12-18 17:42:36 UTC.
-- Expires: 2026-12-25 17:42:35 UTC.
+- GitHub digest: `sha256:155bb37240be206f70da2d2966c4137f280140c3ea9fd4ba1af9870b51d37881`
+- Created: 2026-12-18 18:45:20 UTC.
+- Expires: 2026-12-25 18:45:19 UTC.
 
 This is a review payload, not a deployment authorization. Upload only the public payload; never publish operator handoff records, backup contents, credentials, client data or review evidence.
 
