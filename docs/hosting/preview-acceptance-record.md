@@ -1,96 +1,91 @@
 # Dadyar hosted preview acceptance record
 
-Status: **NOT EXECUTED — hosting/operator evidence required**
+Status: **NOT READY — no hosting deployment authorized**
 
-This record authorizes no deployment. Candidate evidence below is pinned to the PR head observed on 2026-12-18. Regenerate after any branch movement.
+This record is pinned to the live experimental branch head verified on 2026-12-18. Re-read the branch ref, PR head, CI runs, and artifact metadata before any transfer.
 
-## Candidate and CI evidence
+## Exact candidate
 
 - Branch: `dadyar/ai-chat-private-20261101`
-- Exact shared PR head observed: `627a66647ef7b4d0327d63a2f1dd92aae03e071f`
-- PR #17: https://github.com/drmehdisehat-cloud/radyar-mvp/pull/17 (open, Draft; 0 submitted reviews and 0 inline review threads at this check)
-- Push Stage-0: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50297081142 — SUCCESS; both jobs succeeded.
-- Push public-preview build: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50297081211 — SUCCESS; build, exact local subpath HTTP, public ZIP verification, upload and round-trip verification steps succeeded.
-- PR-triggered Stage-0 checks on the same SHA: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50297089115, https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50297088831, https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50297086764 — all completed SUCCESS.
-- Artifact: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50297081211/artifacts/17227347469
-- Artifact name: `dadyar-public-preview-review-627a66647ef7b4d0327d63a2f1dd92aae03e071f`
-- Size: 19,912 bytes; GitHub digest: `sha256:fc1deb53160d3acceca7093ae286fefdd04ded15d3bd6aa4dffc6070d25fb8c0`; created 2026-12-18 12:41:20 UTC; expires 2026-12-25 12:41:18 UTC.
-- Destination under evaluation only: https://mehdisehat.ir/dadyar-preview/
-- Required viewport: 390 × 844 CSS pixels.
+- Live branch ref SHA: `bf9958b665ee760894878d60f11de067494299f2`
+- PR #17: https://github.com/drmehdisehat-cloud/radyar-mvp/pull/17
+- PR state: open, Draft; head SHA matches this branch SHA.
+- PR size: 968 commits, 356 changed files, 32,188 additions, 567 deletions.
+- Independent review submissions: 0.
+- Inline review threads: 0.
 
-The artifact's build, upload and download/round-trip checks succeeded on the exact source SHA above. This proves artifact integrity within GitHub Actions, not deployment or destination integrity on IranHost.
+## Exact-head CI
 
-## Verified product behavior and limits
+Push event on the exact SHA:
+- Stage-0: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50340930025 — completed SUCCESS.
+- Public-only preview build: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50340930048 — completed SUCCESS.
 
-- The repository's PR #8 evidence records real Chromium/mobile coverage for the exact local `/dadyar-preview/` route at 390×844, DPR 3, touch enabled; no horizontal overflow, remote requests, API paths or unexpected same-origin requests were observed in that test.
-- The synthetic cheque report flow requires a local review acknowledgement before export. Rejected review blocks export; approval enables the tested single-use export gate.
-- This local acknowledgement is a usability simulation only. It does not authenticate reviewer identity or constitute legal approval.
-- Delay-damages 1405 figures are transcribed from the owner-provided image and are not independently authenticated against a primary Central Bank document. The 1395 base-year interpretation is explicitly inferred. Do not present calculator output as an officially verified legal calculation.
-- No real client data is permitted in preview or tests.
+The inspected job steps show:
+- source syntax, full-history secret-signature audit, committed contract tests, release-posture audit, cheque-source evidence audit, and fail-closed release assertion completed successfully;
+- real Chromium/mobile browser gates completed successfully;
+- public payload built and served at the exact local subpath;
+- ZIP and integrity manifest verification completed;
+- uploaded public-only artifact was downloaded by exact ID and round-trip verified.
 
-## Operator evidence (never include credentials)
+PR-triggered runs on the same SHA:
+- https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50340942040
+- https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50340939259
+- https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50340939416
+
+All three were returned as completed SUCCESS.
+
+## Artifact tied to this exact SHA
+
+- Run: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50340930048
+- Artifact ID: `17246057799`
+- Name: `dadyar-public-preview-review-bf9958b665ee760894878d60f11de067494299f2`
+- Size: 19,914 bytes.
+- GitHub digest: `sha256:920f19b01c3fb56518d4bf198e86a25dfc1368edb0657e169c5565e4e2435617`
+- Created: 2026-12-18 16:43:33 UTC.
+- Expires: 2026-12-25 16:43:32 UTC.
+- Workflow metadata reports head branch and head SHA matching the candidate above.
+
+This artifact is a review payload only. Its successful CI upload and round-trip verification do not establish IranHost destination integrity or authorize public deployment. Upload only the public payload; never publish `handoff/`, operator records, backup contents, credentials, client data, or review evidence.
+
+## Functional and legal boundaries
+
+- The synthetic cheque flow is test-only. Local export acknowledgement is not authenticated reviewer identity or legal approval.
+- The historical fix `4d4f7530c47f438a1d89e18afef246cec026391f` was re-fetched. Its diff hardens the synthetic browser harness against unknown selectors and checks the export acknowledgement gate.
+- Push workflow run `42206234440` was re-fetched and is completed SUCCESS.
+- The 1405 delay-damages values remain transcribed research data unless independently authenticated against the official primary document. Do not represent them as verified official indices.
+- Legal sources must remain excluded from answer generation until primary-source provenance, event-date version, direct source URL, and human review are established. Unverified leads are research-only.
+- No real client data may enter tests or the repository. Professional roles in the product are simulations only.
+
+## Host/operator gates — all outstanding
 
 | Gate | Required evidence | Status |
 |---|---|---|
-| Isolated restore | Restore log with backup identifier, isolated target, completion and integrity checks | NOT PROVIDED |
-| Separate database | Separate test DB/account; successful `SELECT 1` and `SHOW TABLES` | NOT PROVIDED |
-| Destination integrity | SHA-256 of every deployed public file matches the fresh artifact manifest | NOT PROVIDED |
-| HTTPS/subpath | HTTP status, final URL, redirects and security headers for exact path | NOT PROVIDED |
-| Hosted mobile | 390 × 844 report; no horizontal overflow or clipped controls | NOT PROVIDED |
-| Hosted offline boundary | Full-flow Network log showing zero HTTP(S)/WS/API requests | NOT PROVIDED |
-| Hosted synthetic cheque | Export blocked before review; rejection blocks; approval permits one export; review-note edit invalidates approval | NOT PROVIDED |
-| Reviewer identity | Server-controlled authenticated identity; local checkbox/name is insufficient | NOT PROVIDED |
-| Independent review | Security and legal review references, reviewer roles and decisions | NOT PROVIDED |
-| Owner authorization | Explicit approval naming exact SHA and exact URL, recorded outside this public repository | NOT PROVIDED |
+| Isolated restore | Restore log identifying backup, isolated target, integrity checks and successful completion | NOT PROVIDED |
+| Separate database | Independent test DB/account; successful `SELECT 1` and `SHOW TABLES` | NOT PROVIDED |
+| Destination integrity | SHA-256 of every destination public file matches the fresh artifact manifest | NOT PROVIDED |
+| HTTPS/subpath | Exact URL, status, redirects and security headers for `/dadyar-preview/` | NOT PROVIDED |
+| Hosted mobile | 390 × 844 viewport; no horizontal overflow or clipped controls | NOT PROVIDED |
+| Hosted offline boundary | Full-flow browser Network log with zero HTTP(S), WS, API or unexpected same-origin requests | NOT PROVIDED |
+| Hosted synthetic cheque | Export blocked before review; rejection blocks; approval permits one export; edits invalidate approval | NOT PROVIDED |
+| Reviewer authentication | Server-controlled identity and authorization; a checkbox or typed name is insufficient | NOT PROVIDED |
+| Independent review | Security and legal review with reviewer identity, scope and decision | NOT PROVIDED |
+| Owner authorization | Explicit approval naming this exact SHA and exact destination URL | NOT PROVIDED |
 
-## Safe procedure
+## Safe host procedure
 
-1. Create a disposable sandbox outside the production Document Root and a separate empty test database/account.
-2. Restore the 140.38 MB IranHost backup only into that sandbox. Never restore to production.
-3. Validate the isolated DB with `SELECT 1` and `SHOW TABLES`.
-4. Immediately before transfer, re-read the live branch ref, PR head, workflow runs and artifact metadata. They must all identify the same source SHA. If they differ, stop and rebuild.
-5. Verify archive digest, manifest and every destination file SHA-256 before transfer.
-6. Transfer only the public HTML and integrity manifest. Never upload `handoff/`, operator notes, backup contents, client data, credentials or review evidence to the public directory.
-7. Serve the payload at the exact HTTPS subpath. At 390 × 844, run the synthetic cheque scenario and capture browser/network evidence for the entire flow.
-8. Store sanitized operator evidence in a controlled location outside this public repository.
+1. An authorized IranHost operator creates a disposable sandbox outside the production Document Root and a separate empty test database/account.
+2. Restore the 140.38 MB backup only into that sandbox. Never restore over production.
+3. Validate the isolated database with `SELECT 1` and `SHOW TABLES`; retain sanitized logs.
+4. Immediately before transfer, re-read the live branch ref, PR head, workflow runs, artifact head SHA, and digest. Stop if any SHA differs.
+5. Verify the artifact digest and each file against its manifest.
+6. Transfer only the public HTML payload and required integrity manifest to the isolated preview destination. Exclude all operator/handoff files.
+7. Test the exact HTTPS path at 390 × 844 and capture sanitized browser and Network evidence for the entire synthetic cheque flow.
+8. Keep operator evidence outside this public repository.
 
 ## Stop conditions
 
-Keep `backup_restore_verified=false`, `destination_verified=false`, and `deployment_authorized=false` until every gate above has verifiable evidence and independent review. A backup existing or marked Complete is not proof of recoverability. Successful CI, local HTTP tests, or a GitHub artifact upload are not proof of hosted deployment.
+Keep `backup_restore_verified=false`, `destination_verified=false`, and `deployment_authorized=false` until all gates have independently verifiable evidence and the owner authorizes the exact SHA and URL.
 
-Do not change `main`, DNS, production files, production database, API credentials, or public smart chat. No API or AI conversation endpoint may be enabled by this procedure.
+A backup marked Complete is not proof of recoverability. CI, local HTTP tests, and GitHub artifact round-trip are not proof of hosted deployment.
 
-
-## Reconciliation note — 2026-12-18 automation check
-
-This addendum supersedes the stale candidate SHA/artifact references above for any new transfer decision. The prior record pinned `627a66647ef7b4d0327d63a2f1dd92aae03e071f`; it must not be treated as the current candidate.
-
-- The latest PR #17 body contains a current-head verification dated 2026-12-13 naming `88ad95552113e62cb9e95beff99404f7c7fc2d09`.
-- Push CI on that SHA: stage-0 `49011576628` SUCCESS; public-only preview build `49011576606` SUCCESS.
-- PR CI on that SHA: `49011582505`, `49011582709`, `49011582433`, all SUCCESS.
-- PR #17 remains open and Draft. The PR body reports zero submitted independent reviews and zero inline review threads at its latest recorded check.
-- Historical cheque fix `4d4f7530c47f438a1d89e18afef246cec026391f` was fetched again; push workflow run `42206234440` is completed SUCCESS.
-
-Important: the available connector could list the branch name but did not return its live ref SHA. Therefore `88ad955...` is the latest SHA evidenced by the PR body, not independently re-confirmed as the live branch ref in this run. Re-read the branch ref and PR head immediately before producing/transferring a new artifact. Do not use the older `627a666...` artifact as a candidate for a newer head.
-
-No hosting restore evidence, destination-file SHA evidence, hosted HTTPS/mobile/network evidence, authenticated reviewer identity, independent legal/security approval, or owner authorization was supplied in this run. Keep all release flags false. No deployment is authorized by this record.
-
-
-## Automation verification — 2026-12-18 19:07 Asia/Tehran
-
-- Re-fetched this file from the named branch; the prior blob was `50be8d8e8165a067fc6b7421fef2189c0bcc01f6`.
-- Re-fetched historical cheque commit `4d4f7530c47f438a1d89e18afef246cec026391f`; its exact diff updates the synthetic-cheque test harness to fail on unknown selectors and asserts the local export acknowledgement. Push run `42206234440` is completed SUCCESS.
-- The previous report's candidate commit `14e834d05a98c3f8b8f243f74169f5aa05bda07b` has two completed SUCCESS push runs: Stage-0 `50317610839` and public-only preview build `50317610820`. These runs are evidence for that commit only; they do not prove that it is still the live branch head.
-- A fresh push-run query for the PR-body-reported SHA `88ad95552113e62cb9e95beff99404f7c7fc2d09` returned no runs in this check. The branch search returned the branch name but not its SHA. Therefore the live ref and exact current-head CI remain **unverified**; do not transfer either the `627a666...` or `14e834d...` artifact until the live ref, PR head, build SHA and artifact source SHA are re-read and match.
-- PR #17 review submissions and inline review threads were queried directly; both lists were empty. PR remains open/Draft according to its latest returned snapshot.
-- No isolated-host restore, destination-file digest, hosted HTTPS/mobile/network evidence, authenticated reviewer, independent legal/security sign-off or owner authorization was available. Release flags remain false.
-
-
-## Automation verification — 2026-12-18 20:11 Asia/Tehran
-
-- The branch-name search confirms `dadyar/ai-chat-private-20261101` exists, but the available GitHub connector did not expose its live ref SHA. Repository-wide commit search returned only October commits and is not a reliable branch-head substitute. The PR head and live branch SHA therefore remain unverified in this run.
-- Re-fetched historical cheque commit `4d4f7530c47f438a1d89e18afef246cec026391f`. Its diff explicitly hardens the synthetic browser harness against unsupported selectors and tests the export acknowledgement gate. Push workflow `42206234440` is completed with conclusion `success`.
-- The latest prior record still names `c0f055746aa599531bb83125d48fa204502402db`, but that SHA was not independently established as the current branch head. No CI run for the current live branch head can be claimed from this check.
-- Added a stricter hosted-review acceptance rule for the next operator handoff: approval must be bound to the exact generated report digest and reviewer identity; any report/evidence edit must invalidate the approval and disable export until a new review. Test both rejected review and edit-after-approval paths. A browser checkbox is not authentication.
-- No PR listing endpoint or PR #17 snapshot was available through the exposed GitHub actions in this run; prior PR status is not re-certified here.
-- No cPanel session, isolated restore log, separate database validation, destination manifest/SHA-256, hosted HTTPS/mobile/Network log, authenticated reviewer evidence, independent legal/security sign-off, or owner authorization was available. Keep restore, destination, and deployment flags false. Do not deploy, touch production, or enable API/public chat.
+Do not change `main`, DNS, production files, production database, API credentials, or public smart chat. Do not enable any API or AI conversation endpoint under this acceptance record.
