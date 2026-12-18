@@ -59,3 +59,18 @@ The artifact's build, upload and download/round-trip checks succeeded on the exa
 Keep `backup_restore_verified=false`, `destination_verified=false`, and `deployment_authorized=false` until every gate above has verifiable evidence and independent review. A backup existing or marked Complete is not proof of recoverability. Successful CI, local HTTP tests, or a GitHub artifact upload are not proof of hosted deployment.
 
 Do not change `main`, DNS, production files, production database, API credentials, or public smart chat. No API or AI conversation endpoint may be enabled by this procedure.
+
+
+## Reconciliation note — 2026-12-18 automation check
+
+This addendum supersedes the stale candidate SHA/artifact references above for any new transfer decision. The prior record pinned `627a66647ef7b4d0327d63a2f1dd92aae03e071f`; it must not be treated as the current candidate.
+
+- The latest PR #17 body contains a current-head verification dated 2026-12-13 naming `88ad95552113e62cb9e95beff99404f7c7fc2d09`.
+- Push CI on that SHA: stage-0 `49011576628` SUCCESS; public-only preview build `49011576606` SUCCESS.
+- PR CI on that SHA: `49011582505`, `49011582709`, `49011582433`, all SUCCESS.
+- PR #17 remains open and Draft. The PR body reports zero submitted independent reviews and zero inline review threads at its latest recorded check.
+- Historical cheque fix `4d4f7530c47f438a1d89e18afef246cec026391f` was fetched again; push workflow run `42206234440` is completed SUCCESS.
+
+Important: the available connector could list the branch name but did not return its live ref SHA. Therefore `88ad955...` is the latest SHA evidenced by the PR body, not independently re-confirmed as the live branch ref in this run. Re-read the branch ref and PR head immediately before producing/transferring a new artifact. Do not use the older `627a666...` artifact as a candidate for a newer head.
+
+No hosting restore evidence, destination-file SHA evidence, hosted HTTPS/mobile/network evidence, authenticated reviewer identity, independent legal/security approval, or owner authorization was supplied in this run. Keep all release flags false. No deployment is authorized by this record.
