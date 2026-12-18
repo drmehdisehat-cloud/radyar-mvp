@@ -1,49 +1,52 @@
 # Dadyar hosted preview acceptance record
 
-Status: **NOT EXECUTED — operator evidence required**
+Status: **NOT EXECUTED — hosting/operator evidence required**
 
-This record is for the disposable hosting sandbox only. It is not deployment approval.
+This record authorizes no deployment. It is pinned to the exact PR head observed on 2026-12-18 and must be regenerated if the branch moves.
 
-## Candidate pin
+## Candidate and CI evidence
 
 - Branch: `dadyar/ai-chat-private-20261101`
-- Candidate source SHA: `47fbbee520e629e4172bfbdcba58e023c09e831d`
-- Review artifact: `17157620630`
-- Artifact SHA-256: `d1b57b8c0af9e61f4daa444c4e17694bcfc5d710f5c6c0589f791ecb0340c929`
-- Required destination: `https://mehdisehat.ir/dadyar-preview/`
-- Required viewport: 390 × 844 CSS pixels
+- Exact PR #17 head observed: `e5b3bb416cd227d281684644e6ba510461cf45e7`
+- PR #17: https://github.com/drmehdisehat-cloud/radyar-mvp/pull/17 (open, Draft)
+- Push Stage-0: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50287067889 (SUCCESS)
+- Push public-preview workflow: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50287067857 (SUCCESS)
+- Three PR CI runs on this exact head: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50287076135, https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50287073693, https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50287073633 (all SUCCESS)
+- Preview job completed Chromium/mobile gates, exact local subpath HTTP, public ZIP verification, and its upload step.
+- GitHub artifact-list endpoint returned no downloadable artifact for run 50287067857 at this check. Do not use an older artifact or infer an artifact ID. Obtain a fresh downloadable artifact and verify its manifest before transfer.
+- Destination under evaluation only: https://mehdisehat.ir/dadyar-preview/
+- Required viewport: 390 × 844 CSS pixels.
 
-Re-read the branch ref and artifact metadata immediately before transfer. If the ref has moved, discard this candidate and regenerate the record for the new exact SHA.
+Re-read the live branch ref, PR head, workflow runs and artifact metadata immediately before any transfer. All four must identify the same source SHA. If they differ, stop and rebuild.
 
-## Operator evidence (do not include credentials)
+## Operator evidence (never include credentials)
 
 | Gate | Required evidence | Status |
 |---|---|---|
-| Isolated restore | Restore log showing source backup identifier, isolated target, completion and integrity checks | NOT PROVIDED |
-| Separate database | Test account/database identity plus successful `SELECT 1` and `SHOW TABLES` output; redact host/user details if sensitive | NOT PROVIDED |
-| Destination integrity | SHA-256 of each deployed public file matching the candidate manifest | NOT PROVIDED |
-| HTTPS and subpath | HTTP response, final URL, redirect and security-header evidence for the exact path | NOT PROVIDED |
-| Mobile layout | Screenshot or test report at 390 × 844, with no horizontal overflow or clipped controls | NOT PROVIDED |
-| Offline boundary | Browser Network log showing zero HTTP(S)/WS requests during load, synthetic cheque flow, review and export | NOT PROVIDED |
-| Synthetic cheque flow | Test record showing draft generation, export blocked before review, rejection blocks export, approval permits one export, and any review-note edit invalidates approval | NOT PROVIDED |
-| Reviewer identity | Independent evidence that the reviewer is authenticated by a server-controlled identity mechanism; a local checkbox/name is insufficient | NOT PROVIDED |
+| Isolated restore | Restore log with backup identifier, isolated target, completion and integrity checks | NOT PROVIDED |
+| Separate database | Separate test DB/account; successful `SELECT 1` and `SHOW TABLES` | NOT PROVIDED |
+| Destination integrity | SHA-256 of every deployed public file matches the fresh artifact manifest | NOT PROVIDED |
+| HTTPS/subpath | HTTP status, final URL, redirects and security headers for exact path | NOT PROVIDED |
+| Mobile | 390 × 844 report/screenshot; no horizontal overflow or clipped controls | NOT PROVIDED |
+| Offline boundary | Full-flow Network log showing zero HTTP(S)/WS/API requests | NOT PROVIDED |
+| Synthetic cheque | Draft generated; export blocked before review; rejection blocks; approval allows one export; review-note edit invalidates approval | NOT PROVIDED |
+| Reviewer identity | Server-controlled authenticated identity; local checkbox/name is insufficient | NOT PROVIDED |
 | Independent review | Security and legal review references, reviewer roles and decisions | NOT PROVIDED |
-| Exact release authorization | Owner approval naming the exact SHA and exact URL, recorded outside this repository | NOT PROVIDED |
+| Owner authorization | Explicit approval naming exact SHA and exact URL, recorded outside this public repository | NOT PROVIDED |
 
-## Safe test procedure
+## Safe procedure
 
-1. Create a disposable sandbox outside the production document root and a separate empty test database/account.
-2. Restore the backup only into that sandbox. Never restore to production.
-3. Validate the isolated database with `SELECT 1` and `SHOW TABLES`.
-4. Verify the downloaded artifact digest and every destination file SHA-256 against its manifest.
-5. Serve only the public preview payload at the exact HTTPS subpath. Do not upload handoff material, backup contents, operator notes, client data, credentials or review evidence.
-6. At 390 × 844, run the synthetic cheque scenario. Confirm that report export is unavailable before review; a rejected review blocks export; an approved review permits one export; editing the reviewer note invalidates that approval and requires a fresh review.
-7. Inspect the browser Network log for the entire flow. There must be zero network/API requests.
-8. Treat the preview's local review acknowledgement as a usability simulation only. It does not authenticate a person or establish legal approval.
-9. Attach sanitized evidence to the operator's controlled record, not to this public repository.
+1. Create a disposable sandbox outside the production Document Root and a separate empty test database/account.
+2. Restore the 140.38 MB IranHost backup only into that sandbox. Never restore to production.
+3. Validate the isolated DB with `SELECT 1` and `SHOW TABLES`.
+4. Obtain a fresh artifact for the exact current branch SHA. Verify archive digest, manifest and every destination file SHA-256 before transfer.
+5. Transfer only the public HTML and integrity manifest. Never upload `handoff/`, operator notes, backup contents, client data, credentials or review evidence to the public directory.
+6. Serve the payload at the exact HTTPS subpath. At 390 × 844, run the synthetic cheque scenario and capture browser/network evidence for the entire flow.
+7. Treat local review acknowledgement as a usability simulation only. It does not authenticate a reviewer or constitute legal approval.
+8. Store sanitized operator evidence in a controlled location outside this public repository.
 
-## Release stop conditions
+## Stop conditions
 
-Keep `backup_restore_verified=false`, `destination_verified=false`, and `deployment_authorized=false` unless every required gate above has evidence and independent review. A backup file existing or being marked complete is not proof of recoverability. A successful CI build or artifact round-trip is not proof of a hosted deployment.
+Keep `backup_restore_verified=false`, `destination_verified=false`, and `deployment_authorized=false` until every gate above has verifiable evidence and independent review. A backup existing or marked Complete is not proof of recoverability. Successful CI, local HTTP tests, or an upload step are not proof of hosted deployment.
 
-Do not change `main`, DNS, production files, production database, API credentials, or public smart chat under this procedure. No API or AI conversation endpoint may be enabled by this record.
+Do not change `main`, DNS, production files, production database, API credentials, or public smart chat. No API or AI conversation endpoint may be enabled by this procedure.
