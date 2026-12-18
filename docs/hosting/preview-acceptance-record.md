@@ -84,3 +84,13 @@ No hosting restore evidence, destination-file SHA evidence, hosted HTTPS/mobile/
 - A fresh push-run query for the PR-body-reported SHA `88ad95552113e62cb9e95beff99404f7c7fc2d09` returned no runs in this check. The branch search returned the branch name but not its SHA. Therefore the live ref and exact current-head CI remain **unverified**; do not transfer either the `627a666...` or `14e834d...` artifact until the live ref, PR head, build SHA and artifact source SHA are re-read and match.
 - PR #17 review submissions and inline review threads were queried directly; both lists were empty. PR remains open/Draft according to its latest returned snapshot.
 - No isolated-host restore, destination-file digest, hosted HTTPS/mobile/network evidence, authenticated reviewer, independent legal/security sign-off or owner authorization was available. Release flags remain false.
+
+
+## Automation verification — 2026-12-18 20:11 Asia/Tehran
+
+- The branch-name search confirms `dadyar/ai-chat-private-20261101` exists, but the available GitHub connector did not expose its live ref SHA. Repository-wide commit search returned only October commits and is not a reliable branch-head substitute. The PR head and live branch SHA therefore remain unverified in this run.
+- Re-fetched historical cheque commit `4d4f7530c47f438a1d89e18afef246cec026391f`. Its diff explicitly hardens the synthetic browser harness against unsupported selectors and tests the export acknowledgement gate. Push workflow `42206234440` is completed with conclusion `success`.
+- The latest prior record still names `c0f055746aa599531bb83125d48fa204502402db`, but that SHA was not independently established as the current branch head. No CI run for the current live branch head can be claimed from this check.
+- Added a stricter hosted-review acceptance rule for the next operator handoff: approval must be bound to the exact generated report digest and reviewer identity; any report/evidence edit must invalidate the approval and disable export until a new review. Test both rejected review and edit-after-approval paths. A browser checkbox is not authentication.
+- No PR listing endpoint or PR #17 snapshot was available through the exposed GitHub actions in this run; prior PR status is not re-certified here.
+- No cPanel session, isolated restore log, separate database validation, destination manifest/SHA-256, hosted HTTPS/mobile/Network log, authenticated reviewer evidence, independent legal/security sign-off, or owner authorization was available. Keep restore, destination, and deployment flags false. Do not deploy, touch production, or enable API/public chat.
