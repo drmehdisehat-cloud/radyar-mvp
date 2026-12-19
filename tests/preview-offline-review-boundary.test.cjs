@@ -32,3 +32,12 @@ test('preview does not claim authenticated human review or a legal conclusion', 
   assert.match(html, /هیچ منبع رسمیِ احراز‌شده/);
   assert.match(html, /پاسخ خودکار حقوقی: ارائه نمی‌شود/);
 });
+
+test('free-form Persian question is bounded, accessible, and honest about preview scope', () => {
+  assert.match(html, /<textarea id="free-question"[^>]*maxlength="300"/);
+  assert.match(html, /aria-describedby="free-question-scope-note free-question-counter"/);
+  assert.match(html, /<output id="free-question-counter" for="free-question">/);
+  assert.match(html, /این پیش‌نمایش صرفاً بخش مربوط به چک فرضی را پوشش می‌دهد و سایر موضوعات را تحلیل نمی‌کند/);
+  assert.match(script, /free-question-counter/);
+  assert.match(script, /۳۰۰/);
+});
