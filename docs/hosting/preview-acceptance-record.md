@@ -84,3 +84,16 @@ Keep `backup_restore_verified=false`, `destination_verified=false` and `deployme
 A backup marked Complete is not proof of recoverability. CI and GitHub artifact integrity are not proof of hosted deployment.
 
 Do not change `main`, DNS, production files, production database, API credentials or public smart chat.
+
+
+## Current-head verification — 2026-12-19 06:04 Asia/Tehran
+
+- Live branch ref and PR #17 head both resolve to `04bfd2f0f90e7da9800291cdc7075385114647de` at verification time.
+- The PR description still contains an older head claim (`0246d547...`) and older CI references. Treat that prose as stale; the live branch endpoint and run metadata are authoritative for this snapshot.
+- Push CI on exact current head: stage-0 [50426277534](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50426277534) and public-only preview review artifact [50426277527](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50426277527), both completed SUCCESS.
+- PR-triggered CI on the same exact head: [50426283251](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50426283251), [50426284018](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50426284018), [50426281937](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50426281937), all completed SUCCESS. The first PR build and push public-only artifact jobs both completed their round-trip verification successfully. Two later PR runs show the release-posture audit skipped; do not count that audit as passing in those runs.
+- Artifact for exact payload SHA `04bfd2f...`: ID `17284431279`, size 19,913 bytes, digest `sha256:d5b95ec907c74998c1f0fe1023c3ff1cf5cc1ad303bcb6201f854212b9bc8250`; created 2026-12-19 01:37:52 UTC; expires 2026-12-26 01:37:51 UTC. Review-only, not deployment authorization.
+- PR #17 is open, Draft, mergeable; independent review submissions: 0; inline review threads: 0. Branch protection is disabled and repository visibility is public.
+- Historical cheque baseline rechecked: commit `4d4f7530c47f438a1d89e18afef246cec026391f`; run [42206234440](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/42206234440) completed SUCCESS on that exact commit.
+- This documentation update advances the branch. The above CI and artifact evidence belongs to payload source SHA `04bfd2f...`, not to the new documentation commit. Re-read the branch and build a fresh artifact before any later transfer.
+- Restore in isolated IranHost sandbox, separate DB validation, destination SHA verification, hosted HTTPS/subpath test, hosted mobile/network test, authenticated reviewer and explicit owner authorization remain NOT PROVIDED. Keep backup restore, destination verification and deployment authorization false. No production, main, DNS, production DB, API or public smart-chat changes.
