@@ -2,45 +2,55 @@
 
 Status: **NOT READY — no hosting deployment authorized**
 
-Last verified: 2026-12-19 03:08 Asia/Tehran. This record is pinned to the live experimental branch head and must be refreshed before transfer.
+Last verified: 2026-12-19 05:05 Asia/Tehran.
 
 ## Exact candidate
 
 - Branch: `dadyar/ai-chat-private-20261101`
-- Live branch HEAD: `46a385002b10f746b212cef6cc41823ead8e3ee5` (GitHub branch endpoint verified this run).
-- PR #17: open, Draft; its head SHA is `46a385002b10f746b212cef6cc41823ead8e3ee5`.
-- Independent PR reviews: 0; inline review threads: 0.
-- Repository is public; branch protection is disabled.
+- Live PR #17 head SHA: `800094273e1d1ebf5ebc8e0c8172f01c2e4b0be7` (GitHub PR metadata).
+- PR #17: open, Draft; base: `dadyar/preview-package-layout-review-base-20261117`.
+- PR #16: open, Draft; same head SHA.
+- Independent PR #17 reviews: 0; inline review threads: 0.
+- Repository is public. Do not place operator evidence, backup material, credentials, client data or private review records in public artifacts.
 
 ## Exact-head CI
 
 Push runs on exact HEAD:
-- Stage-0: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50382970953 — completed SUCCESS.
-- Public-only preview review build: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50382970929 — completed SUCCESS.
+- Stage-0: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50411926186 — completed SUCCESS.
+- Public-only preview build: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50411926049 — completed SUCCESS.
 
 PR-triggered runs on the same HEAD:
-- https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50382981966 — completed SUCCESS.
-- https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50382978161 — completed SUCCESS.
-- https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50382976839 — completed SUCCESS.
+- https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50411933802 — completed SUCCESS.
+- https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50411932675 — completed SUCCESS.
+- https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50411931788 — completed SUCCESS.
 
-The Actions run records establish completion and conclusion. Do not infer individual test counts unless job logs are inspected.
+These run records establish completion and conclusion only. Do not infer individual test counts without inspecting job logs. The combined legacy commit-status endpoint returned no status entries; Actions run records above are the CI evidence.
 
-## Artifact policy
+## Exact-head public preview artifact
 
-A prior artifact for an older SHA is not transferable to this candidate. Fetch the artifact for the exact current SHA, verify its GitHub digest and every file against its manifest, and transfer only the public payload. Never publish operator handoff records, backup contents, credentials, client data or review evidence.
+- Run: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50411926049
+- Artifact ID: `17276584385`
+- Name: `dadyar-public-preview-review-800094273e1d1ebf5ebc8e0c8172f01c2e4b0be7`
+- Size: 19,911 bytes.
+- GitHub digest: `sha256:3d38047768561ec6d194fdc9c22ee117967b947a8f0783433b4b429a29296f48`.
+- Artifact metadata binds it to branch `dadyar/ai-chat-private-20261101` and exact HEAD `800094273e1d1ebf5ebc8e0c8172f01c2e4b0be7`.
+- Created 2026-12-18 23:40:22 UTC; expires 2026-12-25 23:40:21 UTC.
+
+This is a review payload, not deployment authorization. Verify the downloaded archive and each file against its manifest before any transfer. Transfer only the public payload; never upload handoff/operator files.
 
 ## Historical cheque regression
 
-- Commit `4d4f7530c47f438a1d89e18afef246cec026391f` was re-fetched.
+- Commit `4d4f7530c47f438a1d89e18afef246cec026391f` was re-fetched; its diff tightens the test DOM selector contract and exercises the local export acknowledgement gate.
 - Push workflow run `42206234440` was re-fetched: completed SUCCESS on that exact historical commit.
-- The regression uses synthetic cheque data and a local acknowledgement gate. A checkbox is not authenticated reviewer identity or legal approval.
+- This is synthetic cheque data and local acknowledgement only. A checkbox or typed reviewer label is not authenticated reviewer identity or legal approval.
 
-## Functional and legal boundaries
+## Preview and legal boundaries
 
-- Free-form Persian questions and behind-the-scenes multi-domain classification remain intended behavior.
-- Legal sources must not drive answers until primary-source provenance, event-date version, direct official URL and human review are recorded.
-- Unverified legal leads are research-only; if no verified source exists, the answer must say so.
-- Professional roles are simulations only. No real client data or secrets in tests or repository.
+- The current preview source at `dadyar-preview/index.html` declares Persian RTL, free-form question input, local multi-domain routing cues, and a cheque-only synthetic workshop.
+- Its CSP includes `connect-src 'none'`; no remote legal source or API is configured in this offline preview.
+- The page explicitly says official legal sources are not yet authenticated and no definitive legal answer is produced.
+- Professional roles (lawyer, judge, prosecutor, officer, notary) are simulations only.
+- No real client data or secrets may enter tests or repository.
 - Public API and smart chat remain disabled.
 
 ## Host/operator gates — outstanding
@@ -49,7 +59,7 @@ A prior artifact for an older SHA is not transferable to this candidate. Fetch t
 |---|---|---|
 | Isolated restore | Restore log identifying backup, isolated target, integrity checks and successful completion | NOT PROVIDED |
 | Separate database | Independent test DB/account; successful `SELECT 1` and `SHOW TABLES` | NOT PROVIDED |
-| Destination integrity | SHA-256 of every destination public file matches the fresh artifact manifest | NOT PROVIDED |
+| Destination integrity | SHA-256 of every destination public file matches the exact fresh artifact manifest | NOT PROVIDED |
 | HTTPS/subpath | Exact URL, status, redirects and security headers for `/dadyar-preview/` | NOT PROVIDED |
 | Hosted mobile | 390 × 844 viewport; no horizontal overflow or clipped controls | NOT PROVIDED |
 | Hosted offline boundary | Full-flow browser Network log with zero HTTP(S), WS, API or unexpected same-origin requests | NOT PROVIDED |
@@ -63,8 +73,8 @@ A prior artifact for an older SHA is not transferable to this candidate. Fetch t
 1. Authorized IranHost operator creates a disposable sandbox outside production Document Root and a separate empty test database/account.
 2. Restore the 140.38 MB backup only into that sandbox. Never restore over production.
 3. Validate the isolated database with `SELECT 1` and `SHOW TABLES`; retain sanitized logs.
-4. Immediately before transfer, re-read the live branch ref, PR head, workflow runs, artifact head SHA and digest. Stop if any SHA differs.
-5. Verify artifact digest and each file against its manifest.
+4. Immediately before transfer, re-read the live PR head, branch ref, workflow runs, artifact head SHA and digest. Stop if any SHA differs.
+5. Verify artifact digest and every file against its manifest.
 6. Transfer only the public HTML payload and required integrity manifest to the isolated preview destination. Exclude all operator/handoff files.
 7. Test the exact HTTPS path at 390 × 844 and capture sanitized browser and Network evidence for the entire synthetic cheque flow.
 8. Keep operator evidence outside this public repository.
