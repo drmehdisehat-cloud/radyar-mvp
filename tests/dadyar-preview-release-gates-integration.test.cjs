@@ -27,6 +27,7 @@ function fixture(t) {
   const productionRoot = path.join(dir, 'production-root');
   for (const d of [root, sourceDir, destinationDir, productionRoot]) fs.mkdirSync(d);
   fs.writeFileSync(archive, 'synthetic archive, not a real backup');
+  if (process.platform !== 'win32') fs.chmodSync(archive, 0o600);
   fs.writeFileSync(path.join(root, 'index.html'), 'synthetic restored marker');
   const source = path.join(sourceDir, 'index.html');
   const destination = path.join(destinationDir, 'index.html');

@@ -49,6 +49,66 @@ function assertTrustedOwner(stat, label) {
   assert.ok(serviceUid !== null && (stat.uid === 0n || stat.uid === serviceUid),
     label + ' must be owned by root or the current service user');
 }
+
+function snapshotSafeDirectoryAncestors(target, label) {
+  if (process.platform === 'win32') return [];
+  const absolute = path.resolve(target);
+  const parsed = path.parse(absolute);
+  const chain = [parsed.root];
+  let current = parsed.root;
+  for (const component of absolute.slice(parsed.root.length).split(path.sep).filter(Boolean)) {
+    current = path.join(current, component);
+    chain.push(current);
+  }
+  const snapshots = [];
+  for (let index = 0; index < chain.length; index++) {
+    const directory = chain[index];
+    const stat = fs.lstatSync(directory, { bigint: true });
+    assert.ok(!stat.isSymbolicLink() && stat.isDirectory(),
+      label + ' ancestor must be a real directory');
+    assertTrustedOwner(stat, label + ' ancestor');
+    const mode = stat.mode & 0o7777n;
+    assert.equal(mode & 0o6000n, 0n,
+      label + ' ancestor must not have setuid or setgid bits');
+    const writableByOthers = (mode & 0o022n) !== 0n;
+    const sticky = (mode & 0o1000n) !== 0n;
+    const sharedSticky = index < chain.length - 1 && stat.uid === 0n && sticky && writableByOthers;
+    if (writableByOthers) {
+      assert.ok(sharedSticky,
+        label + ' ancestor must not be group or world writable unless root-owned and sticky');
+    }
+    if (sticky) {
+      assert.ok(sharedSticky, label + ' ancestor has an unapproved sticky bit');
+    }
+    snapshots.push(Object.freeze({
+      path: directory,
+      dev: stat.dev,
+      ino: stat.ino,
+      uid: stat.uid,
+      mode: stat.mode,
+      nlink: stat.nlink,
+      mtimeNs: stat.mtimeNs,
+      ctimeNs: stat.ctimeNs,
+      sharedSticky
+    }));
+  }
+  return snapshots;
+}
+
+function assertDirectorySnapshotsUnchanged(snapshots) {
+  for (const snapshot of snapshots) {
+    const current = fs.lstatSync(snapshot.path, { bigint: true });
+    assert.ok(!current.isSymbolicLink() && current.isDirectory() &&
+      current.dev === snapshot.dev && current.ino === snapshot.ino &&
+      current.uid === snapshot.uid && current.mode === snapshot.mode &&
+      (snapshot.sharedSticky || current.nlink === snapshot.nlink) &&
+      (snapshot.sharedSticky ||
+        (current.mtimeNs === snapshot.mtimeNs && current.ctimeNs === snapshot.ctimeNs)) &&
+      fs.realpathSync(snapshot.path) === snapshot.path,
+    'destination directory ancestry changed during read');
+  }
+}
+
 function verifyPreview(source, destination, productionDocumentRoot, expectedSourceBlobSha) {
   assert.ok(typeof expectedSourceBlobSha === 'string' && /^[a-f0-9]{40}$/i.test(expectedSourceBlobSha) && !/^0{40}$/i.test(expectedSourceBlobSha),
     'expected reviewed source Git blob SHA-1 required');
@@ -83,35 +143,6 @@ function verifyPreview(source, destination, productionDocumentRoot, expectedSour
   // The hosting operator must still validate the actual account and canonical
   // production Document Root on the target hosting filesystem.
 
-function assertSafeDirectoryAncestors(target, label) {
-  if (process.platform === 'win32') return;
-  const absolute = path.resolve(target);
-  const parsed = path.parse(absolute);
-  let current = parsed.root;
-  const components = absolute.slice(parsed.root.length).split(path.sep).filter(Boolean);
-  const serviceUid = typeof process.geteuid === 'function'
-    ? BigInt(process.geteuid())
-    : null;
-
-  for (const component of components) {
-    current = path.join(current, component);
-    const stat = fs.lstatSync(current, { bigint: true });
-    assert.ok(!stat.isSymbolicLink() && stat.isDirectory(),
-      label + ' ancestor must be a real directory');
-    const rootOwned = stat.uid === 0n;
-    assertTrustedOwner(stat, label + ' ancestor');
-    const mode = stat.mode & 0o7777n;
-    assert.equal(mode & 0o6000n, 0n,
-      label + ' ancestor must not have setuid or setgid bits');
-    if ((mode & 0o022n) !== 0n) {
-      // Shared temporary parents such as /tmp are acceptable only when the
-      // sticky bit and root ownership prevent other users replacing entries.
-      assert.ok(rootOwned && (mode & 0o1000n) !== 0n,
-        label + ' ancestor must not be group or world writable unless root-owned and sticky');
-    }
-  }
-}
-
   const destinationDirectoryStat = fs.statSync(path.dirname(dst), { bigint: true });
   assert.ok(destinationDirectoryStat.isDirectory(), 'destination parent must be a directory');
   if (process.platform !== 'win32') {
@@ -121,9 +152,13 @@ function assertSafeDirectoryAncestors(target, label) {
       'destination directory must not be group or world writable');
   }
 
-  // Inspect every ancestor, not only the final dadyar-preview directory. This
-  // catches a writable parent that could be used to replace the staged tree.
-  assertSafeDirectoryAncestors(path.dirname(dst), 'destination');
+  // Snapshot every directory boundary before opening either file. Recheck after
+  // hashing so a parent rename/replacement or permission change cannot race the
+  // path and content checks.
+  const directorySnapshots = [
+    ...snapshotSafeDirectoryAncestors(path.dirname(dst), 'destination'),
+    ...snapshotSafeDirectoryAncestors(protectedRoot, 'production document root')
+  ];
 
   // Stable descriptor reads reject symlinks, hard-link aliases, non-regular files,
   // and content/metadata changes during hashing. Destination remains outside web root.
@@ -148,6 +183,7 @@ function assertSafeDirectoryAncestors(target, label) {
   assert.match(html, /form-action 'none'/);
   assert.match(html, /id="export-ack"/);
   assert.match(html, /id="download" disabled/);
+  assertDirectorySnapshotsUnchanged(directorySnapshots);
   return {
     source_blob_sha1: sourceBlobSha,
     expected_source_blob_sha1: expectedSourceBlobSha,

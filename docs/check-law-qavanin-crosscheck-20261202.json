@@ -1,0 +1,166 @@
+{
+  "schema": "dadyar-qavanin-cheque-crosscheck-v1",
+  "observedAt": "2026-12-02",
+  "observationMethod": "direct web-rendered retrieval of official Qavanin pages",
+  "scope": "Official portal page observations and metadata only. Raw HTTP response bytes and official Gazette PDF/image bytes were not captured.",
+  "consolidatedLaw": {
+    "titleShown": "قانون صدور چك",
+    "documentId": "11400475274213876131",
+    "directUrls": {
+      "text": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+      "metadata": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131",
+      "statusIndex": "https://qavanin.ir/Law/StatusIndex/?IDS=11400475274213876131"
+    },
+    "textPage": {
+      "rendered": true,
+      "totalLines": 159,
+      "visibleLineRange": [
+        7,
+        159
+      ],
+      "originalAdoptionDateShown": "1355/04/16",
+      "amendmentLabelsShown": [
+        "الحاقی 11/08/1372",
+        "اصلاحی 02/06/1382",
+        "اصلاحی 13/08/1397",
+        "اصلاحی 29/01/1400",
+        "اصلاحی 30/03/1403"
+      ],
+      "article7": {
+        "visibleLines": [
+          83,
+          84,
+          85,
+          86
+        ],
+        "amendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+        "thresholdBandsRials": [
+          "کمتر از 780/000/000",
+          "780/000/000 تا 3/900/000/000",
+          "بیشتر از 3/900/000/000"
+        ]
+      }
+    },
+    "metadataPage": {
+      "rendered": true,
+      "visibleLineRange": [
+        19,
+        34
+      ],
+      "originalGazetteNumberShown": "9210",
+      "originalGazettePublicationDateShown": "1355/05/19",
+      "originalEffectiveDateShown": "1355/06/04",
+      "latestStatusShown": "اصلاحي 1403/03/30",
+      "scopeNote": "Gazette 9210 and 1355 dates describe the original act only, not the 1403 amendment."
+    },
+    "statusIndex": {
+      "rendered": true,
+      "visibleLineRange": [
+        17,
+        30
+      ],
+      "affectingInstrumentRow": {
+        "row": 10,
+        "titleShown": "اصلاح ميزان مبالغ مربوط به جرائم و تخلفات مندرج در قوانين مختلف",
+        "adoptionDateShown": "1403/03/30",
+        "effectRelationShown": "اثرگذار"
+      }
+    }
+  },
+  "amendmentRegulation": {
+    "titleShown": "اصلاح ميزان مبالغ مربوط به جرائم و تخلفات مندرج در قوانين مختلف",
+    "documentId": "634882870797924421",
+    "directUrls": {
+      "text": "https://qavanin.ir/Law/TreeText/?IDS=634882870797924421",
+      "metadata": "https://qavanin.ir/Law/Attribute/?IDS=634882870797924421",
+      "image": "https://qavanin.ir/Law/ImageText/?IDS=634882870797924421"
+    },
+    "textPage": {
+      "attempted": true,
+      "rendered": false,
+      "result": "timeout"
+    },
+    "metadataPage": {
+      "rendered": true,
+      "visibleLineRange": [
+        7,
+        34
+      ],
+      "instrumentTypeShown": "مقرره",
+      "approvingAuthorityShown": "هیأت وزیران",
+      "approvalDateShown": "1403/03/30",
+      "notificationNumberShown": "56261/ت62298هـ",
+      "notifyingAuthorityShown": "معاون اول رئیس جمهور",
+      "officialGazetteNumberShown": "23097",
+      "officialGazettePublicationDateShown": "1403/04/23",
+      "promulgationDateShown": "1403/04/04",
+      "effectiveDateShown": "1403/05/08",
+      "latestStatusShown": "1403/08/27"
+    },
+    "relatedOfficialAmendments": [
+      {
+        "titleShown": "قانون اصلاح قانون صدور چك",
+        "adoptionDateShown": "1397/08/13",
+        "documentId": "3613585600919945767",
+        "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=3613585600919945767"
+      },
+      {
+        "titleShown": "قانون اصلاح قانون صدور چك",
+        "adoptionDateShown": "1400/01/29",
+        "documentId": "8508483613671622689",
+        "directTextUrl": "https://qavanin.ir/Law/TreeText/?IDS=8508483613671622689"
+      }
+    ]
+  },
+  "verification": {
+    "rawHttpResponseBytesCaptured": false,
+    "rawResponseSha256": null,
+    "officialGazetteIssueBytesRetrieved": false,
+    "officialGazetteImageBytesRetrieved": false,
+    "officialGazettePdfBytesRetrieved": false,
+    "primarySourceVerified": false,
+    "eventDateVersioningApproved": false,
+    "humanReviewStatus": "pending",
+    "useInLegalAnswers": false
+  },
+  "decision": {
+    "status": "research-only",
+    "legalAnswerUsePermitted": false,
+    "reason": "The consolidated official Qavanin page and status index rendered, and the 1403 regulation metadata identifies Gazette 23097 and effective date 1403/05/08. The regulation text request timed out; raw bytes, reproducible SHA-256, Gazette issue bytes and independent legal review remain unavailable. Do not infer a valid event-date rule or use these thresholds in legal answers until the exact regulation text and transition rules are verified. A second same-day observation records a transfer interstitial for the same TreeText document while this crosscheck records rendered text; this unresolved conflict is explicitly preserved, and no legal-answer use is permitted."
+  },
+  "sameDayObservationConflict": {
+    "observationDate": "2026-12-02",
+    "documentId": "11400475274213876131",
+    "status": "conflicting_same_day_render_observations",
+    "policy": "unresolved_do_not_choose_or_merge",
+    "observations": [
+      {
+        "file": "docs/check-law-qavanin-crosscheck-20261202.json",
+        "page": "TreeText",
+        "rendered": true,
+        "visibleLineRange": [
+          7,
+          159
+        ],
+        "rawHttpResponseBytesCaptured": false,
+        "rawResponseSha256": null
+      },
+      {
+        "file": "docs/check-law-qavanin-consolidated-metadata-recheck-20261202.json",
+        "page": "TreeText",
+        "rendered": false,
+        "result": "transfer-interstitial-only",
+        "rawHttpResponseBytesCaptured": false,
+        "rawResponseSha256": null
+      }
+    ],
+    "conservativeDisposition": {
+      "primarySourceVerified": false,
+      "eventDateVersioningApproved": false,
+      "humanReviewStatus": "pending",
+      "useInLegalAnswers": false,
+      "legalConclusionPermitted": false
+    },
+    "explanation": "Two observations dated 2026-12-02 report incompatible rendering outcomes for the same consolidated TreeText document. Without raw response bytes and a reproducible digest, neither observation supersedes the other. Preserve both observations and keep the source research-only."
+  }
+}
