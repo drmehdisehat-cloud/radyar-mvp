@@ -62,3 +62,17 @@ test('free-form question is discarded before report assembly and pagehide clears
   assert.match(script, /window\.addEventListener\('pagehide',[\s\S]*?clearInterviewState\(\)/);
   assert.match(script, /function clearInterviewState\([\s\S]*?free-question'\)\.value\s*=\s*''/);
 });
+
+
+test('pending or rejected human review can never authorize report download', () => {
+  assert.match(script, /reviewRecord\.decision==='approved'/);
+  assert.match(script, /downloadButton\.disabled=!exportEligible \|\| !exportAck\.checked \|\| !approvedReview/);
+  assert.match(script, /decision==='approved'[\s\S]*?بازبینی رد شد؛ دریافت گزارش غیرفعال باقی می‌ماند/);
+});
+
+test('editing reviewer identity, decision, note, or checklist invalidates prior approval', () => {
+  assert.match(script, /reviewerName\.addEventListener\('input',\(\)=>invalidateHumanReview\(\)\)/);
+  assert.match(script, /reviewDecision\.addEventListener\('change',\(\)=>invalidateHumanReview\(\)\)/);
+  assert.match(script, /reviewNote\.addEventListener\('input',\(\)=>invalidateHumanReview\(\)\)/);
+  assert.match(script, /reviewChecklistItems\.forEach\(item=>item\.addEventListener\('change',\(\)=>invalidateHumanReview\(/);
+});
