@@ -41,3 +41,11 @@ test('free-form Persian question is bounded, accessible, and honest about previe
   assert.match(script, /free-question-counter/);
   assert.match(script, /۳۰۰/);
 });
+
+test('free-form intake never copies raw question into the downloadable report and blocks sensitive identifiers', () => {
+  assert.match(script, /پرسش آزاد: متن خام پرسش در گزارش درج نمی‌شود/);
+  assert.match(script, /hasSensitiveIdentifier/);
+  assert.match(script, /hasSensitiveIdentifier\s*\?/);
+  assert.match(script, /شناسه حساس احتمالی در پرسش آزاد وجود دارد/);
+  assert.match(script, /دریافت گزارش غیرفعال است/);
+});
