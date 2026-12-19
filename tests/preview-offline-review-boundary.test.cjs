@@ -50,6 +50,7 @@ test('free-form intake never copies raw question into the downloadable report an
   assert.match(script, /دریافت گزارش غیرفعال است/);
 });
 
+
 test('free-form question is discarded before report assembly and pagehide clears the interview', () => {
   const discardAt = script.indexOf("freeQuestion='';");
   const reportAt = script.indexOf("report=['");
@@ -57,7 +58,7 @@ test('free-form question is discarded before report assembly and pagehide clears
   assert.notEqual(reportAt, -1, 'report assembly must remain present');
   assert.ok(discardAt < reportAt, 'raw question must be discarded before report assembly');
   const reportAssembly = script.slice(reportAt, script.indexOf("].join('\\n');", reportAt));
-  assert.doesNotMatch(reportAssembly, /freeQuestion(Field)?\\.value|freeQuestion\\s*\\+/);
-  assert.match(script, /window\\.addEventListener\\('pagehide',[\\s\\S]*?clearInterviewState\\(\\)/);
-  assert.match(script, /function clearInterviewState\\([\\s\\S]*?free-question'\\)\\.value\\s*=\\s*''/);
+  assert.doesNotMatch(reportAssembly, /freeQuestion(Field)?\.value|freeQuestion\s*\+/);
+  assert.match(script, /window\.addEventListener\('pagehide',[\s\S]*?clearInterviewState\(\)/);
+  assert.match(script, /function clearInterviewState\([\s\S]*?free-question'\)\.value\s*=\s*''/);
 });
