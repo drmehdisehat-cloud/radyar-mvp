@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dadyar verified legal source record",
+  "description": "Fail-closed metadata contract. A record is not usable in legal answers unless primary-source verification and independent human review are both complete.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recordId",
+    "sourceType",
+    "issuingAuthority",
+    "officialTitle",
+    "directOfficialUrl",
+    "documentSha256",
+    "publishedAt",
+    "effectiveFrom",
+    "effectiveUntil",
+    "eventDateApplicability",
+    "versionStatus",
+    "primarySourceVerification",
+    "humanReview",
+    "answerUse"
+  ],
+  "properties": {
+    "recordId": { "type": "string", "minLength": 1 },
+    "sourceType": { "enum": ["statute", "regulation", "circular", "unified_procedure_ruling", "judgment", "official_notice"] },
+    "issuingAuthority": { "type": "string", "minLength": 1 },
+    "officialTitle": { "type": "string", "minLength": 1 },
+    "directOfficialUrl": { "type": "string", "format": "uri" },
+    "documentSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "publishedAt": { "type": ["string", "null"], "format": "date" },
+    "effectiveFrom": { "type": ["string", "null"], "format": "date" },
+    "effectiveUntil": { "type": ["string", "null"], "format": "date" },
+    "eventDateApplicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eventDate", "applicableVersionDetermined"],
+      "properties": {
+        "eventDate": { "type": ["string", "null"], "format": "date" },
+        "applicableVersionDetermined": { "type": "boolean" },
+        "determinationNote": { "type": "string" }
+      }
+    },
+    "versionStatus": { "enum": ["current", "historical", "repealed", "amended", "unknown"] },
+    "primarySourceVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "verifiedBy", "verifiedAt"],
+      "properties": {
+        "status": { "enum": ["pending", "verified", "rejected"] },
+        "verifiedBy": { "type": ["string", "null"] },
+        "verifiedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "humanReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reviewerRole", "reviewedAt"],
+      "properties": {
+        "status": { "enum": ["pending", "approved", "rejected"] },
+        "reviewerRole": { "type": ["string", "null"] },
+        "reviewedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "answerUse": { "enum": ["blocked", "research_only", "approved_for_citation"] },
+    "notes": { "type": "string" }
+  }
+}
