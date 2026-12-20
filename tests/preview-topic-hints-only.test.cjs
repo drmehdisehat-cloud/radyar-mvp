@@ -28,3 +28,33 @@ test('topic hints cannot silently expand the cheque-only preview into legal advi
   assert.match(script, /Local keyword hints only/);
   assert.doesNotMatch(script, /topicHints[^;]{0,500}(?:legalConclusion|courtRoute|competentCourt|legalAdvice)/);
 });
+
+test('multi-topic classifier returns every matching domain for one free-text question', () => {
+  const start = script.indexOf('const topicHints = [');
+  const end = script.indexOf("const roleSimulationNotice=", start);
+  assert.ok(start >= 0 && end > start, 'inspectable classifier catalogue and helpers must exist');
+  const source = script.slice(start, end) + '\n;({ classifyQuestion, describeTopicScope })';
+  const api = require('node:vm').runInNewContext(source, {}, { timeout: 1000 });
+  const matches = api.classifyQuestion('چک تضمینی مرتبط با اجاره و مهریه');
+  const ids = matches.map(item => item.id);
+  assert.ok(ids.includes('instruments'));
+  assert.ok(ids.includes('property'));
+  assert.ok(ids.includes('family'));
+  assert.match(api.describeTopicScope(matches, 'چک تضمینی مرتبط با اجاره و مهریه'), /چندموضوعی/);
+});
+
+test('topic classifier normalizes Arabic/Persian letter variants and plural spacing', () => {
+  const start = script.indexOf('const topicHints = [');
+  const end = script.indexOf("const roleSimulationNotice=", start);
+  const api = require('node:vm').runInNewContext(script.slice(start, end) + '\n;({ classifyQuestion })', {}, { timeout: 1000 });
+  const matches = api.classifyQuestion('چك‌های تضمینی و اجاره‌ها');
+  assert.ok(matches.some(item => item.id === 'instruments' && item.matches.includes('چک تضمینی')));
+  assert.ok(matches.some(item => item.id === 'property' && item.matches.includes('اجاره')));
+});
+
+test('topic classifier uses token boundaries and does not match embedded substrings', () => {
+  const start = script.indexOf('const topicHints = [');
+  const end = script.indexOf("const roleSimulationNotice=", start);
+  const api = require('node:vm').runInNewContext(script.slice(start, end) + '\n;({ classifyQuestion })', {}, { timeout: 1000 });
+  assert.deepEqual(api.classifyQuestion('تشک نو خریدم'), []);
+});
