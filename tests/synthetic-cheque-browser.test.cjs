@@ -297,3 +297,21 @@ test('offline preview blocks external resource loading and all network-capable p
  assert.doesNotMatch(html,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*(?:\(|\.)/);
  assert.match(html,/form-action 'none'/);
 });
+
+
+test('download requires a recorded approved review bound to the exact report and all four checklist items',()=>{
+ const start=html.indexOf('function updateExportPermission(){');
+ const end=html.indexOf('function invalidateHumanReview(',start);
+ assert.ok(start>=0 && end>start,'review permission function is present');
+ const gate=html.slice(start,end);
+ assert.match(gate,/reviewRecord\.decision==='approved'/);
+ assert.match(gate,/reviewRecord\.reportSnapshot===report/);
+ assert.match(gate,/reviewRecord\.checklist\.length===4/);
+ assert.match(gate,/reviewRecord\.checklist\.every\(item=>item\.checked===true\)/);
+ assert.match(gate,/!exportAck\.checked/);
+ assert.match(gate,/!approvedReview/);
+ assert.match(html,/recordReviewButton\.addEventListener\('click'/);
+ assert.match(html,/reviewRecord=\{reviewer:/);
+ assert.match(html,/reviewRecord=null;\s*exportAck\.checked=false/);
+ assert.match(html,/Consume the approval; a fresh review record is required for another export/);
+});
