@@ -56,5 +56,5 @@ test('topic classifier uses token boundaries and does not match embedded substri
   const start = script.indexOf('const topicHints = [');
   const end = script.indexOf("const roleSimulationNotice=", start);
   const api = require('node:vm').runInNewContext(script.slice(start, end) + '\n;({ classifyQuestion })', {}, { timeout: 1000 });
-  assert.deepEqual(api.classifyQuestion('تشک نو خریدم'), []);
+  assert.equal(api.classifyQuestion('تشک نو خریدم').length, 0, 'embedded substring must not match a topic hint');
 });
