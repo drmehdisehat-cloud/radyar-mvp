@@ -51,3 +51,12 @@ public_api_enabled=false
 - تنها Artifact قابل تحویل: ID `17394537146`، نام `dadyar-public-preview-review-06cfe1438bb74e55feaa5fee60bddf723463eb8b`، اندازه 19,912 bytes، digest `sha256:324d1023032ad21de5143b3cb12c60fd0beba9fb7eddb7e4bd72554eb3a5ce909`، انقضا `2026-12-27T23:41:11Z`.
 - PR event روی همان SHA: Run `50695962592` موفق؛ فهرست Artifact آن خالی است. از آن به‌عنوان منبع بسته استقرار استفاده نشود.
 - این بسته صرفاً payload عمومی برای بازبینی است. وجود آن هیچ‌یک از شروط Restore، اعتبارسنجی مقصد، احراز هویت بازبین یا مجوز استقرار را تأمین نمی‌کند. پیش از انقضا، اپراتور باید بسته را از Run دقیق بالا دریافت کند؛ پس از انقضا، همان SHA دوباره build و Artifact تازه با round-trip موفق تولید شود.
+
+
+## بسته بازبینی تازه، 2026-12-21 (Commit 6230886)
+- اجرای Push روی شاخه `dadyar/ai-chat-private-20261101`، SHA دقیق `6230886a051e6a0dbd55e9ddcb41b744bf1eed21`:
+  - Stage-0 Run `50715683254`: SUCCESS؛ آزمون Syntax، ممیزی تاریخچه اسرار، همه آزمون‌های قراردادی و auditهای release اجرا شدند؛ مرحله artifact در این Workflow عمداً Skip شد.
+  - Public Preview Run `50715683294`: SUCCESS؛ Chromium/mobile، آزمون مسیر HTTP زیرشاخه، ساخت payload عمومی، upload و round-trip verification همگی SUCCESS.
+- Artifact دقیق همین SHA: ID `17401753886`، نام `dadyar-public-preview-review-6230886a051e6a0dbd55e9ddcb41b744bf1eed21`، حجم 19,911 bytes، digest `sha256:c3541313595abc6d9a3634ba057b7aa2606342d19f56262886ab233cc05f03d5`، انقضا `2026-12-28T02:39:45Z`.
+- منبع بسته فقط اجرای Public Preview بالا است؛ Stage-0 artifact تولید نمی‌کند. Artifact برای بازبینی است و مجوز استقرار محسوب نمی‌شود.
+- `restore_proven=false`، `destination_validated=false`، `reviewer_authentication=not_verified` و `deployment_authorized=false` بدون تغییر باقی می‌مانند.
