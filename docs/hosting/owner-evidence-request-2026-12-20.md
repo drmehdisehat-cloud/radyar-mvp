@@ -78,3 +78,14 @@ public_api_enabled=false
 - PR17 در آخرین وضعیت گزارش‌شده Draft است؛ بررسی مستقیم connector نیز Reviews خالی و Review Threads خالی برگرداند.
 - اصلاح تاریخی `4d4f7530c47f438a1d89e18afef246cec026391f` مجدداً خوانده شد و Run `42206234440` با conclusion=success تأیید شد.
 - این به‌روزرسانی فقط مستندات است؛ Restore مستقل، مقصد، احراز هویت بازبین و مجوز استقرار را اثبات نمی‌کند. وضعیت‌ها همچنان false/not_verified باقی می‌مانند.
+
+
+## راستی‌آزمایی تکمیلی 2026-12-21 (نوبت 11)
+- PR17 در آخرین متن ثبت‌شده، سرشاخه را `88ad95552113e62cb9e95beff99404f7c7fc2d09` معرفی می‌کند. Commit مستقیماً دریافت شد؛ تغییر آن آزمون قراردادی تازه‌ای برای الزام هر چهار چک‌لیست بازبینی، تصمیم approved، اتصال بازبینی به همان گزارش و افشای عدم احراز هویت محلی است.
+- Push CI دقیق این SHA: Stage-0 Run `49011576628` و Public Preview Run `49011576606` هر دو completed/success. سه PR CI دقیق: `49011582505`، `49011582709` و `49011582433` همگی completed/success.
+- Jobهای Public Preview: syntax، secret-history audit، contract tests، Chromium/mobile، build، manifest، local subpath server، ZIP verification، upload و round-trip download/verification همگی success.
+- با وجود موفقیت round-trip در زمان اجرا، فهرست فعلی Artifactهای Run `49011576606` خالی است. در این نوبت Artifact قابل دانلود برای SHA فعلی اثبات نشد؛ هیچ بسته قدیمی یا متعلق به SHA دیگر نباید نصب شود. برای تحویل تازه، همان SHA باید مجدداً build شود و Artifact تازه با round-trip تأیید گردد.
+- Combined status endpoint برای SHA بالا statuses خالی برگرداند؛ نتیجه CI از فهرست Workflow Runs و Jobهای دقیق استخراج شده، نه از combined status.
+- اصلاح تاریخی `4d4f7530c47f438a1d89e18afef246cec026391f` بازخوانی شد؛ Run `42206234440` و Job `verify-existing-frontend` با conclusion=success.
+- PR17 هنوز Draft است؛ Reviews و Review Threads هر دو خالی‌اند.
+- Restore مستقل بکاپ، اعتبارسنجی فایل مقصد، احراز هویت بازبین و مجوز استقرار اثبات نشده‌اند. این یادداشت مجوز استقرار نیست.
