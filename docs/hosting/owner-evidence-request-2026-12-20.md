@@ -122,3 +122,15 @@ public_api_enabled=false
 - PR17 review submissions و inline review threads در این نوبت هر دو خالی بازگشتند. Keep Draft.
 - اصلاح تاریخی `4d4f7530c47f438a1d89e18afef246cec026391f` مستقیماً fetch شد و diff آن gate تأیید پیش از دانلود را نشان می‌دهد. Run تاریخی `42206234440` در این نوبت از endpoint اجرای workflow مستقلاً بازخوانی نشد؛ نتیجه SUCCESS صرفاً سابقه گزارش‌شده باقی می‌ماند، نه شاهد تازه این نوبت.
 - هیچ Restore یا استقرار میزبانی انجام نشد؛ `main`، DNS و دیتابیس تولید تغییر نکردند. API عمومی خاموش می‌ماند.
+
+## بسته بازبینی قابل دریافت و بررسی‌شده، 2026-12-21 (Commit 743690d)
+- Push SHA: `743690dddfe9ca088803f80df7b3cd0dd6fe210f` روی شاخه آزمایشی.
+- Stage-0 Run `50802879368`: SUCCESS؛ jobهای `verify-existing-frontend` و `audit-release-posture-after-ci` موفق. مرحله artifact در Stage-0 عمداً Skip شده است.
+- Public Preview Run `50802879660`: SUCCESS؛ jobهای `build-public-preview` و `roundtrip-verify` و تمام مراحل syntax، history-secret audit، contract tests، release-blocker audit، Chromium/mobile، local subpath HTTP، ZIP integrity، upload و exact-ID round-trip موفق.
+- Artifact ID `17437822700`، اندازه `19912` بایت، منقضی‌نشده در زمان بررسی؛ نام `dadyar-public-preview-review-743690dddfe9ca088803f80df7b3cd0dd6fe210f`.
+- SHA-256 آرشیو ZIP پس از دانلود واقعی: `4fc7cbfda3b6fa11722b24c343967400d836a5671d55da670f885d64222ab0ea`.
+- ZIP فقط شامل `index.html` و `INTEGRITY.json` است. SHA-256 فایل HTML: `55e7c931454e69131f5f468dfa4a62284ea8db6674f6951b29302e7669d91b45`؛ SHA-256 مانیفست: `64cd38ace656ee6c5417e51d38c1e90e865ab9c6e8dc4c7f7f5d54755b2becc3`.
+- مانیفست داخل ZIP، source/workflow commit را دقیقاً `743690dddfe9ca088803f80df7b3cd0dd6fe210f`، شاخه و زیرمسیر `/dadyar-preview/` را ثبت می‌کند؛ ۲۷ سرنخ موضوعی را اعلام می‌کند و صریحاً `api_enabled=false`، `public_ai_enabled=false`، `reviewer_authentication=not-configured`، `backup_restore_verified=false`، `destination_verified=false` و `deployment_authorized=false` دارد.
+- دانلود ZIP و بررسی فهرست/محتوای آن در این نوبت انجام شد؛ این بررسی محلی با Restore بکاپ یا اعتبارسنجی هاست مقصد یکی نیست.
+- لینک Artifact: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50802879660/artifacts/17437822700
+- اقدام اپراتور همچنان لازم است: Restore بکاپ در Sandbox ایزوله، بررسی schema، نصب فقط payload عمومی، تطبیق hash فایل‌های مقصد، آزمون HTTPS و Network Log و موبایل، سپس تأیید اپراتور دوم. تا دریافت این شواهد، استقرار مجاز نیست.
