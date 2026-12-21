@@ -100,3 +100,13 @@ public_api_enabled=false
 - PR17 هنوز Draft است؛ GitHub review submissions خالی و inline review threads خالی‌اند.
 - اصلاح تاریخی `4d4f7530c47f438a1d89e18afef246cec026391f` مجدداً خوانده شد؛ Run `42206234440` و Job `verify-existing-frontend` هر دو success.
 - این شواهد CI/Artifact فقط صحت بسته عمومی بازبینی را ثابت می‌کنند. Restore مستقل بکاپ، دیتابیس بازیابی‌شده، SHA مقصد هاست، HTTPS واقعی `/dadyar-preview/`، احراز هویت بازبین و مجوز انتشار هنوز اثبات نشده‌اند. هیچ استقراری انجام نشده است.
+
+
+## راستی‌آزمایی تکمیلی 2026-12-21 (Commit 8b63caa)
+- اجرای Push روی شاخه آزمایشی با SHA دقیق `8b63caa9ef7751eed1600d0a141dd939146cc11f`: Stage-0 Run `50782169376` و Public Preview Run `50782169377` هر دو completed/success.
+- Stage-0: jobهای `verify-existing-frontend` و `audit-release-posture-after-ci` موفق؛ ساخت/بارگذاری Artifact در این اجرا عمداً skipped است.
+- Public Preview: jobهای `build-public-preview` و `roundtrip-verify` موفق. آزمون syntax، ممیزی تاریخچه اسرار، آزمون‌های قراردادی، Chromium/mobile، سرو مسیر دقیق زیرشاخه به‌صورت محلی، ساخت ZIP، upload payload عمومی و download-by-exact-ID و تطبیق Manifest همگی موفق.
+- Artifact دقیق همین SHA: Run `50782169377`، ID `17429058218`، نام `dadyar-public-preview-review-8b63caa9ef7751eed1600d0a141dd939146cc11f`، اندازه 19,912 bytes، digest `sha256:ffff8b24fafafa64c279bd91db6b704f42a1ef93fd1f572d1efb75539190f8a3`، ایجاد `2026-12-21T10:39:35Z` و انقضا `2026-12-28T10:39:34Z`. Artifact در فهرست Run موجود و expired=false است.
+- PR17 هنوز open و Draft است؛ بازخوانی مستقیم Review submissions و inline review threads هر دو خالی بود.
+- اصلاح تاریخی `4d4f7530c47f438a1d89e18afef246cec026391f` و Run `42206234440` دوباره بررسی شدند؛ Job `verify-existing-frontend` با conclusion=success.
+- Artifact فقط payload عمومی بازبینی است. Restore مستقل بکاپ، صحت دیتابیس بازیابی‌شده، SHA مقصد، HTTPS واقعی `/dadyar-preview/`، احراز هویت بازبین و مجوز انتشار همچنان اثبات نشده‌اند؛ هیچ استقراری انجام نشده است.
