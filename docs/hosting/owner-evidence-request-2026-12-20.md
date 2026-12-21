@@ -43,3 +43,11 @@ public_api_enabled=false
 - اگر فهرست Artifactهای Run خالی است یا دانلود به علت انقضا/حذف ممکن نیست، از بسته‌ای با SHA حدسی یا Run دیگری استفاده نکنید؛ ابتدا همان Commit را دوباره build کنید، CI و round-trip verifier را کامل اجرا کنید و فقط Artifact تازه همان SHA را تحویل بگیرید.
 - پس از انقضای Artifact، لینک قدیمی را شاهد اعتبار بسته مقصد تلقی نکنید. فایل مقصد باید دوباره با Manifest همان Artifact تازه تطبیق داده شود.
 - هیچ ZIP، dump، credential یا داده موکل در Git یا گفتگو بارگذاری نشود.
+
+## بسته بازبینی تأییدشده، 2026-12-21
+- سرشاخه مورد آزمون در اجرای Push: `06cfe1438bb74e55feaa5fee60bddf723463eb8b` روی `dadyar/ai-chat-private-20261101`.
+- Stage-0: Run `50695957323` موفق؛ مرحله `Create public preview payload artifact` در این Workflow عمداً Skip شده است.
+- Public Preview Build: Run `50695957337` موفق؛ مراحل Chromium/mobile، سرو زیرمسیر محلی، ساخت ZIP، upload و round-trip verification همگی موفق‌اند.
+- تنها Artifact قابل تحویل: ID `17394537146`، نام `dadyar-public-preview-review-06cfe1438bb74e55feaa5fee60bddf723463eb8b`، اندازه 19,912 bytes، digest `sha256:324d1023032ad21de5143b3cb12c60fd0beba9fb7eddb7e4bd72554eb3a5ce909`، انقضا `2026-12-27T23:41:11Z`.
+- PR event روی همان SHA: Run `50695962592` موفق؛ فهرست Artifact آن خالی است. از آن به‌عنوان منبع بسته استقرار استفاده نشود.
+- این بسته صرفاً payload عمومی برای بازبینی است. وجود آن هیچ‌یک از شروط Restore، اعتبارسنجی مقصد، احراز هویت بازبین یا مجوز استقرار را تأمین نمی‌کند. پیش از انقضا، اپراتور باید بسته را از Run دقیق بالا دریافت کند؛ پس از انقضا، همان SHA دوباره build و Artifact تازه با round-trip موفق تولید شود.
