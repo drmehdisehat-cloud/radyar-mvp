@@ -134,3 +134,16 @@ public_api_enabled=false
 - دانلود ZIP و بررسی فهرست/محتوای آن در این نوبت انجام شد؛ این بررسی محلی با Restore بکاپ یا اعتبارسنجی هاست مقصد یکی نیست.
 - لینک Artifact: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50802879660/artifacts/17437822700
 - اقدام اپراتور همچنان لازم است: Restore بکاپ در Sandbox ایزوله، بررسی schema، نصب فقط payload عمومی، تطبیق hash فایل‌های مقصد، آزمون HTTPS و Network Log و موبایل، سپس تأیید اپراتور دوم. تا دریافت این شواهد، استقرار مجاز نیست.
+
+
+## راستی‌آزمایی CI و بسته پیش‌نمایش · 2026-12-21 13:42 UTC
+
+- این شواهد به Commit دقیق `10a00d0806752fd1506d73f119b3a9d2a3594d1d` تعلق دارد؛ از آن به‌عنوان اثبات HEAD زنده شاخه فراتر نمی‌رویم.
+- Push Stage-0: Run [50813449916](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50813449916)، نتیجه SUCCESS؛ jobهای `verify-existing-frontend` و `audit-release-posture-after-ci` موفق. آزمون syntax، ممیزی تاریخچه اسرار، همه contract tests، audit موانع انتشار، audit شکاف‌های اسناد چک و assert مسدودبودن انتشار اجرا شدند.
+- Push Public Preview: Run [50813449927](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50813449927)، نتیجه SUCCESS؛ jobهای `build-public-preview` و `roundtrip-verify` موفق. مراحل Chromium/mobile، سرو HTTP زیرمسیر، ZIP integrity، upload فقط HTML و manifest و دانلود مجدد با Artifact ID دقیق موفق.
+- Artifact: ID `17441944325`، اندازه 19,913 بایت، SHA-256 آرشیو `c828b008a7adbe4c651fec27fa47f43f99b2743c1cb5353b6841f23828e17fb0`؛ انقضا `2026-12-28T13:41:57Z`. Metadata آن `head_branch=dadyar/ai-chat-private-20261101` و `head_sha=10a00d0806752fd1506d73f119b3a9d2a3594d1d` را ثبت می‌کند.
+- PR-triggered Stage-0 روی همین SHA نیز سه اجرا دارد: [50813464859](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50813464859)، [50813459825](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50813459825)، [50813459903](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/50813459903)؛ هر سه SUCCESS.
+- Artifact یک بسته بازبینی عمومی است، نه استقرار. این اجرا Restore بکاپ، دیتابیس Sandbox، SHA مقصد هاست، HTTPS میزبانی‌شده، احراز هویت واقعی بازبین یا مجوز انتشار را ثابت نمی‌کند.
+- PR17 در زمان بررسی Reviews و Review Threads خالی داشت؛ Draft باقی بماند.
+- Commit تاریخی `4d4f7530c47f438a1d89e18afef246cec026391f` مستقیماً fetch شد؛ diff تست، قفل export تا اظهار تأیید را پوشش می‌دهد. اجرای تاریخی `42206234440` در این نوبت از endpoint اجرا مستقلاً بازیابی نشد؛ SUCCESS آن صرفاً سابقه قبلی است.
+- هیچ Restore یا deployment انجام نشد؛ main، DNS و دیتابیس تولید دست‌نخورده‌اند؛ API عمومی خاموش است.
