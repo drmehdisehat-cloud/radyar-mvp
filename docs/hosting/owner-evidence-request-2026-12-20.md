@@ -89,3 +89,14 @@ public_api_enabled=false
 - اصلاح تاریخی `4d4f7530c47f438a1d89e18afef246cec026391f` بازخوانی شد؛ Run `42206234440` و Job `verify-existing-frontend` با conclusion=success.
 - PR17 هنوز Draft است؛ Reviews و Review Threads هر دو خالی‌اند.
 - Restore مستقل بکاپ، اعتبارسنجی فایل مقصد، احراز هویت بازبین و مجوز استقرار اثبات نشده‌اند. این یادداشت مجوز استقرار نیست.
+
+
+## راستی‌آزمایی زنده تکمیلی 2026-12-21 (نوبت 11، اصلاح مرجع HEAD)
+- PR17 از GitHub بازخوانی شد: open و Draft؛ base برابر `dadyar/preview-package-layout-review-base-20261117` و head برابر شاخه `dadyar/ai-chat-private-20261101` با SHA دقیق `ba4b8f25d3fe8539778c7f6c230e1cdd6ba24f45`. این مقدار از فیلد head_sha خود PR اخذ شد؛ یادداشت‌های قدیمی‌تر داخل بدنه PR، HEAD جاری نیستند.
+- Push CI دقیق همین SHA: Stage-0 Run `50772391560` و Public Preview Run `50772391766` هر دو completed/success.
+- Stage-0 jobs: `verify-existing-frontend` و `audit-release-posture-after-ci` هر دو success؛ مرحله upload artifact عمداً skipped است.
+- Public Preview jobs: `build-public-preview` و `roundtrip-verify` هر دو success. گام‌های contract tests، Chromium/mobile، local exact-subpath HTTP، ZIP verification، upload و download-by-exact-artifact-ID/manifest verification همگی success.
+- تنها Artifact تحویلی: Run `50772391766`, ID `17425002957`, نام `dadyar-public-preview-review-ba4b8f25d3fe8539778c7f6c230e1cdd6ba24f45`, اندازه 19,908 bytes، digest `sha256:7cd50071141c126f3b9aa01e65832f7887212c0ea2f1031789b595f40aa012d2`, ایجاد `2026-12-21T09:42:56Z` و انقضا `2026-12-28T09:42:56Z`. Artifactهای Stage-0 خالی‌اند، مطابق طراحی.
+- PR17 هنوز Draft است؛ GitHub review submissions خالی و inline review threads خالی‌اند.
+- اصلاح تاریخی `4d4f7530c47f438a1d89e18afef246cec026391f` مجدداً خوانده شد؛ Run `42206234440` و Job `verify-existing-frontend` هر دو success.
+- این شواهد CI/Artifact فقط صحت بسته عمومی بازبینی را ثابت می‌کنند. Restore مستقل بکاپ، دیتابیس بازیابی‌شده، SHA مقصد هاست، HTTPS واقعی `/dadyar-preview/`، احراز هویت بازبین و مجوز انتشار هنوز اثبات نشده‌اند. هیچ استقراری انجام نشده است.
