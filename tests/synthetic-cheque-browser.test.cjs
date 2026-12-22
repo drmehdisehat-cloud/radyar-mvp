@@ -338,3 +338,27 @@ test('deployed preview remains offline and exposes a bounded free-question field
  assert.match(deployed,/<textarea[^>]*id="free-question"[^>]*maxlength="300"/);
  assert.match(deployed,/طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
 });
+
+test('free-question privacy gate clears raw input before classification and skips sensitive identifiers',()=>{
+ const script=html.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1]||'';
+ assert.ok(script,'preview script exists');
+ const clearAt=script.indexOf("freeQuestionField.value='';");
+ const normalizeAt=script.indexOf('freeQuestion.normalize(');
+ const sensitiveAt=script.indexOf('const hasSensitiveIdentifier=');
+ const classifyAt=script.indexOf('classifyQuestion(freeQuestion)');
+ assert.ok(clearAt>=0 && normalizeAt>clearAt,'raw textarea is cleared before normalization');
+ assert.ok(sensitiveAt>normalizeAt && classifyAt>sensitiveAt,'sensitive-data detection precedes topic classification');
+ assert.match(script,/internalTopicMatches=hasSensitiveIdentifier\?\[\]:classifyQuestion\(freeQuestion\)/);
+ assert.match(script,/if\(hasSensitiveIdentifier\)\s*\{/);
+ assert.match(script,/freeQuestion='';[\\s\\S]{0,180}internalTopicMatches=\[\];/);
+ assert.match(html,/احتمال شناسه حساس/);
+});
+
+test('free-question topic routing remains local, multi-label and non-authoritative',()=>{
+ const script=html.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1]||'';
+ assert.match(script,/return topicHints\.flatMap\(domain =>/);
+ assert.match(script,/return matches\.length \? \[\{ id: domain\.id, matches \}\] : \[\]/);
+ assert.match(script,/questionOutsideChequeScope=Boolean\(freeQuestion\)/);
+ assert.match(html,/طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
+ assert.match(html,/هیچ پاسخ یا استناد حقوقی قطعی ارائه نمی‌شود/);
+});
