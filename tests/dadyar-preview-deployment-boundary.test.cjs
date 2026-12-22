@@ -16,7 +16,7 @@ test('deployable preview is Persian RTL and declares a mobile viewport', () => {
 });
 
 test('preview CSP denies every network connection and external resource class', () => {
-  const csp = html.match(/http-equiv=(["'])Content-Security-Policy\1[^>]*content=(["'])([\s\S]*?)\\2/i);
+  const csp = html.match(/http-equiv=(["'])Content-Security-Policy\1[^>]*content=(["'])([\s\S]*?)\2/i);
   assert.ok(csp, 'CSP meta element must exist');
   for (const directive of [
     "default-src 'none'",
