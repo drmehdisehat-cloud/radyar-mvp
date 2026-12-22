@@ -316,3 +316,17 @@ test('deployed preview source binds export permission to a recorded local review
  assert.match(previewHtml,/reviewRecord=null;\s*exportAck\.checked=false/);
  assert.match(previewHtml,/Consume the approval; a fresh review record is required for another export/);
 });
+
+
+test('downloaded review receipt cannot be mistaken for an authenticated human approval',()=>{
+ const previewHtml=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ const start=previewHtml.indexOf("document.getElementById('download').addEventListener('click'");
+ const end=previewHtml.indexOf("// Clear unsubmitted free text",start);
+ assert.ok(start>=0 && end>start,'download handler is present');
+ const handler=previewHtml.slice(start,end);
+ assert.match(handler,/ثبت بازبینی انسانی \(اظهار محلی؛ هویت احراز نشده\)/);
+ assert.match(handler,/این اظهار محلی است و تأیید حقوقی یا احراز هویت محسوب نمی‌شود/);
+ assert.match(handler,/مبنای ساعت دستگاه؛ نمایش UTC؛ قابل راستی‌آزمایی مستقل نیست/);
+ assert.match(handler,/هیچ داده‌ای به سرور ارسال نشد/);
+ assert.doesNotMatch(handler,/verified_by|authenticated_reviewer|identity_verified/);
+});
