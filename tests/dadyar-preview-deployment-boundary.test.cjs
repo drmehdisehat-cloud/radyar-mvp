@@ -48,3 +48,16 @@ test('preview refuses to present unverified legal sources as authoritative', () 
   assert.match(html, /هیچ پاسخ یا استناد حقوقی قطعی ارائه نمی‌شود/);
   assert.match(html, /صرفاً شبیه‌سازی آموزشی‌اند/);
 });
+
+test('synthetic report export is bound to the exact locally reviewed snapshot and is single-use', () => {
+  assert.match(html, /reviewRecord\.reportSnapshot\s*!==\s*report/);
+  assert.match(html, /reviewRecord\.decision\s*===\s*'approved'/);
+  assert.match(html, /reviewRecord\s*=\s*null/);
+  assert.match(html, /برای دریافت دوباره باید بازبینی تازه را از ابتدا ثبت کنید/);
+});
+
+test('preview clears interview state on pagehide rather than persisting client matter data', () => {
+  assert.match(html, /window\.addEventListener\('pagehide'/);
+  assert.match(html, /clearInterviewState\(\)/);
+  assert.doesNotMatch(html, /localStorage\.(?:setItem|removeItem)|sessionStorage\.(?:setItem|removeItem)/);
+});
