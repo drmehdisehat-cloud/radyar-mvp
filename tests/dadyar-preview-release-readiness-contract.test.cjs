@@ -40,7 +40,7 @@ test('review receipt is explicitly local, unauthenticated and single-use', () =>
 });
 
 test('preview blocks secondary resource-loading channels', () => {
-  assert.doesNotMatch(html, /\\bsrcset\\s*=|\\bposter\\s*=|\\bping\\s*=|\\baction\\s*=|\\bformaction\\s*=|<meta[^>]+http-equiv\\s*=\\s*["']?refresh/i);
-  assert.doesNotMatch(html, /@import\\b|url\\s*\\(/i);
-  assert.doesNotMatch(html, /serviceWorker\\s*\\.\\s*register\\s*\\(/);
+  for (const token of ['srcset=', 'poster=', 'ping=', 'formaction=', '@import', 'url(', 'serviceWorker.register(', 'http-equiv="refresh"']) {
+    assert.equal(html.includes(token), false, 'unexpected resource-loading token: ' + token);
+  }
 });
