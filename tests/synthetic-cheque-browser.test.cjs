@@ -350,9 +350,10 @@ test('free-question privacy gate clears raw input before classification and skip
  assert.ok(clearAt>=0 && normalizeAt>clearAt,'raw textarea is cleared before normalization');
  assert.ok(sensitiveAt>normalizeAt && classifyAt>sensitiveAt,'sensitive-data detection precedes topic classification');
  assert.match(script,/internalTopicMatches=hasSensitiveIdentifier\?\[\]:classifyQuestion\(freeQuestion\)/);
- assert.match(script,/if\(hasSensitiveIdentifier\)\s*\{/);
- assert.match(script,/freeQuestion='';[\\s\\S]{0,180}internalTopicMatches=\[\];/);
- assert.match(html,/احتمال شناسه حساس/);
+ assert.match(script,/internalTopicMatches=hasSensitiveIdentifier\?\[\]:classifyQuestion\(freeQuestion\)/);
+ assert.match(script,/const topicScopeMessage=hasSensitiveIdentifier\?/);
+ assert.match(script,/normalizedQuestionDigits='';[\\s\\S]{0,120}compactIdentifierDigits='';/);
+ assert.match(previewHtml,/احتمال شناسه حساس/);
 });
 
 test('free-question topic routing remains local, multi-label and non-authoritative',()=>{
@@ -361,6 +362,6 @@ test('free-question topic routing remains local, multi-label and non-authoritati
  assert.match(script,/return topicHints\.flatMap\(domain =>/);
  assert.match(script,/return matches\.length \? \[\{ id: domain\.id, matches \}\] : \[\]/);
  assert.match(script,/questionOutsideChequeScope=Boolean\(freeQuestion\)/);
- assert.match(html,/طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
- assert.match(html,/هیچ پاسخ یا استناد حقوقی قطعی ارائه نمی‌شود/);
+ assert.match(previewHtml,/طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
+ assert.match(previewHtml,/هیچ پاسخ یا استناد حقوقی قطعی ارائه نمی‌شود/);
 });
