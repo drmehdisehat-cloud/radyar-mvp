@@ -350,9 +350,10 @@ test('free-question privacy gate clears raw input before classification and skip
  assert.ok(clearAt>=0 && normalizeAt>clearAt,'raw textarea is cleared before normalization');
  assert.ok(sensitiveAt>normalizeAt && classifyAt>sensitiveAt,'sensitive-data detection precedes topic classification');
  assert.match(script,/internalTopicMatches=hasSensitiveIdentifier\?\[\]:classifyQuestion\(freeQuestion\)/);
- assert.match(script,/internalTopicMatches=hasSensitiveIdentifier\?\[\]:classifyQuestion\(freeQuestion\)/);
  assert.match(script,/const topicScopeMessage=hasSensitiveIdentifier\?/);
- assert.match(script,/normalizedQuestionDigits='';[\\s\\S]{0,120}compactIdentifierDigits='';/);
+ const clearDigitsAt=script.indexOf("normalizedQuestionDigits='';");
+ const clearCompactAt=script.indexOf("compactIdentifierDigits='';");
+ assert.ok(clearDigitsAt>=0 && clearCompactAt>clearDigitsAt,'temporary normalized identifier buffers are cleared');
  assert.match(previewHtml,/احتمال شناسه حساس/);
 });
 
