@@ -340,7 +340,7 @@ test('deployed preview remains offline and exposes a bounded free-question field
 });
 
 test('free-question privacy gate clears raw input before classification and skips sensitive identifiers',()=>{
- const script=html.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1]||'';
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)?.[1]||'';
  assert.ok(script,'preview script exists');
  const clearAt=script.indexOf("freeQuestionField.value='';");
  const normalizeAt=script.indexOf('freeQuestion.normalize(');
@@ -355,7 +355,7 @@ test('free-question privacy gate clears raw input before classification and skip
 });
 
 test('free-question topic routing remains local, multi-label and non-authoritative',()=>{
- const script=html.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1]||'';
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)?.[1]||'';
  assert.match(script,/return topicHints\.flatMap\(domain =>/);
  assert.match(script,/return matches\.length \? \[\{ id: domain\.id, matches \}\] : \[\]/);
  assert.match(script,/questionOutsideChequeScope=Boolean\(freeQuestion\)/);
