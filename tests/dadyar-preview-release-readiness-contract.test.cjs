@@ -38,3 +38,9 @@ test('review receipt is explicitly local, unauthenticated and single-use', () =>
   assert.ok(html.includes('reviewRecord.reportSnapshot===report'));
   assert.ok(html.includes('reviewChecklistItems.every(item=>item.checked===true)'));
 });
+
+test('preview blocks secondary resource-loading channels', () => {
+  assert.doesNotMatch(html, /\\bsrcset\\s*=|\\bposter\\s*=|\\bping\\s*=|\\baction\\s*=|\\bformaction\\s*=|<meta[^>]+http-equiv\\s*=\\s*["']?refresh/i);
+  assert.doesNotMatch(html, /@import\\b|url\\s*\\(/i);
+  assert.doesNotMatch(html, /serviceWorker\\s*\\.\\s*register\\s*\\(/);
+});
