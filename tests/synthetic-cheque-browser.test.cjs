@@ -334,7 +334,7 @@ test('downloaded review receipt cannot be mistaken for an authenticated human ap
 test('deployed preview remains offline and exposes a bounded free-question field',()=>{
  const deployed=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
  assert.match(deployed,/connect-src 'none'/);
- assert.doesNotMatch(deployed,/fetch\s*\\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|<form\b/i);
+ assert.doesNotMatch(deployed,/fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|<form\b/i);
  assert.match(deployed,/<textarea[^>]*id="free-question"[^>]*maxlength="300"/);
  assert.match(deployed,/طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
 });
