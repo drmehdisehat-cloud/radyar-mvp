@@ -66,3 +66,44 @@ The run-artifact listing endpoint returned an empty array, but the completed `bu
 - The new documentation commit below is not the source commit of this artifact. Rebuild for the new HEAD before any host copy.
 
 Artifact URL from the job log: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49011576606/artifacts/16632394239
+
+
+## Live reconciliation — 2026-12-23 21:12 Tehran (automation run 11)
+
+The live branch ref was read directly from the GitHub branches endpoint:
+- Branch: `dadyar/ai-chat-private-20261101`
+- Exact HEAD: `41189b043731cf6cabe68682d6f85e1bac2bc58e`
+- Branch protection: `protected=false`; protection enabled=false; required status checks enforcement=off. Do not assume GitHub enforces review gates.
+
+Exact-head Push CI:
+- Stage-0 run [51383531837](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/51383531837): SUCCESS. Jobs `verify-existing-frontend` and `audit-release-posture-after-ci` succeeded; syntax, full contract suite, secret-signature history audit, browser smoke, and release-blocker assertions succeeded. The artifact-upload step in Stage-0 was skipped by design.
+- Public preview run [51383531842](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/51383531842): SUCCESS. `build-public-preview` and `roundtrip-verify` both succeeded. The job list confirms committed contract tests, Chromium/mobile gates, exact local subpath serving, ZIP verification, upload, exact-ID download, and manifest re-verification all succeeded.
+
+Artifact metadata independently fetched from the workflow-run artifacts endpoint:
+- ID: `17683358519`
+- Name: `dadyar-public-preview-review-41189b043731cf6cabe68682d6f85e1bac2bc58e`
+- Size: 19,912 bytes
+- Digest: `sha256:bf38c6dd690e2abc06f2b89d9328ecbc027948d0bcaafba8ed99bfce189fc0bc`
+- Created: `2026-12-23T16:37:04Z`; expires: `2026-12-30T16:37:03Z`
+- Artifact metadata explicitly binds the artifact to branch `dadyar/ai-chat-private-20261101` and HEAD `41189b043731cf6cabe68682d6f85e1bac2bc58e`.
+- This is a review artifact, not a deployment.
+
+Historical cheque baseline was rechecked:
+- Commit `4d4f7530c47f438a1d89e18afef246cec026391f`
+- Push run [42206234440](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/42206234440): completed, conclusion SUCCESS.
+
+PR snapshot:
+- PR #71 remains open Draft, head `efe1655c54d9a95b5d4930d0cd9ab66a99635421`; it is not merged into this branch.
+- PR #72 is closed and unmerged; do not treat its tests as merged.
+- PRs #68–#70 remain separate Draft branches in the fetched open-PR snapshot.
+- These PR states are not approvals or deployments.
+
+Release boundary remains unchanged:
+- Backup restore in an isolated environment: NOT PROVEN.
+- Destination file hashes on IranHost: NOT VERIFIED.
+- Hosted HTTPS/mobile/network proof: NOT TESTED.
+- Reviewer identity/authentication: NOT IMPLEMENTED in the offline preview.
+- Owner authorization: NOT GRANTED.
+- Public API and AI chat: MUST REMAIN DISABLED.
+
+No production files, `main`, DNS, or production database were changed. No credentials or real client data were accessed.
