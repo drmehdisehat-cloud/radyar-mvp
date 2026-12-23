@@ -1,13 +1,16 @@
-# Dadyar owner handoff — 2026-12-23
+# Dadyar owner handoff — 2026-12-23 (refreshed 18:12 Tehran)
 
-## Verified candidate
+## Exact verified candidate
 - Experimental branch: `dadyar/ai-chat-private-20261101`
-- PR #8, #16 and #17 all report this exact head: `89919d264c51b00d7667c054162dc38cb11b6f8e`.
-- Push Stage-0: run `51300321446` — SUCCESS.
-- Push public preview: run `51300321445` — SUCCESS. Jobs `build-public-preview` and `roundtrip-verify` both SUCCESS.
-- Public-only artifact: ID `17648716818`, name `dadyar-public-preview-review-89919d264c51b00d7667c054162dc38cb11b6f8e`, size 19,912 bytes, SHA-256 `8e80969749222d8833ee2f3b9f0bd7734d12608260fd199484a6c4a74d22211b`, expires `2026-12-30T09:41:21Z`.
-- Artifact URL: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/51300321445/artifacts/17648716818
-- PR-triggered runs on the same head: `51300333004`, `51300328708`, `51300329866`; verify-existing-frontend succeeded in all three. Artifact upload was skipped for PR events.
+- Current branch HEAD observed from GitHub branch API: `a69403a86cc91b3ab5331e7bd99c9493b21597c1`.
+- This branch tip is unsigned (`verification.verified=false`); treat GitHub's repository identity and CI as provenance, not a cryptographic author signature.
+- Push Stage-0 run: `51334250106` — SUCCESS.
+- Push public preview run: `51334250534` — SUCCESS. Both `build-public-preview` and `roundtrip-verify` jobs and all listed steps completed successfully.
+- Public-only artifact: ID `17663810425`, name `dadyar-public-preview-review-a69403a86cc91b3ab5331e7bd99c9493b21597c1`, size 19,912 bytes, SHA-256 `4b225c211bf6737f6c5563327b0eb0fe7276ddbad46b755e9df66e619928c39a`, expires `2026-12-30T12:40:04Z`.
+- Artifact URL: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/51334250534/artifacts/17663810425
+- The exact-head CI jobs downloaded the uploaded artifact by ID and rechecked the public payload and integrity manifest. The artifact is a review handoff, not a deployment.
+- Historical cheque baseline: commit `4d4f7530c47f438a1d89e18afef246cec026391f`; push run `42206234440` concluded SUCCESS on 2026-11-06. It is historical evidence, not current-head CI.
+- Open PRs #8, #16 and #17 currently point to the exact branch head above. PR #71 remains a separate draft head and is not part of this candidate.
 
 ## Owner / IranHost operator actions (isolated environment only)
 1. Create a separate staging subdomain or isolated document root and a separate database/user. Do not reuse production credentials or database.
@@ -26,5 +29,6 @@
 - Reviewer identity/authentication: NOT IMPLEMENTED in this offline preview.
 - Owner deployment authorization: NOT GRANTED.
 - Public API and AI chat: MUST REMAIN DISABLED.
+- GitHub branch API reports this experimental branch as unprotected (`protected=false`). Do not infer enforced branch protections or mandatory reviews; owner should enable appropriate protections before relying on review gates.
 
-Do not change main, production files, DNS or production database. Do not request or transmit passwords, OTPs, API keys, cookies, DSNs, backup archives, database dumps, or client data in chat or GitHub.
+Do not change `main`, production files, DNS or production database. Do not request or transmit passwords, OTPs, API keys, cookies, DSNs, backup archives, database dumps, or client data in chat or GitHub.
