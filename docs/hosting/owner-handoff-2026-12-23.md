@@ -49,3 +49,20 @@ This section supersedes the earlier candidate block above where it names `b8ae09
 - Release remains NOT READY: isolated restore, destination-file hash validation, hosted HTTPS/mobile/network proof, authenticated reviewer identity, and owner authorization are not evidenced here.
 
 Do not infer that the earlier `b8ae0926` artifact belongs to this branch HEAD. Before any host copy, re-read the live branch ref, build and download an artifact for that exact SHA, and compare every destination file with its manifest.
+
+
+
+### Artifact-log reconciliation (2026-12-23 20:04 Tehran)
+
+The run-artifact listing endpoint returned an empty array, but the completed `build-public-preview` job log was fetched directly and contains the successful upload/finalization record. This is stronger evidence than the empty listing response for the upload event:
+
+- Workflow run: `49011576606`; job: `150751884401`; conclusion SUCCESS.
+- Artifact ID: `16632394239`; name: `dadyar-public-preview-review-88ad95552113e62cb9e95beff99404f7c7fc2d09`.
+- Uploaded size: 19,912 bytes.
+- GitHub upload SHA-256: `aeadee5f5c00de3fed6f8996cf3a0c168bcb760da0625b96ccf30b14000e5a7e`.
+- The package's embedded HTML SHA-256 is `55e7c931454e69131f5f468dfa4a62284ea8db6674f6951b29302e7669d91b45`; manifest SHA-256 is `5d3fc07570c3fc7670b5bec82ee07e53147e37c3e5a7468e30afe2917504517e`.
+- Builder and loopback verifier logs bind source_commit/workflow_commit to `88ad95552113e62cb9e95beff99404f7c7fc2d09`, target `/dadyar-preview/`, and 27 topic hints. Local HTTP verification passed; it explicitly says HTTPS/HSTS false, production host not contacted, restore/destination false, and deployment false.
+- Round-trip job's steps (download by exact ID and verify downloaded payload/manifest) both concluded SUCCESS. However, the artifact-list API returned no rows and this run's package was not independently downloaded in this execution; do not claim a fresh external download verification from the connector.
+- The new documentation commit below is not the source commit of this artifact. Rebuild for the new HEAD before any host copy.
+
+Artifact URL from the job log: https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49011576606/artifacts/16632394239
