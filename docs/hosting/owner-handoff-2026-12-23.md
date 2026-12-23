@@ -31,3 +31,21 @@
 - The branch's protection state must be rechecked before relying on enforced review gates.
 
 Do not change `main`, production files, DNS or production database. Do not request or transmit passwords, OTPs, API keys, cookies, DSNs, backup archives, database dumps, or client data in chat or GitHub.
+
+
+
+## Reconciliation — 2026-12-23 20:04 Tehran (automation run 11)
+
+This section supersedes the earlier candidate block above where it names `b8ae09269f80b5d69f99607b49ec64b5f6f12518` as the live branch HEAD. The live branch SHA could not be read directly through the branch-search connector in this run. The latest dated branch snapshot in PR #17 records `88ad95552113e62cb9e95beff99404f7c7fc2d09` on 2026-12-13; GitHub commit metadata and push workflow lookup for that SHA were independently fetched in this run.
+
+- Candidate SHA from latest available branch snapshot: `88ad95552113e62cb9e95beff99404f7c7fc2d09`.
+- Push Stage-0: [49011576628](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49011576628), completed SUCCESS on that SHA.
+- Push public preview: [49011576606](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49011576606), completed SUCCESS on that SHA.
+- PR-triggered CI: [49011582505](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49011582505), [49011582709](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49011582709), [49011582433](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/49011582433), all reported SUCCESS in the latest dated PR #17 branch snapshot.
+- The public preview run's artifact list must be checked independently before delivery; a successful workflow alone does not establish that an artifact exists or is downloadable.
+- PR #8/#16/#17/#71 review submissions were queried on 2026-12-23; all returned empty review arrays. These remain unreviewed by submitted PR reviews.
+- Historical cheque baseline re-fetched: commit `4d4f7530c47f438a1d89e18afef246cec026391f`; push run `42206234440` returned completed/SUCCESS. The commit specifically tightens the synthetic-cheque test harness and asserts a fresh explicit export acknowledgement.
+- The offline security contract was fetched from the experimental branch. It requires deny-by-default CSP, no fetch/XHR/WebSocket/EventSource/sendBeacon/service-worker/persistent browser storage, report-bound local review, all four checklist items, and explicit disclosure that reviewer identity is not authenticated.
+- Release remains NOT READY: isolated restore, destination-file hash validation, hosted HTTPS/mobile/network proof, authenticated reviewer identity, and owner authorization are not evidenced here.
+
+Do not infer that the earlier `b8ae0926` artifact belongs to this branch HEAD. Before any host copy, re-read the live branch ref, build and download an artifact for that exact SHA, and compare every destination file with its manifest.
