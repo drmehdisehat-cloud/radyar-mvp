@@ -39,10 +39,7 @@ mkdir -m 700 extracted-preview
 unzip -q dadyar-preview-27f34e3c.zip -d extracted-preview
 (
   cd extracted-preview
-  printf '%s  %s\\n' \\
-    '55e7c931454e69131f5f468dfa4a62284ea8db6674f6951b29302e7669d91b45' index.html \\
-    '2459d0d206b380a2773c6e1d5fe75b88f012ff138230513574fad6074f941db7' INTEGRITY.json \\
-    | sha256sum -c -
+  printf '%s  %s\\n' '55e7c931454e69131f5f468dfa4a62284ea8db6674f6951b29302e7669d91b45' index.html '2459d0d206b380a2773c6e1d5fe75b88f012ff138230513574fad6074f941db7' INTEGRITY.json | sha256sum -c -
   test "$(find . -mindepth 1 -maxdepth 1 | wc -l)" -eq 2
   test -z "$(find . -mindepth 1 -maxdepth 1 -type l -print -quit)"
 )
@@ -55,7 +52,7 @@ Record the operator's actual command output and timestamp below. Do not copy the
 - Extracted file hashes verified by operator:
 - Staging destination file hashes after transfer:
 
-## 2. Backup identity
+## 3. Backup identity
 - Provider-reported backup size:
 - Backup filename / opaque provider reference:
 - SHA-256 of downloaded backup, computed by operator:
@@ -65,7 +62,7 @@ Record the operator's actual command output and timestamp below. Do not copy the
 
 A reported size or provider label such as “Complete” is not proof of recoverability.
 
-## 3. Restore execution
+## 4. Restore execution
 - Restore start/end timestamps with timezone:
 - Restore method and tool version:
 - Exit status / provider job reference:
@@ -76,7 +73,7 @@ A reported size or provider label such as “Complete” is not proof of recover
 - Error log review result (redacted):
 - Operator sign-off:
 
-## 4. Destination file integrity
+## 5. Destination file integrity
 Use the exact approved preview artifact and its integrity manifest. Record the SHA-256 of each deployed file after transfer; do not rely only on ZIP size.
 
 | Relative path | Manifest SHA-256 | Destination SHA-256 | Match |
@@ -90,7 +87,7 @@ Use the exact approved preview artifact and its integrity manifest. Record the S
 - File permissions reviewed:
 - No production files overwritten:
 
-## 5. Runtime acceptance tests
+## 6. Runtime acceptance tests
 - Exact URL tested:
 - HTTP status and redirect chain:
 - TLS validation result:
@@ -106,7 +103,7 @@ Use the exact approved preview artifact and its integrity manifest. Record the S
 - CSP observed, including connect-src 'none':
 - Sanitized test evidence location:
 
-## 6. Human review and release decision
+## 7. Human review and release decision
 The offline preview's acknowledgement is not authenticated identity. Production release requires a separate authenticated reviewer, independent security review, and explicit owner authorization for this exact commit and destination.
 
 - Authenticated reviewer identity verified out-of-band:
@@ -118,5 +115,5 @@ The offline preview's acknowledgement is not authenticated identity. Production 
 - Decision: **BLOCKED / APPROVED FOR STAGING ONLY / APPROVED FOR SPECIFIC RELEASE**
 - Outstanding exceptions:
 
-## 7. Final guard
+## 8. Final guard
 If any field above is missing, if a hash differs, if restore integrity is uncertain, or if the test makes any API/network request, keep the preview offline and mark **NOT READY**. Never enable the public AI/API through this procedure.
