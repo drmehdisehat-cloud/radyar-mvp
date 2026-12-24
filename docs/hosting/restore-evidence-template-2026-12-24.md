@@ -14,6 +14,47 @@ This record is for an isolated staging environment only. Do not restore over pro
 - Confirmation that production DNS and production document root were not changed:
 - Confirmation that outbound API/network access is disabled for the offline preview:
 
+## 2. Pinned public preview artifact (read-only evidence)
+
+The current review artifact was downloaded from GitHub Actions and inspected as a ZIP. These values pin the exact candidate payload; they do not authorize installation.
+
+- Source branch: `dadyar/ai-chat-private-20261101`
+- Source / workflow commit: `27f34e3c3e9af84a9f4a4fb199505e893847def7`
+- Workflow run: [51493629735](https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/51493629735)
+- Artifact ID: `17730187979`
+- Artifact ZIP size: `19,912` bytes
+- Artifact ZIP SHA-256 (GitHub digest): `cca1f1d73432f6ecf564329a3ba1eb240b3e3a3c53f47d26be81b2ac63eb93c5`
+- Extracted file allowlist: exactly `index.html` and `INTEGRITY.json`
+- Extracted `index.html` SHA-256: `55e7c931454e69131f5f468dfa4a62284ea8db6674f6951b29302e7669d91b45`
+- Extracted `index.html` Git blob SHA-1: `8e588ee2e37fb7bd6a25a5b113b5323b89a2917a`
+- Extracted `INTEGRITY.json` SHA-256: `2459d0d206b380a2773c6e1d5fe75b88f012ff138230513574fad6074f941db7`
+
+Operator commands (run on the downloaded artifact before copying it to staging, then repeat the file checks on the staged destination):
+
+```sh
+sha256sum dadyar-preview-27f34e3c.zip
+unzip -Z1 dadyar-preview-27f34e3c.zip | LC_ALL=C sort
+# Expected entries: INTEGRITY.json and index.html only
+mkdir -m 700 extracted-preview
+unzip -q dadyar-preview-27f34e3c.zip -d extracted-preview
+(
+  cd extracted-preview
+  printf '%s  %s\\n' \\
+    '55e7c931454e69131f5f468dfa4a62284ea8db6674f6951b29302e7669d91b45' index.html \\
+    '2459d0d206b380a2773c6e1d5fe75b88f012ff138230513574fad6074f941db7' INTEGRITY.json \\
+    | sha256sum -c -
+  test "$(find . -mindepth 1 -maxdepth 1 | wc -l)" -eq 2
+  test -z "$(find . -mindepth 1 -maxdepth 1 -type l -print -quit)"
+)
+```
+
+Record the operator's actual command output and timestamp below. Do not copy the artifact to the public Document Root until the independent restore and all release gates are approved.
+
+- Artifact ZIP hash verified by operator:
+- Extracted file list verified by operator:
+- Extracted file hashes verified by operator:
+- Staging destination file hashes after transfer:
+
 ## 2. Backup identity
 - Provider-reported backup size:
 - Backup filename / opaque provider reference:
