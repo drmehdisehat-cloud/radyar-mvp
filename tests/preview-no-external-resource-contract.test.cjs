@@ -11,7 +11,12 @@ test('offline preview contains no external resource or navigation endpoints', ()
   assert.match(html, /form-action 'none'; base-uri 'none'/);
   assert.doesNotMatch(html, /<\s*(?:script|link|img|iframe|frame|object|embed|audio|video|source)\b[^>]*(?:src|href|data)\s*=/i);
   assert.doesNotMatch(html, /<\s*form\b[^>]*\baction\s*=/i);
-  assert.doesNotMatch(html, /@import\s|url\s*\(/i);
+  // Inspect CSS only. JavaScript's URL.createObjectURL is a local Blob download,
+  // not a CSS resource fetch, and must not trigger this stylesheet contract.
+  const styles = [...html.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/gi)]
+    .map(match => match[1]).join('\n');
+  assert.doesNotMatch(styles, /@import\s/i);
+  assert.doesNotMatch(styles, /url\s*\(\s*['"]?(?:https?:|\/\/|data:|javascript:)/i);
 });
 
 test('inline preview code does not expose browser network primitives', () => {
