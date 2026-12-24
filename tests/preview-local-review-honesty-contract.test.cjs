@@ -14,7 +14,7 @@ test('preview labels review as a local declaration, never authenticated human ap
 });
 
 test('report export is bound to the exact current report and consumes local approval', () => {
-  assert.match(html, /if \(!reviewRecord \|\| reviewRecord\.reportSnapshot!==report\)return;/);
+  assert.match(html, /if\s*\(\s*!reviewRecord\s*\|\|\s*reviewRecord\.reportSnapshot\s*!==\s*report\s*\)\s*return\s*;/);
   assert.match(html, /reviewRecord=null;[\s\S]*برای دریافت دوباره باید بازبینی تازه را از ابتدا ثبت کنید/);
   assert.match(html, /تأیید محلی برای دریافت گزارش آزمایشی/);
 });
