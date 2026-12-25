@@ -38,3 +38,12 @@ test('report export remains gated by local review decision and all four checklis
   assert.match(html, /reviewer_authentication|هویت بازبین احراز نمی‌شود/);
   assert.match(html, /connect-src 'none'/);
 });
+
+test('rejected or stale local review cannot unlock report export', () => {
+  assert.match(html, /function reviewChecklistComplete\(\)[\s\S]*?reviewChecklistItems\.length===4[\s\S]*?every\(item=>item\.checked===true\)/);
+  assert.match(html, /const approvedReview=Boolean\(reviewRecord && reviewRecord\.decision==='approved' && reviewRecord\.reportSnapshot===report[\s\S]*?reviewRecord\.checklist\.length===4[\s\S]*?every\(item=>item\.checked===true\)\)/);
+  assert.match(html, /downloadButton\.disabled=!exportEligible \|\| !exportAck\.checked \|\| !approvedReview/);
+  assert.match(html, /function invalidateHumanReview\([\s\S]*?reviewRecord=null;exportAck\.checked=false/);
+  assert.match(html, /reviewChecklistItems\.forEach\(item=>item\.addEventListener\('change',\(\)=>invalidateHumanReview/);
+  assert.match(html, /reviewNote\.addEventListener\('input',\(\)=>invalidateHumanReview/);
+});
