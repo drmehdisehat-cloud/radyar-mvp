@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Evidence record only; this file does not authorize deployment.",
+  "environment": {
+    "name": null,
+    "isolatedFromProduction": false,
+    "databaseHostFingerprint": null,
+    "databaseName": null
+  },
+  "backup": {
+    "sourceFilename": null,
+    "sourceSizeBytes": null,
+    "sourceSha256": null,
+    "restoreStartedAtUtc": null,
+    "restoreCompletedAtUtc": null
+  },
+  "restoreVerification": {
+    "restoreExecutedInIsolatedEnvironment": false,
+    "databaseIntegrityCheckPassed": false,
+    "expectedTables": null,
+    "restoredTables": null,
+    "applicationSmokeTestPassed": false,
+    "evidenceLogSha256": null
+  },
+  "destinationVerification": {
+    "destinationRootRealpath": null,
+    "destinationIsDedicatedPreviewRoot": false,
+    "symlinksRejected": false,
+    "uploadedFiles": [],
+    "manifestSha256": null,
+    "destinationFilesMatchManifest": false,
+    "httpsSubpathSmokeTestPassed": false,
+    "mobileSmokeTestPassed": false,
+    "outboundApiRequestsObserved": null
+  },
+  "review": {
+    "reviewerIdentityProvider": null,
+    "reviewerAuthenticated": false,
+    "independentSecurityReview": false,
+    "ownerReleaseAuthorizationReference": null
+  },
+  "releaseGate": {
+    "backupRestoreVerified": false,
+    "destinationVerified": false,
+    "reviewerAuthenticated": false,
+    "deploymentAuthorized": false,
+    "apiEnabled": false
+  },
+  "notes": "Replace null values only with observed evidence. Keep false until each check is independently completed. Never include passwords, OTPs, API keys, client data, or secrets."
+}

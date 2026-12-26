@@ -1,0 +1,148 @@
+{
+  "schema": "dadyar-branch-observation-v2",
+  "observed_at_utc": "2026-12-02T09:36:20Z",
+  "observation_scope": "historical snapshot of GitHub state and workflow evidence; not a live hosting probe or deployment authorization",
+  "repository": {
+    "full_name": "drmehdisehat-cloud/radyar-mvp",
+    "visibility": "public",
+    "default_branch": "main",
+    "main_sha": "d3f02e3b0d4cd3f5d40aabc63bd5d3d93d792318",
+    "experimental_branch": "dadyar/ai-chat-private-20261101",
+    "head_sha": "af19f18d3741ebed436cee9480c417c63f9df861",
+    "ahead_by": 2061,
+    "behind_by": 0,
+    "branch_protected": false,
+    "posture_blockers": [
+      "repository_must_be_private",
+      "release_branch_protection_disabled"
+    ]
+  },
+  "ci": {
+    "push": {
+      "run_id": 46843613140,
+      "conclusion": "success",
+      "head_sha": "af19f18d3741ebed436cee9480c417c63f9df861",
+      "contract_tests": {
+        "passed": 1695,
+        "failed": 0,
+        "skipped": 0
+      },
+      "browser_mobile_tests": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/46843613140"
+    },
+    "artifact_roundtrip": {
+      "run_id": 46843613164,
+      "conclusion": "success",
+      "head_sha": "af19f18d3741ebed436cee9480c417c63f9df861",
+      "artifact_id": 15583984483,
+      "artifact_size_bytes": 19908,
+      "zip_sha256": "af847a57191bb57790168f5cb3ddffdbe5e57a0cff374467182d1496f4aec986",
+      "files": [
+        {
+          "path": "index.html",
+          "size_bytes": 66377,
+          "sha256": "17285f201de117922cf3e9e604060a59a820853c1a13865e54413d2d33684a8a",
+          "git_blob_sha1": "48e983009c18e2d3175e2ac30481430c1c0b518a"
+        },
+        {
+          "path": "INTEGRITY.json",
+          "size_bytes": 967,
+          "sha256": "4210277fa305494ef8a8002c7710e90b51e2001af468785fc53d5f5d67acbbd1"
+        }
+      ],
+      "archive_entries_exact": [
+        "index.html",
+        "INTEGRITY.json"
+      ],
+      "roundtrip_job_conclusion": "success",
+      "downloaded_and_hashed_in_current_run": true,
+      "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/46843613164"
+    },
+    "pull_request_runs": [
+      {
+        "run_id": 46843623232,
+        "conclusion": "success",
+        "associated_head_sha": "af19f18d3741ebed436cee9480c417c63f9df861"
+      },
+      {
+        "run_id": 46843621153,
+        "conclusion": "success",
+        "associated_head_sha": "af19f18d3741ebed436cee9480c417c63f9df861"
+      },
+      {
+        "run_id": 46843622753,
+        "conclusion": "success",
+        "associated_head_sha": "af19f18d3741ebed436cee9480c417c63f9df861"
+      }
+    ],
+    "historical_baseline": {
+      "commit_sha": "4d4f7530c47f438a1d89e18afef246cec026391f",
+      "run_id": 42206234440,
+      "conclusion": "success",
+      "head_sha": "4d4f7530c47f438a1d89e18afef246cec026391f",
+      "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/42206234440"
+    }
+  },
+  "pull_requests": [
+    {
+      "number": 8,
+      "state": "open",
+      "draft": true,
+      "head_sha": "af19f18d3741ebed436cee9480c417c63f9df861",
+      "submitted_reviews": 0
+    },
+    {
+      "number": 16,
+      "state": "open",
+      "draft": true,
+      "head_sha": "af19f18d3741ebed436cee9480c417c63f9df861",
+      "submitted_reviews": 0
+    },
+    {
+      "number": 17,
+      "state": "open",
+      "draft": true,
+      "head_sha": "af19f18d3741ebed436cee9480c417c63f9df861",
+      "submitted_reviews": 0
+    }
+  ],
+  "artifact_manifest": {
+    "source_commit": "af19f18d3741ebed436cee9480c417c63f9df861",
+    "target_subpath": "/dadyar-preview/",
+    "topic_hint_count": 27,
+    "api_enabled": false,
+    "public_ai_enabled": false,
+    "reviewer_authentication": "not-configured",
+    "backup_restore_verified": false,
+    "destination_verified": false,
+    "deployment_authorized": false
+  },
+  "external_hosting": {
+    "live_site_probe": "not_accessible_via_current_web_fetch",
+    "interpretation": "No outage or DNS failure is inferred from the failed fetch.",
+    "cpanel_session_available": false,
+    "ssh_sftp_sandbox_access_available": false,
+    "previously_reported_backup_size_mb": 140.38,
+    "backup_size_independently_revalidated_this_run": false,
+    "restore_proof": false
+  },
+  "release_readiness": {
+    "status": "NOT_READY",
+    "blockers": [
+      "repository_visibility_public",
+      "experimental_branch_protection_disabled",
+      "isolated_backup_restore_not_proven",
+      "live_staging_destination_not_verified",
+      "reviewer_identity_provider_not_configured",
+      "independent_security_and_legal_review_pending",
+      "owner_release_authorization_not_recorded"
+    ],
+    "api_enabled": false,
+    "public_ai_enabled": false,
+    "deployment_authorized": false
+  }
+}

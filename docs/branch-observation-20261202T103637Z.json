@@ -1,0 +1,164 @@
+{
+  "schema": "dadyar-branch-observation-v3",
+  "observed_at_utc": "2026-12-02T10:36:37Z",
+  "observation_scope": "immutable snapshot of GitHub branch, CI and review-artifact evidence; not a live hosting probe, restore proof, or deployment authorization",
+  "repository": {
+    "full_name": "drmehdisehat-cloud/radyar-mvp",
+    "visibility": "public",
+    "default_branch": "main",
+    "main_sha": "d3f02e3b0d4cd3f5d40aabc63bd5d3d93d792318",
+    "experimental_branch": "dadyar/ai-chat-private-20261101",
+    "head_sha": "31821c579f4ee13760388ad646dc975e2d312a72",
+    "branch_protected": false,
+    "ahead_by": 2064,
+    "behind_by": 0,
+    "posture_blockers": [
+      "repository_must_be_private",
+      "release_branch_protection_disabled"
+    ]
+  },
+  "head_commit": {
+    "sha": "31821c579f4ee13760388ad646dc975e2d312a72",
+    "message": "test(legal-sources): keep same-day Qavanin retrieval observations fail-closed",
+    "committed_at_utc": "2026-12-02T09:41:24Z",
+    "parent_sha": "9bddd1d4d2f6570719d0bc29a78466bfd84a72c7",
+    "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/commit/31821c579f4ee13760388ad646dc975e2d312a72"
+  },
+  "ci": {
+    "stage0_push": {
+      "run_id": 46853526050,
+      "conclusion": "success",
+      "head_sha": "31821c579f4ee13760388ad646dc975e2d312a72",
+      "required_job": "verify-existing-frontend",
+      "required_job_conclusion": "success",
+      "contract_tests": {
+        "passed": 1704,
+        "failed": 0,
+        "skipped": 0
+      },
+      "browser_mobile_tests": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/46853526050"
+    },
+    "public_preview_artifact": {
+      "run_id": 46853525933,
+      "conclusion": "success",
+      "head_sha": "31821c579f4ee13760388ad646dc975e2d312a72",
+      "artifact_id": 15589093833,
+      "artifact_name": "dadyar-public-preview-review-31821c579f4ee13760388ad646dc975e2d312a72",
+      "size_bytes": 19907,
+      "github_artifact_sha256": "0e83e301cf0906963fd4336d89082bb6a557a8eb38a35a48fb6ac33617944179",
+      "html_sha256": "17285f201de117922cf3e9e604060a59a820853c1a13865e54413d2d33684a8a",
+      "html_git_blob_sha1": "48e983009c18e2d3175e2ac30481430c1c0b518a",
+      "manifest_sha256": "fe354a591b3b11828e05bf08a1160a52ecb2ba9529629a47186ddf13b6ab656c",
+      "archive_entries_exact": [
+        "INTEGRITY.json",
+        "index.html"
+      ],
+      "roundtrip_job_conclusion": "success",
+      "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/46853525933"
+    },
+    "pull_request_runs": [
+      {
+        "run_id": 46853536635,
+        "conclusion": "success",
+        "head_sha": "31821c579f4ee13760388ad646dc975e2d312a72"
+      },
+      {
+        "run_id": 46853535370,
+        "conclusion": "success",
+        "head_sha": "31821c579f4ee13760388ad646dc975e2d312a72"
+      },
+      {
+        "run_id": 46853536244,
+        "conclusion": "success",
+        "head_sha": "31821c579f4ee13760388ad646dc975e2d312a72"
+      }
+    ],
+    "historical_baseline": {
+      "commit_sha": "4d4f7530c47f438a1d89e18afef246cec026391f",
+      "run_id": 42206234440,
+      "conclusion": "success",
+      "head_sha": "4d4f7530c47f438a1d89e18afef246cec026391f",
+      "contract_tests": {
+        "passed": 432,
+        "failed": 0,
+        "skipped": 0
+      },
+      "browser_tests": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "url": "https://github.com/drmehdisehat-cloud/radyar-mvp/actions/runs/42206234440"
+    }
+  },
+  "pull_requests": [
+    {
+      "number": 8,
+      "state": "open",
+      "draft": true,
+      "head_sha": "31821c579f4ee13760388ad646dc975e2d312a72",
+      "submitted_reviews": 0
+    },
+    {
+      "number": 16,
+      "state": "open",
+      "draft": true,
+      "head_sha": "31821c579f4ee13760388ad646dc975e2d312a72",
+      "submitted_reviews": 0
+    },
+    {
+      "number": 17,
+      "state": "open",
+      "draft": true,
+      "head_sha": "31821c579f4ee13760388ad646dc975e2d312a72",
+      "submitted_reviews": 0
+    }
+  ],
+  "artifact_manifest": {
+    "source_commit": "31821c579f4ee13760388ad646dc975e2d312a72",
+    "target_subpath": "/dadyar-preview/",
+    "topic_hint_count": 27,
+    "api_enabled": false,
+    "public_ai_enabled": false,
+    "reviewer_authentication": "not-configured",
+    "backup_restore_verified": false,
+    "destination_verified": false,
+    "deployment_authorized": false
+  },
+  "external_hosting": {
+    "live_site_probe": "not_accessible_via_current_web_fetch",
+    "interpretation": "The failed web fetch does not establish DNS failure or a site outage.",
+    "cpanel_session_available": false,
+    "ssh_sftp_sandbox_access_available": false,
+    "previously_reported_backup_size_mb": 140.38,
+    "backup_size_independently_revalidated_this_run": false,
+    "restore_proof": false
+  },
+  "release_readiness": {
+    "status": "NOT_READY",
+    "blockers": [
+      "repository_visibility_public",
+      "experimental_branch_protection_disabled",
+      "isolated_backup_restore_not_proven",
+      "live_staging_destination_not_verified",
+      "reviewer_identity_provider_not_configured",
+      "independent_security_and_legal_review_pending",
+      "owner_release_authorization_not_recorded"
+    ],
+    "api_enabled": false,
+    "public_ai_enabled": false,
+    "deployment_authorized": false
+  },
+  "owner_actions": [
+    "Provision an IranHost sandbox outside the production Document Root with a separate database and database user.",
+    "Restore the archive in that sandbox and provide the restore log, archive SHA-256, restored-marker SHA-256, read-only database probe result, and canonical realpaths.",
+    "Provide a restricted read-only HTTPS staging origin for exact destination-file hash verification.",
+    "If intended, make the repository private and enable strict required CI, independent review, admin enforcement, no force-push, and no branch deletion on the experimental release branch.",
+    "Provide owner-pinned reviewer identity-provider metadata and public-key fingerprints through a trusted channel; never place passwords, OTPs, tokens, or private keys in chat or Git."
+  ]
+}

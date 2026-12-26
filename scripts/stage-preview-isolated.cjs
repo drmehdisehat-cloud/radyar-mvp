@@ -41,8 +41,11 @@ function assertPrivateOwnedDirectory(stat, label, expectedUid = (typeof process.
   if (!stat || !Number.isInteger(stat.mode)) {
     fail(label + ' permissions could not be verified');
   }
-  if ((stat.mode & 0o022) !== 0) {
-    fail(label + ' must not be group- or world-writable');
+  if ((stat.mode & 0o7000) !== 0) {
+    fail(label + ' must not have setuid, setgid, or sticky bits');
+  }
+  if ((stat.mode & 0o777) !== 0o700) {
+    fail(label + ' must be owner-only with mode 0700');
   }
   if (!Number.isInteger(expectedUid) || !Number.isInteger(stat.uid)) {
     fail(label + ' ownership could not be verified');
@@ -97,8 +100,11 @@ function assertDirectoryIdentity(target, label, expectedIdentity, requirePrivate
     fail(label + ' changed during staging');
   }
   if (requirePrivate) {
-    if ((current.mode & 0o022n) !== 0n) {
-      fail(label + ' must not be group- or world-writable during staging');
+    if ((current.mode & 0o7000n) !== 0n) {
+      fail(label + ' must not have special permission bits during staging');
+    }
+    if ((current.mode & 0o777n) !== 0o700n) {
+      fail(label + ' must remain owner-only with mode 0700 during staging');
     }
     const expectedUid = typeof process.getuid === 'function' ? process.getuid() : null;
     if (!Number.isInteger(expectedUid) || current.uid !== BigInt(expectedUid)) {
@@ -264,15 +270,15 @@ function stagePreviewIsolated({ source, stagingRoot, productionDocumentRoot, exp
 if (require.main === module) {
   const [source, stagingRoot, productionDocumentRoot, expectedSourceBlobSha1] = process.argv.slice(2);
   if (![source, stagingRoot, productionDocumentRoot, expectedSourceBlobSha1].every(Boolean)) {
-    process.stderr.write('Usage: node scripts/stage-preview-isolated.cjs SOURCE/index.html ISOLATED_STAGING_ROOT PRODUCTION_DOCUMENT_ROOT EXPECTED_REVIEWED_GIT_BLOB_SHA1\\n');
+    process.stderr.write('Usage: node scripts/stage-preview-isolated.cjs SOURCE/index.html ISOLATED_STAGING_ROOT PRODUCTION_DOCUMENT_ROOT EXPECTED_REVIEWED_GIT_BLOB_SHA1\n');
     process.exitCode = 2;
   } else {
     try {
       process.stdout.write(JSON.stringify(stagePreviewIsolated({
         source, stagingRoot, productionDocumentRoot, expectedSourceBlobSha1
-      }), null, 2) + '\\n');
+      }), null, 2) + '\n');
     } catch (error) {
-      process.stderr.write('STAGING_REFUSED: ' + String(error.message || 'verification_failed') + '\\n');
+      process.stderr.write('STAGING_REFUSED: ' + String(error.message || 'verification_failed') + '\n');
       process.exitCode = 1;
     }
   }

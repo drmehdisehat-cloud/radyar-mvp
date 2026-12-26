@@ -1,0 +1,74 @@
+{
+  "schema": "dadyar-qavanin-1403-metadata-observation-v1",
+  "observedAt": "2026-11-29",
+  "documentId": "634882870797924421",
+  "instrumentTitleShown": "اصلاح میزان مبالغ مربوط به جرائم و تخلفات مندرج در قوانین مختلف",
+  "sourceClass": "primary-official-qavanin-metadata-rendered-observation",
+  "directUrls": {
+    "metadata": "https://qavanin.ir/Law/Attribute/?IDS=634882870797924421",
+    "text": "https://qavanin.ir/Law/TreeText/?IDS=634882870797924421",
+    "image": "https://qavanin.ir/Law/ImageText/?IDS=634882870797924421"
+  },
+  "metadataPage": {
+    "attempted": true,
+    "rendered": true,
+    "visibleLines": [
+      7,
+      9,
+      19,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "instrumentTypeShown": "مقرره",
+    "approvingAuthorityShown": "هیأت وزیران",
+    "approvalDateShown": "1403/03/30",
+    "notificationNumberShown": "56261/ت62298هـ",
+    "notifyingAuthorityShown": "معاون اول رئیس جمهور",
+    "officialGazetteNumberShown": "23097",
+    "officialGazettePublicationDateShown": "1403/04/23",
+    "promulgationDateShown": "1403/04/04",
+    "effectiveDateShown": "1403/05/08",
+    "latestStatusShown": "1403/08/27"
+  },
+  "textPage": {
+    "attempted": true,
+    "rendered": false,
+    "result": "timeout",
+    "priorSuccessfulObservation": {
+      "observedAt": "2026-11-26",
+      "file": "docs/check-law-qavanin-browser-recheck-20261126.json",
+      "visibleLineRange": [
+        787,
+        793
+      ],
+      "article7ThresholdTablePreviouslyRendered": true
+    }
+  },
+  "verification": {
+    "rawHttpResponseBytesCaptured": false,
+    "rawResponseSha256": null,
+    "officialGazetteIssueBytesRetrieved": false,
+    "officialGazetteImageBytesRetrieved": false,
+    "officialGazettePdfBytesRetrieved": false,
+    "primarySourceVerified": false,
+    "eventDateVersioningApproved": false,
+    "humanReviewStatus": "pending",
+    "legalAnswerUsePermitted": false
+  },
+  "decision": {
+    "registerStatus": "research-only",
+    "legalConclusionPermitted": false,
+    "reason": "The official metadata page rendered today, but the regulation text timed out in this retrieval. Prior text rendering is preserved as a separate dated observation. No raw bytes, reproducible hash, Gazette scan/PDF or independent human review is available."
+  }
+}
