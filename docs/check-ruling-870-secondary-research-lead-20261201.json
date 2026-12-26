@@ -1,0 +1,70 @@
+{
+  "schema": "dadyar-secondary-legal-research-lead-v1",
+  "observedAt": "2026-12-01",
+  "observationMethod": "web-rendered-secondary-pages",
+  "topicHints": [
+    "check",
+    "commercial-instruments",
+    "civil-procedure"
+  ],
+  "instrument": {
+    "id": "uniform-opinion-870-1404-07-22",
+    "type": "uniform-opinion",
+    "title": "رأی وحدت رویه شماره ۸۷۰ هیأت عمومی دیوان عالی کشور",
+    "decisionDate": "1404-07-22",
+    "reportedOfficialLetterNumber": "110/10021/9000",
+    "reportedOfficialLetterDate": "1404-08-10",
+    "reportedHolding": "دعوی الزام صادرکننده به ثبت چک در سامانه صیاد، در فرض مطرح‌شده در رأی، قابلیت استماع ندارد."
+  },
+  "secondaryResearchSources": [
+    {
+      "url": "https://hoghogh.ai/case-law/%D8%B1%D8%A7%DB%8C-%D9%88%D8%AD%D8%AF%D8%AA-%D8%B1%D9%88%DB%8C%D9%87-%D8%B4%D9%85%D8%A7%D8%B1%D9%87-%DB%B8%DB%B7%DB%B0-%DB%B1%DB%B4%DB%B0%DB%B4-%DB%B7-%DB%B2%DB%B2-%D9%87%DB%8C%D8%A6%D8%AA-%D8%B9%D9%85%D9%88%D9%85%DB%8C-%D8%AF%DB%8C%D9%88%D8%A7%D9%86-%D8%B9%D8%A7%D9%84%DB%8C-%DA%A9%D8%B4%D9%88%D8%B1-%D9%88%D8%AD%D8%AF%D8%AA-%D8%B1%D9%88%DB%8C%D9%87-%DB%B8%DB%B7%DB%B0",
+      "sourceClass": "secondary",
+      "observedFields": [
+        "title",
+        "number",
+        "decisionDate",
+        "reportedOfficialLetterNumber",
+        "reportedOfficialLetterDate",
+        "renderedOpinionText"
+      ],
+      "note": "صفحه ثانویه متن رأی و شماره/تاریخ نامه ارسالی به روزنامه رسمی را نمایش می‌دهد؛ خود صفحه روزنامه رسمی نیست."
+    },
+    {
+      "url": "https://hoshyarvakil.ir/ruling/870/",
+      "sourceClass": "secondary",
+      "observedFields": [
+        "title",
+        "number",
+        "decisionDate",
+        "shortHolding"
+      ],
+      "note": "صفحه ثانویه نیز متن خلاصه رأی را نمایش می‌دهد و صریحاً تطبیق با روزنامه رسمی را لازم می‌داند."
+    }
+  ],
+  "officialSource": {
+    "portalCandidates": [
+      "https://rrk.ir",
+      "https://qavanin.ir",
+      "https://divanali.ir"
+    ],
+    "officialDocumentUrl": null,
+    "officialGazetteIssue": null,
+    "officialPublicationDate": null,
+    "rawOfficialBytesRetrieved": false,
+    "rawOfficialSha256": null,
+    "status": "not-retrieved"
+  },
+  "review": {
+    "primarySourceVerified": false,
+    "eventDateVersioningApproved": false,
+    "humanReviewStatus": "pending",
+    "useInLegalAnswers": false
+  },
+  "limitations": [
+    "هر دو صفحه مشاهده‌شده منبع ثانویه‌اند؛ متن رسمی روزنامه رسمی یا نسخه رسمی قابل هش هنوز دریافت نشده است.",
+    "شماره و تاریخ انتشار روزنامه رسمی از این صفحات به‌تنهایی تأیید نمی‌شود؛ تاریخ نامه ارسالی به روزنامه رسمی با تاریخ انتشار آن یکسان فرض نشده است.",
+    "تاریخ لازم‌الاجراشدن و قواعد نسخه معتبر در تاریخ رویداد باید از منبع رسمی جداگانه بررسی شود.",
+    "این سرنخ نباید در پاسخ حقوقی یا شمارش پوشش منابع تأییدشده استفاده شود."
+  ]
+}
