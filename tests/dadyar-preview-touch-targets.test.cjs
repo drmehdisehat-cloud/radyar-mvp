@@ -27,5 +27,5 @@ test('free-text question exposes its cheque-only scope limitation to assistive t
   assert.ok(control, 'free-question textarea must exist');
   assert.match(control, /\baria-describedby="free-question-scope-note free-question-counter"/);
   assert.match(html, /id="free-question-scope-note"[^>]*role="note"/);
-  assert.match(html, /این پیش‌نمایش صرفاً بخش مربوط به چک فرضی را پوشش می‌دهد و سایر موضوعات را تحلیل نمی‌کند/);
+  assert.match(html, /این پیش‌نمایش صرفاً بخش مربوط به چک فرضی را پوشش می‌دهد و سایر موضوعات را تحلیل حقوقی نمی‌کند/);
 });
