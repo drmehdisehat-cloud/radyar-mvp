@@ -139,7 +139,7 @@ test('free question accepts a general legal topic while the cheque-only preview 
   assert.match(html, /<label for="free-question">پرسش آزاد درباره موضوع حقوقی موردنظر/);
   assert.match(html, /id="free-question-scope-note" role="note"/);
   assert.match(html, /طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
-  assert.match(html, /این پیش‌نمایش صرفاً بخش مربوط به چک فرضی را پوشش می‌دهد و سایر موضوعات را تحلیل نمی‌کند/);
+  assert.match(html, /این پیش‌نمایش صرفاً بخش مربوط به چک فرضی را پوشش می‌دهد و سایر موضوعات را تحلیل حقوقی نمی‌کند/);
   assert.match(html, /placeholder="در سناریوی چک تضمینی مرتبط با اجاره، چه مدارکی باید بررسی شود؟"/);
 });
 
