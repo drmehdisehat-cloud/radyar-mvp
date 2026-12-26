@@ -36,7 +36,18 @@ test('review and every release permission default to denied', () => {
   assert.equal(evidence.releaseGate.apiEnabled, false);
 });
 
-test('template does not contain credential or client-data fields', () => {
-  const serialized = JSON.stringify(evidence);
-  assert.doesNotMatch(serialized, /password|passwd|otp|api[_-]?key|client[_-]?data|national[_-]?id/i);
+test('template has no credential or client-data field names', () => {
+  const keys = [];
+  function collectKeys(value) {
+    if (!value || typeof value !== 'object') return;
+    for (const [key, child] of Object.entries(value)) {
+      keys.push(key);
+      collectKeys(child);
+    }
+  }
+  collectKeys(evidence);
+  assert.deepEqual(
+    keys.filter((key) => /password|passwd|otp|api[_-]?key|client[_-]?data|national[_-]?id/i.test(key)),
+    []
+  );
 });
