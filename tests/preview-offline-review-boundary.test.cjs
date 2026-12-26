@@ -37,7 +37,7 @@ test('free-form Persian question is bounded, accessible, and honest about previe
   assert.match(html, /<textarea id="free-question"[^>]*maxlength="300"/);
   assert.match(html, /aria-describedby="free-question-scope-note free-question-counter"/);
   assert.match(html, /<output id="free-question-counter" for="free-question">/);
-  assert.match(html, /این پیش‌نمایش صرفاً بخش مربوط به چک فرضی را پوشش می‌دهد و سایر موضوعات را تحلیل نمی‌کند/);
+  assert.match(html, /این پیش‌نمایش صرفاً بخش مربوط به چک فرضی را پوشش می‌دهد و سایر موضوعات را تحلیل حقوقی نمی‌کند/);
   assert.match(script, /free-question-counter/);
   assert.match(script, /۳۰۰/);
 });
