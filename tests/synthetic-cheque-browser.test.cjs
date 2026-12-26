@@ -277,3 +277,92 @@ test('synthetic follow-up checklist changes with interview facts without inventi
  assert.match(report,/روشن‌کردن وجود یا نبود ادعای پرداخت یا دفاع/);
  assert.doesNotMatch(report,/مهلت قانونی محاسبه شد/);
 });
+
+test('offline preview explicitly labels local review as unauthenticated and denies network egress',()=>{
+ const h=harness();
+ assert.match(html,/connect-src 'none'/);
+ assert.match(html,/هویت احراز نشده/);
+ assert.match(html,/اظهار محلی/);
+ assert.match(html,/هیچ داده‌ای به سرور ارسال نشد/);
+ assert.doesNotMatch(html,/fetch\s*\(|XMLHttpRequest|WebSocket|navigator\.sendBeacon/);
+ h.handlers['generate:click']();
+ assert.equal(h.get('download').disabled,true);
+ assert.match(h.get('export-status').textContent,/تأیید بازبینی انسانی/);
+});
+
+test('offline preview blocks external resource loading and all network-capable primitives',()=>{
+ assert.match(html,/default-src 'none'; connect-src 'none'/);
+ assert.doesNotMatch(html,/<(?:script|link|img|iframe|source|video|audio)\b[^>]*(?:src|href)\s*=\s*["']https?:/i);
+ assert.doesNotMatch(html,/@import\s+(?:url\()?\s*["']?https?:/i);
+ assert.doesNotMatch(html,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*(?:\(|\.)/);
+ assert.match(html,/form-action 'none'/);
+});
+
+
+test('deployed preview source binds export permission to a recorded local review and all checklist items',()=>{
+ const previewHtml=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ const start=previewHtml.indexOf('function updateExportPermission(){');
+ const end=previewHtml.indexOf('function invalidateHumanReview(',start);
+ assert.ok(start>=0 && end>start,'preview review permission function is present');
+ const gate=previewHtml.slice(start,end);
+ assert.match(gate,/reviewRecord\.decision==='approved'/);
+ assert.match(gate,/reviewRecord\.reportSnapshot===report/);
+ assert.match(gate,/reviewRecord\.checklist\.length===4/);
+ assert.match(gate,/reviewRecord\.checklist\.every\(item=>item\.checked===true\)/);
+ assert.match(gate,/!exportAck\.checked/);
+ assert.match(gate,/!approvedReview/);
+ assert.match(previewHtml,/recordReviewButton\.addEventListener\('click'/);
+ assert.match(previewHtml,/reviewRecord=\{reviewer:/);
+ assert.match(previewHtml,/reviewRecord=null;\s*exportAck\.checked=false/);
+ assert.match(previewHtml,/Consume the approval; a fresh review record is required for another export/);
+});
+
+
+test('downloaded review receipt cannot be mistaken for an authenticated human approval',()=>{
+ const previewHtml=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ const start=previewHtml.indexOf("document.getElementById('download').addEventListener('click'");
+ const end=previewHtml.indexOf("// Clear unsubmitted free text",start);
+ assert.ok(start>=0 && end>start,'download handler is present');
+ const handler=previewHtml.slice(start,end);
+ assert.match(handler,/ثبت بازبینی انسانی \(اظهار محلی؛ هویت احراز نشده\)/);
+ assert.match(handler,/این اظهار محلی است و تأیید حقوقی یا احراز هویت محسوب نمی‌شود/);
+ assert.match(handler,/مبنای ساعت دستگاه؛ نمایش UTC؛ قابل راستی‌آزمایی مستقل نیست/);
+ assert.match(handler,/هیچ داده‌ای به سرور ارسال نشد/);
+ assert.doesNotMatch(handler,/verified_by|authenticated_reviewer|identity_verified/);
+});
+
+test('deployed preview remains offline and exposes a bounded free-question field',()=>{
+ const deployed=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ assert.match(deployed,/connect-src 'none'/);
+ assert.doesNotMatch(deployed,/fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|<form\b/i);
+ assert.match(deployed,/<textarea[^>]*id="free-question"[^>]*maxlength="300"/);
+ assert.match(deployed,/طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
+});
+
+test('free-question privacy gate clears raw input before classification and skips sensitive identifiers',()=>{
+ const previewHtml=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ const script=previewHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1]||'';
+ assert.ok(script,'preview script exists');
+ const clearAt=script.indexOf("freeQuestionField.value='';");
+ const normalizeAt=script.indexOf('freeQuestion.normalize(');
+ const sensitiveAt=script.indexOf('const hasSensitiveIdentifier=');
+ const classifyAt=script.indexOf('classifyQuestion(freeQuestion)');
+ assert.ok(clearAt>=0 && normalizeAt>clearAt,'raw textarea is cleared before normalization');
+ assert.ok(sensitiveAt>normalizeAt && classifyAt>sensitiveAt,'sensitive-data detection precedes topic classification');
+ assert.match(script,/internalTopicMatches=hasSensitiveIdentifier\?\[\]:classifyQuestion\(freeQuestion\)/);
+ assert.match(script,/const topicScopeMessage=hasSensitiveIdentifier\?/);
+ const clearDigitsAt=script.indexOf("normalizedQuestionDigits='';");
+ const clearCompactAt=script.indexOf("compactIdentifierDigits='';");
+ assert.ok(clearDigitsAt>=0 && clearCompactAt>clearDigitsAt,'temporary normalized identifier buffers are cleared');
+ assert.match(previewHtml,/احتمال شناسه حساس/);
+});
+
+test('free-question topic routing remains local, multi-label and non-authoritative',()=>{
+ const previewHtml=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ const script=previewHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1]||'';
+ assert.match(script,/return topicHints\.flatMap\(domain =>/);
+ assert.match(script,/return matches\.length \? \[\{ id: domain\.id, matches \}\] : \[\]/);
+ assert.match(script,/questionOutsideChequeScope=Boolean\(freeQuestion\)/);
+ assert.match(previewHtml,/طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
+ assert.match(previewHtml,/هیچ پاسخ یا استناد حقوقی قطعی ارائه نمی‌شود/);
+});
