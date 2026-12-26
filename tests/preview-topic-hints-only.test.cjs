@@ -22,7 +22,7 @@ test('the 27-domain keyword catalogue remains advisory metadata, not legal routi
 });
 
 test('topic hints cannot silently expand the cheque-only preview into legal advice', () => {
-  assert.match(html, /این پیش‌نمایش صرفاً بخش مربوط به چک فرضی را پوشش می‌دهد و سایر موضوعات را تحلیل نمی‌کند/);
+  assert.match(html, /این پیش‌نمایش صرفاً بخش مربوط به چک فرضی را پوشش می‌دهد و سایر موضوعات را تحلیل حقوقی نمی‌کند/);
   assert.match(html, /هیچ منبع رسمیِ احراز‌شده/);
   assert.match(html, /پاسخ خودکار حقوقی: ارائه نمی‌شود/);
   assert.match(script, /Local keyword hints only/);
