@@ -17,7 +17,7 @@ test('preview clearly limits the 27 topic hints to local classification, not leg
   assert.equal(ids.length, 27, 'exactly 27 topic hints must be present');
   assert.equal(new Set(ids).size, 27, 'topic hint identifiers must be unique');
   assert.match(html, /طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
-  assert.match(html, /این پیش‌نمایش صرفاً بخش مربوط به چک فرضی را پوشش می‌دهد و سایر موضوعات را تحلیل نمی‌کند/);
+  assert.match(html, /این پیش‌نمایش صرفاً بخش مربوط به چک فرضی را پوشش می‌دهد و سایر موضوعات را تحلیل حقوقی نمی‌کند/);
 });
 
 test('preview must not imply verified legal sources or an authenticated reviewer', () => {
