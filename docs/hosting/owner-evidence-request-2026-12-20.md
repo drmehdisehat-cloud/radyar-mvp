@@ -171,3 +171,16 @@ public_api_enabled=false
 - Reviews و Review Threads برای PR17 در این نوبت هر دو خالی برگشتند. جست‌وجوی PRهای باز در endpoint جست‌وجوی issues نتیجه خالی داد؛ وضعیت فعلی PR از این جست‌وجو قابل اثبات نیست و نباید Draft/open را صرفاً از گزارش‌های قدیمی قطعی دانست.
 - جست‌وجوی عمومی وب برای SHA فعلی نتیجه‌ای نداد و بازکردن مستقیم GitHub و مسیر سایت از ابزار وب خطای دسترسی داد. این خطا اثبات پاسخ HTTP یا وضعیت انتشار نیست. هیچ استقرار میزبانی یا Restore انجام نشد؛ دسترسی تعاملی cPanel و Sandbox مستقل در دسترس نیست. اقدام مالک: ایجاد Document Root و دیتابیس مستقل، Restore بکاپ در Sandbox، بررسی سلامت Schema، نصب فقط payload عمومی، تطبیق SHA مقصد، آزمون HTTPS/Network Log و موبایل، سپس تأیید اپراتور دوم.
 - هیچ تغییر در `main`، DNS، فایل‌های اصلی یا دیتابیس تولید انجام نشد؛ API و گفت‌وگوی هوشمند عمومی خاموش می‌مانند. این یادداشت صرفاً ثبت شواهد است و مجوز انتشار نیست.
+
+
+## بسته بازبینی جاری، 2026-12-27
+- شاخه آزمایشی از Git ref مستقیم resolve شد: `dadyar/ai-chat-private-20261101` روی SHA دقیق `71f2eb5de797ef6885e16e25656600d9dd4ccc0c`.
+- Push Stage-0 Run `52012850413`: هر دو Job یعنی `verify-existing-frontend` و `audit-release-posture-after-ci` موفق‌اند. آزمون‌های قراردادی، Chromium/headless browser و auditهای انتشار موفق شدند؛ مرحله ساخت Artifact در این Workflow عمداً Skip است.
+- Push Public Preview Run `52012850408`: هر دو Job یعنی `build-public-preview` و `roundtrip-verify` موفق‌اند. ساخت payload، Manifest، سرو محلی مسیر دقیق زیرشاخه، ZIP verification، upload و دانلود مجدد با Artifact ID دقیق و تطبیق Manifest موفق شدند.
+- Artifact جاری: ID `17936629325`، نام `dadyar-public-preview-review-71f2eb5de797ef6885e16e25656600d9dd4ccc0c`، اندازه 19,950 bytes، SHA-256 آرشیو `a4c5924a69601b6c6c6c0b455384e888920d72f841f1bcf040454c43b7c83333`، ایجاد `2026-12-26T21:43:31Z`، انقضا `2027-01-02T21:43:30Z`.
+- Artifact فقط برای بازبینی است. پیش از استفاده، اپراتور باید ZIP را از Run دقیق بالا دریافت کند، digest آرشیو را کنترل کند، فقط فایل‌های عمومی مجاز را استخراج کند و فایل‌های مقصد را با Manifest همان بسته تطبیق دهد. پوشه `handoff/` و اسناد عملیاتی نباید در Document Root عمومی قرار گیرند.
+- PR-triggered Stage-0 Run `52012857783` نیز روی همان SHA completed/success است؛ مرحله artifact در رویداد PR عمداً skipped است و این Run منبع بسته تحویلی نیست.
+- این CI و Artifact هیچ Restore واقعی، سلامت دیتابیس بازیابی‌شده، مقصد هاست، HTTPS میزبانی‌شده، احراز هویت بازبین یا مجوز انتشار را اثبات نمی‌کنند. وضعیت‌های `restore_proven=false`, `destination_validated=false`, `reviewer_authentication=not_verified`, `deployment_authorized=false`, `public_api_enabled=false` پابرجا هستند.
+- مسیر واقعی `https://mehdisehat.ir/dadyar-preview/` در بررسی وب این نوبت قابل دسترسی نبود؛ بنابراین URL انتشار تأییدشده نیست.
+- اقدام بعدی اپراتور مجاز ایران‌هاست: ایجاد Sandbox و دیتابیس مستقل، Restore واقعی بکاپ، ثبت نتیجه Integrity/Schema بدون افشای داده رکوردی، نصب فقط payload عمومی در Document Root اختصاصی، تطبیق SHA-256 مقصد، آزمون HTTPS/هدرها/Network Log و موبایل، سپس بازبینی اپراتور دوم و ارجاع مجوز صریح مالک. رمز، OTP، cookie، DSN و API key نباید در Git یا گفتگو ثبت شوند.
+- هیچ تغییر در `main`، DNS، فایل‌های تولید یا دیتابیس اصلی انجام نشده؛ API و گفت‌وگوی هوشمند عمومی خاموش‌اند.
