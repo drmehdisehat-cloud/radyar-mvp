@@ -39,14 +39,14 @@ sha256sum /path/to/backup-copy
 - یک Document Root مستقل برای مسیر آزمایشی `/dadyar-preview/` تعیین کنید.
 - مسیر واقعی مقصد را با `realpath` ثبت کنید.
 - مقصد نباید symlink به پوشه تولید باشد.
-- فقط فایل عمومی `public/index.html` و فایل Manifest/Integrity عمومی متناظر منتقل شوند.
+- فقط فایل عمومی `public/index.html` و فایل Manifest عمومی با نام دقیق مندرج در آرشیو Artifact منتقل شوند.
 - پوشه `handoff/`، گزارش‌های داخلی، فایل بکاپ، فایل محیطی و هر credential نباید در Document Root قرار گیرند.
 
 ## ۵) اعتبارسنجی مقصد
-برای هر فایل منتقل‌شده:
+برای هر فایل منتقل‌شده (نام Manifest را از فهرست واقعی آرشیو بردارید؛ نام آن را حدس نزنید):
 ```sh
 sha256sum /path/to/dadyar-preview/index.html
-sha256sum /path/to/dadyar-preview/INTEGRITY.json
+sha256sum /path/to/dadyar-preview/<نام-واقعی-فایل-Manifest-در-Artifact>
 ```
 هش‌ها باید دقیقاً با Manifest همان Artifact تطبیق داشته باشند. نام، اندازه و هش فایل‌های مقصد را ثبت کنید. تطبیق‌نداشتن حتی یک فایل یعنی توقف انتشار.
 
