@@ -6,6 +6,7 @@ function harness(){
  const get=id=>elements[id]??=( {value:id==='role'?'وکیل':'',hidden:true,textContent:'',focus(){this.focused=true},contains(node){return node===this},addEventListener(name,fn){handlers[id+':'+name]=fn;}});
  const inputs=[{checked:true,dataset:{stance:'موافق'},value:'تصویر چک نمونه با شماره ساختگی',addEventListener(name,fn){handlers['evidence1:'+name]=fn;}},{checked:true,dataset:{stance:'مخالف'},value:'ادعای تسویه وجه در پرونده فرضی',addEventListener(name,fn){handlers['evidence2:'+name]=fn;}}];
  const reviewChecklistItems=['review-check-facts','review-check-conflicts','review-check-sources','review-check-privacy'].map(id=>({id,checked:false,addEventListener(name,fn){handlers[id+':'+name]=fn;},closest(){return {textContent:id};}}));
+ const evidenceListInputs=[{checked:true,dataset:{stance:'موافق'},value:'تصویر چک نمونه با شماره ساختگی',addEventListener(name,fn){handlers['evidence-list-1:'+name]=fn;}},{checked:false,dataset:{stance:'موافق'},value:'گواهی عدم پرداخت نمونه',addEventListener(name,fn){handlers['evidence-list-2:'+name]=fn;}},{checked:true,dataset:{stance:'مخالف'},value:'ادعای تسویه وجه در پرونده فرضی',addEventListener(name,fn){handlers['evidence-list-3:'+name]=fn;}},{checked:false,dataset:{stance:'نامعلوم'},value:'تاریخ سررسید در پرونده فرضی مشخص نیست',addEventListener(name,fn){handlers['evidence-list-4:'+name]=fn;}}];
  const selects=[
   {dataset:{question:'تاریخ صدور و سررسید چک چیست؟'},value:'unknown',selectedIndex:0,options:[{textContent:'نامعلوم'},{textContent:'در نمونه درج شده'},{textContent:'در نمونه درج نشده'}],addEventListener(name,fn){handlers['issue-date:'+name]=fn;}},
   {dataset:{question:'گواهی عدم پرداخت موجود است؟'},value:'unknown',selectedIndex:0,options:[{textContent:'نامعلوم'},{textContent:'در نمونه موجود است'},{textContent:'در نمونه موجود نیست'}],addEventListener(name,fn){handlers['certificate:'+name]=fn;}},
@@ -16,6 +17,8 @@ function harness(){
   querySelectorAll(selector){
    if(selector==='#interview select') return selects;
    if(selector==='#review-checklist input[type="checkbox"]') return reviewChecklistItems;
+   if(selector==='#evidence-list input[type="checkbox"]') return evidenceListInputs;
+   if(selector==='#evidence-list input[type="checkbox"]:checked') return evidenceListInputs.filter(input=>input.checked);
    if(selector==='fieldset input[type=checkbox]') return inputs;
    if(selector==='fieldset input[type=checkbox]:checked') return inputs.filter(input=>input.checked);
    throw new Error('Unsupported test selector: '+selector);
