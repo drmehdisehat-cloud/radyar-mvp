@@ -50,8 +50,11 @@ test('changing role updates simulation without official authority',()=>{
  assert.match(h.get('report').textContent,/بدون صدور رأی/);
  assert.match(h.get('report').textContent,/متخصص انسانی/);
 });
-test('page has no network requests or free-text intake',()=>{
- assert.doesNotMatch(html,/<textarea\b|<input[^>]+type=["']?text|fetch\s*\(|XMLHttpRequest|WebSocket|<form\b/i);
+test('page accepts only bounded free-question intake and makes no network requests',()=>{
+ assert.match(html,/<textarea[^>]+id="free-question"[^>]+maxlength="300"/);
+ assert.match(html,/<input[^>]+id="reviewer-name"[^>]+readonly/);
+ assert.doesNotMatch(html,/<form\b|fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|navigator\.sendBeacon/i);
+ assert.match(html,/connect-src 'none'/);
  assert.match(html,/prefers-reduced-motion/);
  assert.match(html,/aria-live="polite"/);
 });
