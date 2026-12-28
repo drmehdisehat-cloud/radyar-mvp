@@ -31,3 +31,18 @@
 قالب `iranhost-restore-evidence-template.json` در وضعیت فعلی مقادیر تهی/false دارد؛ بنابراین Restore و اعتبارسنجی مقصد اثبات نشده‌اند. گزارش Complete بودن بکاپ یا اندازه ۱۴۰٫۳۸ مگابایت جایگزین این شواهد نیست.
 
 هیچ رمز، OTP، API key، داده واقعی موکل یا نسخه‌ای از بکاپ در مخزن قرار نگیرد. هیچ تغییری در main، DNS یا دیتابیس تولید مجاز نیست.
+
+
+## بازبینی مجدد 2026-12-28T17:08+03:30
+
+این بخش بر اساس پاسخ مستقیم GitHub REST در همین نوبت افزوده شد:
+
+- HEAD شاخه dadyar/ai-chat-private-20261101 برابر 46b6780ce30bd1d9b7645e4948e4cb29044de38b است؛ والد مستقیم آن 7203f89f8207866b92013cf68af43db788ee157d است. دو Commit بعد از 57e8d61d به ترتیب 7203f89f و 46b6780c هستند.
+- اجرای Push Preview شماره 52287217998 روی HEAD جاری success است؛ Jobهای build-public-preview و roundtrip-verify هر دو success هستند.
+- اجرای Push Stage-0 شماره 52287218223 روی همان SHA success است؛ verify-existing-frontend موفق و audit-release-posture-after-ci موفق گزارش شده است.
+- سه اجرای pull_request با شناسه‌های 52287224323، 52287224787 و 52287226879 روی همان SHA نیز conclusion=success دارند؛ در دو مورد audit-release-posture-after-ci به‌صورت skipped ثبت شده است. skipped را موفقیت کنترل انتشار محسوب نکنید.
+- پاسخ Branch API همچنان protected=false و protection.enabled=false نشان می‌دهد. خواندن endpoint جزئیات protection با اتصال فعلی 403 برگرداند؛ بنابراین جزئیات Ruleset قابل مشاهده نیست، اما پرچم Branch API برای نبود حفاظت صریح است.
+- فهرست PRهای باز شامل 71 تا 68 و موارد قدیمی‌تر است. PR71 همچنان Draft و روی head=efe1655c54d9a95b5d4930d0cd9ab66a99635421 است؛ آن را آزمون HEAD جاری تلقی نکنید.
+- اصلاح تاریخی 4d4f7530c47f438a1d89e18afef246cec026391f و اجرای 42206234440 دوباره خوانده شدند؛ اجرای تاریخی conclusion=success و head_sha همان 4d4f753 است.
+
+این بازبینی صرفاً مستندات است؛ هیچ وضعیت Restore، هاست یا مجوز انتشار را تغییر نمی‌دهد. تا زمان ثبت شواهد Sandbox و مقصد، انتشار همچنان مسدود است.
