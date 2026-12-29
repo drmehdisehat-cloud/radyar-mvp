@@ -37,3 +37,10 @@ test('preview artifact remains a non-deploying, read-only handoff', () => {
   assert.match(builder, /api_enabled: false/);
   assert.match(builder, /deployment_authorized: false/);
 });
+
+test('public repository may publish only the public preview payload artifact', () => {
+  assert.doesNotMatch(workflow, /github\.event\.repository\.private == true/);
+  assert.match(workflow, /path:[\s\S]*dadyar-preview-handoff\/public\/index\.html[\s\S]*dadyar-preview-handoff\/public\/INTEGRITY\.json/);
+  assert.doesNotMatch(workflow, /dadyar-preview-handoff\/handoff/);
+  assert.match(workflow, /permissions:\n  contents: read/);
+});
