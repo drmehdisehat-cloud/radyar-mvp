@@ -28,7 +28,7 @@ function harness(){
  const script=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
  assert.ok(script,'browser code present');
  vm.runInNewContext(script,{document,URL:{createObjectURL:()=>'',revokeObjectURL(){}},Blob:class{},setTimeout(){}},{timeout:1000});
- return {handlers,elements,inputs,selects,get};
+ return {handlers,elements,inputs,selects,reviewChecklistItems,get};
 }
 function answerAll(h){
  for(const select of h.selects){select.value='yes';select.selectedIndex=1;}
@@ -39,8 +39,14 @@ function answerAll(h){
 function acknowledgeExport(h){
  assert.equal(h.get('download').disabled,true);
  assert.equal(h.get('export-ack').checked,false);
- h.get('export-ack').checked=true;
- h.handlers['export-ack:change']();
+ h.reviewChecklistItems.forEach(item=>{item.checked=true;h.handlers[item.id+':change']();});
+ h.get('review-decision').value='approved';h.handlers['review-decision:change']();
+ h.get('review-note').value='بازبینی داده ساختگی و بدون اطلاعات واقعی';
+ h.handlers['review-note:input']();
+ h.get('export-ack').checked=true;h.handlers['export-ack:change']();
+ h.handlers['record-review:click']();
+ assert.match(h.get('review-status').textContent,/هویت بازبین در این نسخه آفلاین احراز نمی‌شود/);
+ assert.equal(h.get('download').disabled,false);
 }
 test('offline cheque interview generates opposing-evidence review draft',()=>{
  const h=harness();h.handlers['generate:click']();
@@ -132,14 +138,14 @@ test('blocked export explains conflict and clears notice when inputs change',()=
  h.selects[1].value='no';h.selects[1].selectedIndex=2;
  h.handlers['generate:click']();
  assert.equal(h.get('download').disabled,true);
- assert.match(h.get('export-status').textContent,/دریافت گزارش به علت تناقض اطلاعات غیرفعال است/);
+ assert.match(h.get('export-status').textContent,/دریافت گزارش غیرفعال است: هیچ مدرک فرضی انتخاب نشده است/);
  h.handlers['certificate:change']();
  assert.equal(h.get('export-status').textContent,'');
  answerAll(h);
  h.handlers['generate:click']();
  acknowledgeExport(h);
  assert.equal(h.get('download').disabled,false);
- assert.match(h.get('export-status').textContent,/تأیید بازبینی انسانی را علامت بزنید/);
+ assert.match(h.get('export-status').textContent,/پاسخ‌گویی به 3 پرسش نامعلوم/);
 });
 
 
@@ -181,7 +187,7 @@ test('evidence-free synthetic cheque report remains visible for review but canno
  assert.equal(h.get('result').hidden,false);
  assert.equal(h.get('download').disabled,true);
  assert.match(h.get('report').textContent,/هیچ مدرک فرضی انتخاب نشده است/);
- assert.match(h.get('export-status').textContent,/دریافت گزارش به علت تناقض اطلاعات غیرفعال است/);
+ assert.match(h.get('export-status').textContent,/دریافت گزارش غیرفعال است: هیچ مدرک فرضی انتخاب نشده است/);
  h.inputs[0].checked=true;
  answerAll(h);
  h.handlers['evidence1:change']();
@@ -263,7 +269,7 @@ test('unanswered synthetic interview remains viewable but cannot be downloaded',
  h.handlers['generate:click']();
  acknowledgeExport(h);
  assert.equal(h.get('download').disabled,false);
- assert.match(h.get('export-status').textContent,/تأیید بازبینی انسانی را علامت بزنید/);
+ assert.match(h.get('export-status').textContent,/پاسخ‌گویی به 3 پرسش نامعلوم/);
 });
 
 
@@ -282,7 +288,7 @@ test('synthetic follow-up checklist changes with interview facts without inventi
  h.handlers['generate:click']();
  report=h.get('report').textContent;
  assert.match(report,/تطبیق تاریخ‌های اعلام‌شده با تصویر و اصل چک/);
- assert.match(report,/روشن‌کردن وجود یا نبود ادعای پرداخت یا دفاع/);
+ assert.match(report,/روشن‌کردن وجود یا نبود ادعای پرداخت یا دفاع در مصاحبه فرضی/);
  assert.doesNotMatch(report,/مهلت قانونی محاسبه شد/);
 });
 
