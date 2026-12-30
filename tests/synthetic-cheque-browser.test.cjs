@@ -50,6 +50,7 @@ function acknowledgeExport(h){
  assert.equal(h.get('export-ack').checked,false);
  // The browser fixture defaults text inputs to empty; mirror the readonly synthetic reviewer label in the HTML.
  h.get('reviewer-name').value='بازبین آزمون';
+ h.get('reviewer-name').value='بازبین آزمون';
  h.get('review-note').value='بازبینی داده ساختگی و بدون اطلاعات واقعی';
  h.handlers['review-note:input']();
  h.reviewChecklistItems.forEach(item=>{item.checked=true;h.handlers[item.id+':change']();});
