@@ -46,7 +46,7 @@ test('public repository must not track private configuration, keys, or backups',
   assert.deepEqual(flagged, [], 'tracked sensitive filenames must be removed before review');
 });
 
-test('legacy full handoff artifact in stage-0 CI remains private-repository gated', () => {
+test('public-only stage-0 artifact is branch-scoped and excludes operator handoff', () => {
   const workflow = fs.readFileSync(pathModule.join(root, '.github/workflows/ci.yml'), 'utf8');
   const marker = '- name: Create public-only preview payload artifact';
   const start = workflow.indexOf(marker);
