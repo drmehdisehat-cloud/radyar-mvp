@@ -53,8 +53,8 @@ test('public-only stage-0 artifact is branch-scoped and excludes operator handof
   assert.notEqual(start, -1, 'legacy full CI artifact step must remain explicit');
   const end = workflow.indexOf('\n      - name:', start + marker.length);
   const step = workflow.slice(start, end === -1 ? workflow.length : end);
-  assert.match(step, /if:\s*>-[\s\S]*github\.event\.repository\.private\s*==\s*true/,
-    'the CI artifact path must require a private repository event');
+  assert.match(step, /if:\s*>-[\s\S]*github\.event_name == 'push'[\s\S]*refs\/heads\/dadyar\/ai-chat-private-20261101[\s\S]*github\.event_name == 'pull_request'[\s\S]*github\.event\.pull_request\.head\.ref == 'dadyar\/ai-chat-private-20261101'/,
+    'public review artifact must be scoped to the exact experimental branch');
   assert.match(step, /path:\s*\|\s*\n\s*\$\{\{\s*runner\.temp\s*\}\}\/dadyar-preview-handoff\/public\/index\.html\s*\n\s*\$\{\{\s*runner\.temp\s*\}\}\/dadyar-preview-handoff\/public\/INTEGRITY\.json/m,
     'only the two public review files may be uploaded');
   assert.doesNotMatch(step, /\/handoff\//,
