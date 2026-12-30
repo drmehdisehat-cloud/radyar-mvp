@@ -32,9 +32,11 @@ function harness(){
 }
 function answerAll(h){
  for(const select of h.selects){select.value='yes';select.selectedIndex=1;}
- if(!h.inputs.some(input=>input.checked && input.value==='گواهی عدم پرداخت نمونه')){
-  h.selects[1].value='no';h.selects[1].selectedIndex=2;
- }
+ // Reconcile the interview answer with the selected synthetic certificate.
+ // A selected certificate cannot coexist with an answer that says it is absent.
+ const certificateSelected=h.inputs.some(input=>input.checked && input.value==='گواهی عدم پرداخت نمونه');
+ h.selects[1].value=certificateSelected?'yes':'no';
+ h.selects[1].selectedIndex=certificateSelected?1:2;
 }
 function acknowledgeExport(h){
  assert.equal(h.get('download').disabled,true);
