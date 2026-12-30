@@ -9,7 +9,7 @@ const workflow = fs.readFileSync(
   'utf8'
 );
 
-test('public preview artifact upload remains gated on a private repository', () => {
+test('public preview artifact upload is limited to the exact experimental branch and public allowlist', () => {
   const marker = '- name: Create public-only preview payload artifact';
   const start = workflow.indexOf(marker);
   assert.notEqual(start, -1, 'public-only preview artifact step missing');
