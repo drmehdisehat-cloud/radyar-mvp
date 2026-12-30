@@ -37,6 +37,13 @@ function answerAll(h){
  const certificateSelected=h.inputs.some(input=>input.checked && input.value==='گواهی عدم پرداخت نمونه');
  h.selects[1].value=certificateSelected?'yes':'no';
  h.selects[1].selectedIndex=certificateSelected?1:2;
+ // Mirror real user interaction: the browser updates the interview model only
+ // when each select emits its change event. Assigning .value alone is inert.
+ ['issue-date','certificate','defense'].forEach(id=>{
+  const handler=h.handlers[id+':change'];
+  if(typeof handler!=='function') throw new Error('Missing synthetic change handler: '+id);
+  handler();
+ });
 }
 function acknowledgeExport(h){
  assert.equal(h.get('download').disabled,true);
