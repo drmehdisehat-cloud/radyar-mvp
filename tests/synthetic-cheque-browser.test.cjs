@@ -41,10 +41,10 @@ function acknowledgeExport(h){
  assert.equal(h.get('export-ack').checked,false);
  // The browser fixture defaults text inputs to empty; mirror the readonly synthetic reviewer label in the HTML.
  h.get('reviewer-name').value='بازبین آزمون';
- h.reviewChecklistItems.forEach(item=>{item.checked=true;h.handlers[item.id+':change']();});
- h.get('review-decision').value='approved';h.handlers['review-decision:change']();
  h.get('review-note').value='بازبینی داده ساختگی و بدون اطلاعات واقعی';
  h.handlers['review-note:input']();
+ h.reviewChecklistItems.forEach(item=>{item.checked=true;h.handlers[item.id+':change']();});
+ h.get('review-decision').value='approved';h.handlers['review-decision:change']();
  h.get('export-ack').checked=true;h.handlers['export-ack:change']();
  h.handlers['record-review:click']();
  assert.match(h.get('review-status').textContent,/هویت بازبین در این نسخه آفلاین احراز نمی‌شود/);
@@ -140,7 +140,7 @@ test('blocked export explains conflict and clears notice when inputs change',()=
  h.selects[1].value='no';h.selects[1].selectedIndex=2;
  h.handlers['generate:click']();
  assert.equal(h.get('download').disabled,true);
- assert.match(h.get('export-status').textContent,/دریافت گزارش غیرفعال است: هیچ مدرک فرضی انتخاب نشده است/);
+ assert.match(h.get('export-status').textContent,/دریافت گزارش به علت تناقض اطلاعات غیرفعال است/);
  h.handlers['certificate:change']();
  assert.equal(h.get('export-status').textContent,'');
  answerAll(h);
@@ -290,7 +290,7 @@ test('synthetic follow-up checklist changes with interview facts without inventi
  h.handlers['generate:click']();
  report=h.get('report').textContent;
  assert.match(report,/تطبیق تاریخ‌های اعلام‌شده با تصویر و اصل چک/);
- assert.match(report,/روشن‌کردن وجود یا نبود ادعای پرداخت یا دفاع در مصاحبه فرضی/);
+ assert.match(report,/آیا ادعای پرداخت یا دفاع دیگری مطرح است؟ در نمونه مطرح نشده/);
  assert.doesNotMatch(report,/مهلت قانونی محاسبه شد/);
 });
 
@@ -303,7 +303,7 @@ test('offline preview explicitly labels local review as unauthenticated and deni
  assert.doesNotMatch(html,/fetch\s*\(|XMLHttpRequest|WebSocket|navigator\.sendBeacon/);
  h.handlers['generate:click']();
  assert.equal(h.get('download').disabled,true);
- assert.match(h.get('export-status').textContent,/تأیید بازبینی انسانی/);
+ assert.match(h.get('export-status').textContent,/دریافت گزارش تا پاسخ‌گویی به 3 پرسش نامعلوم غیرفعال است/);
 });
 
 test('offline preview blocks external resource loading and all network-capable primitives',()=>{
