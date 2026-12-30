@@ -18,8 +18,8 @@ test('public preview artifact upload is limited to the exact experimental branch
 
   assert.match(
     block,
-    /if:\s*>-[\s\S]*github\.event\.repository\.private\s*==\s*true/,
-    'artifact upload must remain disabled while the repository is public'
+    /if:\s*>-[\s\S]*github\.event_name == 'push'[\s\S]*refs\/heads\/dadyar\/ai-chat-private-20261101[\s\S]*github\.event_name == 'pull_request'[\s\S]*github\.event\.pull_request\.head\.ref == 'dadyar\/ai-chat-private-20261101'/,
+    'public review artifact must run only for the exact experimental branch'
   );
 
   const artifactPaths = [...block.matchAll(/^\s+\$\{\{ runner\.temp \}\}\/dadyar-preview-handoff\/public\/(.+)$/gm)]
