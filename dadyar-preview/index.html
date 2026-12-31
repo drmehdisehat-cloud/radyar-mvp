@@ -607,7 +607,8 @@ function safeReviewText(value,max){
 function updateExportPermission(){
  const approvedReview=Boolean(reviewRecord && reviewRecord.decision==='approved' && reviewRecord.reportSnapshot===report && Array.isArray(reviewRecord.checklist) && reviewRecord.checklist.length===4 && reviewRecord.checklist.every(item=>item.checked===true));
  downloadButton.disabled=!exportEligible || !exportAck.checked || !approvedReview;
- recordReviewButton.disabled=!exportEligible || !report || safeReviewText(reviewerName.value,80).length<2 || safeReviewText(reviewNote.value,300).length<12 || !['approved','rejected'].includes(reviewDecision.value) || !reviewerDetailsAreSafe() || !reviewChecklistComplete() || !exportAck.checked || Boolean(reviewRecord);
+ // Review is allowed for any generated draft so a human can document a rejection or flag gaps; export remains independently gated by exportEligible in downloadButton.disabled.
+ recordReviewButton.disabled=!report || safeReviewText(reviewerName.value,80).length<2 || safeReviewText(reviewNote.value,300).length<12 || !['approved','rejected'].includes(reviewDecision.value) || !reviewerDetailsAreSafe() || !reviewChecklistComplete() || !exportAck.checked || Boolean(reviewRecord);
 }
 function invalidateHumanReview(message='اطلاعات بازبینی تغییر کرد؛ نتیجه قبلی باطل شد. پس از بررسی دوباره ثبت کنید.'){
  reviewRecord=null;exportAck.checked=false;reviewStatus.textContent=message;updateExportPermission();
