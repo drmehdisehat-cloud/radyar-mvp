@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const html=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
 function harness(){
  const handlers={};const elements={};
- const get=id=>elements[id]??=( {value:id==='role'?'وکیل':'',hidden:true,textContent:'',focus(){this.focused=true},contains(node){return node===this},addEventListener(name,fn){handlers[id+':'+name]=fn;}});
+ const get=id=>elements[id]??=( {value:id==='role'?'وکیل':id==='reviewer-name'?'بازبین آزمون':'',hidden:true,textContent:'',focus(){this.focused=true},contains(node){return node===this},addEventListener(name,fn){handlers[id+':'+name]=fn;}});
  const reviewChecklistItems=['review-check-facts','review-check-conflicts','review-check-sources','review-check-privacy'].map(id=>({id,checked:false,addEventListener(name,fn){handlers[id+':'+name]=fn;},closest(){return {textContent:id};}}));
  const evidenceListInputs=[{checked:true,dataset:{stance:'موافق'},value:'تصویر چک نمونه با شماره ساختگی',addEventListener(name,fn){handlers['evidence1:'+name]=fn;}},{checked:false,dataset:{stance:'موافق'},value:'گواهی عدم پرداخت نمونه',addEventListener(name,fn){handlers['evidence2:'+name]=fn;}},{checked:true,dataset:{stance:'مخالف'},value:'ادعای تسویه وجه در پرونده فرضی',addEventListener(name,fn){handlers['evidence3:'+name]=fn;}},{checked:false,dataset:{stance:'نامعلوم'},value:'تاریخ سررسید در پرونده فرضی مشخص نیست',addEventListener(name,fn){handlers['evidence4:'+name]=fn;}}];
  const inputs=evidenceListInputs;
@@ -48,8 +48,6 @@ function answerAll(h){
 function acknowledgeExport(h){
  assert.equal(h.get('download').disabled,true);
  assert.equal(h.get('export-ack').checked,false);
- // The browser fixture defaults text inputs to empty; mirror the readonly synthetic reviewer label in the HTML.
- h.get('reviewer-name').value='بازبین آزمون';
  h.get('review-note').value='بازبینی داده ساختگی و بدون اطلاعات واقعی';
  h.handlers['review-note:input']();
  h.reviewChecklistItems.forEach(item=>{item.checked=true;h.handlers[item.id+':change']();});
