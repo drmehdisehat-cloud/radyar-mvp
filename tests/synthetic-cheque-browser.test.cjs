@@ -55,6 +55,7 @@ function acknowledgeExport(h){
  h.reviewChecklistItems.forEach(item=>{item.checked=true;h.handlers[item.id+':change']();});
  h.get('review-decision').value='approved';h.handlers['review-decision:change']();
  h.get('export-ack').checked=true;h.handlers['export-ack:change']();
+ assert.equal(h.get('record-review').disabled,false,JSON.stringify({reviewer:h.get('reviewer-name').value,note:h.get('review-note').value,decision:h.get('review-decision').value,ack:h.get('export-ack').checked,checklist:h.reviewChecklistItems.map(item=>({id:item.id,checked:item.checked})),downloadDisabled:h.get('download').disabled,reviewStatus:h.get('review-status').textContent}));
  h.handlers['record-review:click']();
  assert.match(h.get('review-status').textContent,/هویت بازبین در این نسخه آفلاین احراز نمی‌شود/);
  assert.equal(h.get('download').disabled,false);
