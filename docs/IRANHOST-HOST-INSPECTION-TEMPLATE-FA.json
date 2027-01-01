@@ -1,0 +1,34 @@
+{
+  "evidence": "iranhost-host-inspection-v1",
+  "provider": "iranhost",
+  "account_domain": "mehdisehat.ir",
+  "host_ticket_reference": "",
+  "panel_type": "other",
+  "panel_name": "",
+  "panel_confirmed_for_account": false,
+  "backup_format": "",
+  "backup_archive": {
+    "backup_id": "",
+    "created_at_utc": "",
+    "downloaded_at_utc": "",
+    "file_name": "",
+    "size_bytes": 0,
+    "sha256": ""
+  },
+  "restore_tool": "",
+  "restore_tool_version": "",
+  "restore_mode": "",
+  "inspection_completed_at": "",
+  "sandbox": {
+    "sandbox_id": "",
+    "separate_account": false,
+    "production_document_root_realpath": "",
+    "sandbox_document_root_realpath": "",
+    "separate_database": false,
+    "separate_database_user": false,
+    "access_restricted_before_content": false,
+    "tls_valid": false,
+    "outbound_integrations_disabled": false,
+    "rollback_available": false
+  }
+}

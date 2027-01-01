@@ -1,0 +1,89 @@
+{
+  "schema": "dadyar-qavanin-rendered-observation-v1",
+  "observedAt": "2026-11-29",
+  "documentId": "11400475274213876131",
+  "instrumentTitleShown": "قانون صدور چک",
+  "sourceClass": "primary-official-qavanin-rendered-text-and-metadata-observation",
+  "directUrls": {
+    "text": "https://qavanin.ir/Law/TreeText/?IDS=11400475274213876131",
+    "metadata": "https://qavanin.ir/Law/Attribute/?IDS=11400475274213876131"
+  },
+  "textPage": {
+    "attempted": true,
+    "rendered": true,
+    "visibleLines": [
+      7,
+      9,
+      42,
+      43,
+      45,
+      83,
+      84,
+      85,
+      86
+    ],
+    "titleShown": "قانون صدور چك با اصلاحات و الحاقات بعدی",
+    "originalAdoptionDateShown": "1355/04/16",
+    "amendmentLabelsShown": [
+      "الحاقی 11/08/1372",
+      "اصلاحی 02/06/1382",
+      "اصلاحی 13/08/1397",
+      "اصلاحی 29/01/1400",
+      "اصلاحی 30/03/1403"
+    ],
+    "article7AmendmentMarker": "اصلاحي 30ˏ03ˏ1403",
+    "article7BandsInRials": [
+      "less-than 780000000",
+      "780000000 through 3900000000",
+      "greater-than 3900000000"
+    ],
+    "temporalView": "consolidated text; no event-date-specific version selected or verified"
+  },
+  "metadataPage": {
+    "attempted": true,
+    "rendered": true,
+    "visibleLines": [
+      7,
+      9,
+      19,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "instrumentTypeShown": "قانون",
+    "approvingAuthorityShown": "مجلس شوراي ملي-مجلس سنا",
+    "notificationNumberShown": "33206",
+    "notifyingAuthorityShown": "نخست وزير",
+    "officialGazetteNumberShown": "9210",
+    "lastStatusShown": "اصلاحي 1403/03/30",
+    "originalAdoptionDateShown": "1355/04/16",
+    "promulgationDateShown": "1355/05/09",
+    "originalEffectiveDateShown": "1355/06/04",
+    "officialGazettePublicationDateShown": "1355/05/19",
+    "publicationDateFieldShown": "blank"
+  },
+  "verification": {
+    "rawHttpResponseBytesCaptured": false,
+    "rawResponseSha256": null,
+    "officialGazetteIssueBytesRetrieved": false,
+    "primarySourceVerified": false,
+    "eventDateVersioningApproved": false,
+    "humanReviewStatus": "pending",
+    "legalAnswerUsePermitted": false
+  },
+  "decision": {
+    "registerStatus": "research-only",
+    "legalConclusionPermitted": false,
+    "reason": "Both official portal pages rendered, but raw response bytes, reproducible hashes, the original Gazette issue bytes, amendment-specific effective-date proof and independent human review remain unavailable."
+  }
+}

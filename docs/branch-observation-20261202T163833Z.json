@@ -1,0 +1,122 @@
+{
+  "schema": "dadyar-branch-observation-v1",
+  "observedAt": "2026-12-02T16:38:33Z",
+  "repository": "drmehdisehat-cloud/radyar-mvp",
+  "branch": "dadyar/ai-chat-private-20261101",
+  "head": {
+    "sha": "fc4c0f43bdc9190dbb5860f62dbfaa21a2507832",
+    "message": "test(staging): enforce safe IranHost sandbox handoff",
+    "committedAt": "2026-12-02T15:39:00Z",
+    "parent": "e3fe2cadd60043cc609a5b096305e313cecaf96a"
+  },
+  "comparison": {
+    "base": "main",
+    "baseSha": "d3f02e3b0d4cd3f5d40aabc63bd5d3d93d792318",
+    "aheadBy": 2081,
+    "behindBy": 0
+  },
+  "repositoryPosture": {
+    "visibility": "public"
+  },
+  "historicalAnchor": {
+    "commit": "4d4f7530c47f438a1d89e18afef246cec026391f",
+    "workflowRun": 42206234440,
+    "event": "push",
+    "conclusion": "success",
+    "headSha": "4d4f7530c47f438a1d89e18afef246cec026391f"
+  },
+  "ci": {
+    "push": {
+      "runId": 46917179184,
+      "event": "push",
+      "conclusion": "success",
+      "headSha": "fc4c0f43bdc9190dbb5860f62dbfaa21a2507832",
+      "contractTests": {
+        "total": 1730,
+        "passed": 1730,
+        "failed": 0,
+        "skipped": 0
+      },
+      "browserTests": {
+        "total": 21,
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "jobs": {
+        "verifyExistingFrontend": "success",
+        "auditReleasePostureAfterCi": "success"
+      },
+      "releaseAudit": {
+        "status": "NOT_READY",
+        "sourceCoverage": "0/6",
+        "humanReviewCoverage": "0/6",
+        "uncheckedGates": 10
+      }
+    },
+    "publicPreviewArtifact": {
+      "runId": 46917179573,
+      "event": "push",
+      "conclusion": "success",
+      "headSha": "fc4c0f43bdc9190dbb5860f62dbfaa21a2507832",
+      "artifactId": 15624579391,
+      "artifactName": "dadyar-public-preview-review-fc4c0f43bdc9190dbb5860f62dbfaa21a2507832",
+      "sizeBytes": 19910,
+      "uploadedSha256": "e84b6846d0860c308648f935ffb4d1f034bc51f1665a395ae62f3371c9f3a1e5",
+      "downloadedSha256": "e84b6846d0860c308648f935ffb4d1f034bc51f1665a395ae62f3371c9f3a1e5",
+      "htmlSha256": "17285f201de117922cf3e9e604060a59a820853c1a13865e54413d2d33684a8a",
+      "manifestSha256": "911ddb14e8da8eb4504a0dd0c2adeea43216bf990a9e52a764c7662c2cdc3ffd",
+      "roundtripJobId": 143589365532,
+      "roundtripConclusion": "success",
+      "files": [
+        "index.html",
+        "INTEGRITY.json"
+      ],
+      "purpose": "review-only",
+      "deploymentPerformed": false
+    },
+    "pullRequestEvent": {
+      "runId": 46917200303,
+      "event": "pull_request",
+      "conclusion": "success",
+      "headSha": "fc4c0f43bdc9190dbb5860f62dbfaa21a2507832",
+      "artifactUploadStep": "skipped"
+    }
+  },
+  "pullRequests": [
+    {
+      "number": 8,
+      "state": "open",
+      "draft": true,
+      "reviews": 0
+    },
+    {
+      "number": 16,
+      "state": "open",
+      "draft": true,
+      "reviews": 0
+    },
+    {
+      "number": 17,
+      "state": "open",
+      "draft": true,
+      "reviews": 0
+    }
+  ],
+  "releaseGates": {
+    "backupRestoreVerified": false,
+    "destinationVerified": false,
+    "authenticatedReviewerVerified": false,
+    "liveHttpsPreviewVerified": false,
+    "deploymentAuthorized": false,
+    "publicApiEnabled": false,
+    "publicAiChatEnabled": false
+  },
+  "evidenceBoundary": {
+    "pushCiAndArtifactWorkflowAreSeparate": true,
+    "pullRequestCiDoesNotUploadArtifact": true,
+    "artifactRoundtripProvesArtifactIntegrityOnly": true,
+    "artifactDoesNotProveHostingRestoreOrLiveDeployment": true,
+    "localPreviewReviewIsNotAuthenticatedIdentity": true
+  }
+}
