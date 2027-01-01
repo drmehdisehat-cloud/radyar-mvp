@@ -154,7 +154,7 @@ test('blocked export explains conflict and clears notice when inputs change',()=
  h.handlers['generate:click']();
  acknowledgeExport(h);
  assert.equal(h.get('download').disabled,false);
- assert.match(h.get('export-status').textContent,/پاسخ‌گویی به 3 پرسش نامعلوم/);
+ assert.match(h.get('review-status').textContent,/بازبینی انسانی با اظهار بازبین ثبت شد/);
 });
 
 
@@ -278,7 +278,7 @@ test('unanswered synthetic interview remains viewable but cannot be downloaded',
  h.handlers['generate:click']();
  acknowledgeExport(h);
  assert.equal(h.get('download').disabled,false);
- assert.match(h.get('export-status').textContent,/پاسخ‌گویی به 3 پرسش نامعلوم/);
+ assert.match(h.get('review-status').textContent,/بازبینی انسانی با اظهار بازبین ثبت شد/);
 });
 
 
