@@ -25,3 +25,8 @@ The cPanel session and a separately provisioned staging target are not available
 ## Verification evidence to attach later
 
 Host inspection date: **not yet verified**. Backup restore test: **not yet verified**. Staging URL: **none**. Security sign-off: **none**. Legal sign-off: **none**. Owner deployment approval: **none**.
+
+
+## Post-copy HTTPS verification
+
+After an isolated staging copy has passed the local destination verifier, serve it only from a separately restricted HTTPS hostname and run the read-only check in [STAGING-HTTP-VERIFICATION-FA.md](STAGING-HTTP-VERIFICATION-FA.md). The verifier rejects the production domain, redirects, cookies, content-hash mismatches and any preview that violates the offline CSP/network contract. Its success is not a restore proof or deployment authorization.
