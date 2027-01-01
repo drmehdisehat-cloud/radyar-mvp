@@ -389,3 +389,13 @@ test('free-question topic routing remains local, multi-label and non-authoritati
  assert.match(previewHtml,/طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
  assert.match(previewHtml,/هیچ پاسخ یا استناد حقوقی قطعی ارائه نمی‌شود/);
 });
+
+test('unverified 1405 delay indices are absent from the public HTML payload and calculator fails closed',()=>{
+ const previewHtml=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ const section=previewHtml.match(/<section id="delay-damages-calculator"([^>]*)>/);
+ assert.ok(section,'calculator disclosure section remains visible');
+ assert.match(section[1],/data-indexes='\{\}'/);
+ assert.doesNotMatch(section[1],/2654\.9|2880\.4|3092\.3|3205\.1|3333\.9|3452\.1|3611\.1/);
+ assert.match(previewHtml,/مقادیر شاخص ۱۴۰۵ از بسته عمومی حذف شده‌اند/);
+ assert.match(previewHtml,/هیچ شاخص یا خروجی عددی در این نسخه قابل استفاده نیست/);
+});
