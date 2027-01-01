@@ -852,7 +852,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
       select.append(option);
     }
     const item = document.createElement('li');
-    item.textContent = name + ' ۱۴۰۵: ' + formatIndex(indices[String(month)]);
+    item.textContent = name + ' ۱۴۰۵: ' + (sourceReleaseAllowed() ? formatIndex(indices[String(month)]) : 'مقدار پنهان؛ منبع رسمی و بررسی حقوقی تأیید نشده');
     list.append(item);
   });
   due.value = '1';
