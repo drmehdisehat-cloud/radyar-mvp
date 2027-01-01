@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mehdisehat.ir/schemas/dadyar-legal-source-record.schema.json",
+  "title": "Dadyar legal source record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id", "instrument_type", "title_fa", "issuer", "official_url",
+    "publication_reference", "published_at", "effective_from", "effective_until",
+    "event_date_basis", "document_sha256", "version_note", "review_status",
+    "reviewed_by_role", "reviewed_at", "review_note"
+  ],
+  "properties": {
+    "source_id": { "type": "string", "minLength": 1 },
+    "instrument_type": {
+      "enum": ["statute", "regulation", "official_circular", "judicial_precedent", "official_judgment"]
+    },
+    "title_fa": { "type": "string", "minLength": 1 },
+    "issuer": { "type": "string", "minLength": 1 },
+    "official_url": { "type": "string", "format": "uri" },
+    "publication_reference": { "type": ["string", "null"] },
+    "published_at": { "type": ["string", "null"], "format": "date" },
+    "effective_from": { "type": ["string", "null"], "format": "date" },
+    "effective_until": { "type": ["string", "null"], "format": "date" },
+    "event_date_basis": { "type": "string", "minLength": 1 },
+    "document_sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "version_note": { "type": "string" },
+    "review_status": { "enum": ["unreviewed", "needs_correction", "verified"] },
+    "reviewed_by_role": { "type": ["string", "null"] },
+    "reviewed_at": { "type": ["string", "null"], "format": "date-time" },
+    "review_note": { "type": ["string", "null"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "review_status": { "const": "verified" } }, "required": ["review_status"] },
+      "then": {
+        "properties": {
+          "reviewed_by_role": { "type": "string", "minLength": 1 },
+          "reviewed_at": { "type": "string", "format": "date-time" },
+          "review_note": { "type": "string", "minLength": 1 },
+          "effective_from": { "type": "string", "format": "date" }
+        }
+      }
+    }
+  ]
+}

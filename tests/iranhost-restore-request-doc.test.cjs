@@ -39,3 +39,52 @@ test('owner handoff does not request credentials or private keys in chat', () =>
   assert.doesNotMatch(content, /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/);
   assert.doesNotMatch(content, /\b(?:sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,})\b/);
 });
+
+test('IranHost handoff documents every live preview header and keeps the public folder single-file', () => {
+  const checklist = fs.readFileSync(
+    path.resolve(__dirname, '../docs/preview-isolated-restore-operator-checklist.md'),
+    'utf8'
+  );
+  for (const required of [
+    'must contain exactly one file, `index.html`',
+    'do not add an `.htaccess` file',
+    'hosting/vhost level',
+    '`Content-Type: text/html; charset=utf-8`',
+    '`Cache-Control: no-store`',
+    '`Strict-Transport-Security: max-age=31536000`',
+    '`X-Content-Type-Options: nosniff`',
+    '`Content-Security-Policy`',
+    "`frame-ancestors 'none'`",
+    '`X-Frame-Options: DENY`',
+    '`Cross-Origin-Resource-Policy: same-origin`',
+    '`Permissions-Policy: camera=(), microphone=(), geolocation=()`',
+    '`X-Robots-Tag: noindex, nofollow`',
+    '`Referrer-Policy: no-referrer`',
+    '`Content-Disposition` must be absent or exactly `inline`',
+    'Do not set cookies'
+  ]) {
+    assert.ok(checklist.includes(required), 'missing host handoff requirement: ' + required);
+  }
+});
+
+test('owner handoff confirms the actual IranHost control panel and backup format before choosing restore tooling', () => {
+  assert.match(content, /صفحه ورود \[cp\.iranhost\.com\]/);
+  assert.match(content, /SolidCP 1\.5\.1/);
+  assert.match(content, /نوع کنترل‌پنل حساب `mehdisehat\.ir` .*اثبات نمی‌کند/);
+  assert.match(content, /کنترل‌پنل متصل به همین سرویس دقیقاً cPanel است یا SolidCP/);
+  assert.match(content, /فایل بکاپ ۱۴۰٫۳۸ مگابایتی دقیقاً چه قالب و نوعی دارد/);
+  assert.match(content, /تا دریافت پاسخ کتبی، دستورهای مخصوص cPanel را روی پنل دیگری اجرا نکنید/);
+});
+
+
+test('staging copy command in owner handoff uses exactly one shell continuation on each wrapped line', () => {
+  const block = content.match(/```sh\n(node scripts\/stage-preview-isolated\.cjs[\s\S]*?)\n```/);
+  assert.ok(block, 'isolated staging copy command block missing');
+  const lines = block[1].split(/\r?\n/);
+  assert.equal(lines.length, 5, 'staging copy command must contain one command and four arguments');
+  for (const line of lines.slice(0, 4)) {
+    const trailingBackslashes = line.match(/\\+$/)?.[0] || '';
+    assert.equal(trailingBackslashes.length, 1, 'each wrapped shell line must end with exactly one backslash');
+  }
+  assert.equal(lines[4].match(/\\+$/)?.[0] || '', '', 'final argument must not continue the command');
+});

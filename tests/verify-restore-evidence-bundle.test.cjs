@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { assertEvidenceFilePermissions, verifyRestoreEvidenceBundle } = require('../scripts/verify-restore-evidence-bundle.cjs');
+const { assertEvidenceFilePermissions, assertEvidenceOutsideCheckout, assertManifestOutsideCheckout, verifyRestoreEvidenceBundle } = require('../scripts/verify-restore-evidence-bundle.cjs');
 
 const SCRIPT = path.join(__dirname, '../scripts/verify-restore-evidence-bundle.cjs');
 const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -41,7 +41,7 @@ function makeFixture(t) {
   };
   const restoreRoot = path.join(directory, 'isolated-restore');
   const productionRoot = path.join(directory, 'production', 'public_html');
-  fs.mkdirSync(restoreRoot, { recursive: true });
+  fs.mkdirSync(restoreRoot, { mode: 0o700 });
   fs.mkdirSync(productionRoot, { recursive: true });
   const paths = {
     archive: path.join(directory, 'archive.evidence'),
@@ -110,6 +110,14 @@ test('all four external evidence files match the manifest without claiming resto
   assert.equal(result.deployment_authorized, false);
 });
 
+test('rejects a group/world-readable restore root because it can expose restored client files', t => {
+  const fixture = makeFixture(t);
+  fs.chmodSync(fixture.restoreRoot, 0o755);
+  assert.throws(() => verify(fixture), /restore_target_must_be_owner_only/);
+  assert.equal(fixture.manifest.restore_target_realpath, fixture.restoreRoot);
+});
+
+
 for (const [label, field] of [
   ['archive', 'archive_sha256'],
   ['restored marker', 'restored_marker_sha256'],
@@ -169,6 +177,19 @@ test('rejects a symlinked isolated restore directory', t => {
 });
 
 
+test('resolves a symlinked checkout root before classifying evidence paths', t => {
+  const fixture = makeFixture(t);
+  const checkoutRoot = fs.realpathSync(path.resolve(__dirname, '..'));
+  const checkoutAlias = path.join(fixture.directory, 'checkout-alias');
+  fs.symlinkSync(checkoutRoot, checkoutAlias, 'dir');
+
+  assert.throws(
+    () => assertEvidenceOutsideCheckout(__filename, checkoutAlias, 'archive'),
+    /archive_path_inside_git_checkout/
+  );
+  assert.equal(assertEvidenceOutsideCheckout(fixture.paths.archive, checkoutAlias, 'archive'), true);
+});
+
 test('rejects evidence files inside the Git checkout', t => {
   const fixture = makeFixture(t);
   assert.throws(() => verify(fixture, { archivePath: __filename }), /archive_path_inside_git_checkout/);
@@ -190,6 +211,45 @@ test('rejects evidence files below a group/world-writable parent directory', t =
   fs.chmodSync(evidenceRoot, 0o777);
   assert.throws(() => verify(fixture, { archivePath: unsafeArchive }),
     /archive_parent_must_not_be_group_or_world_writable/);
+});
+
+test('CLI rejects a restore manifest inside the Git checkout before parsing it', t => {
+  const fixture = makeFixture(t);
+  const checkoutRoot = fs.realpathSync(path.resolve(__dirname, '..'));
+  const manifestDirectory = fs.mkdtempSync(path.join(checkoutRoot, '.dadyar-manifest-inside-checkout-'));
+  t.after(() => fs.rmSync(manifestDirectory, { recursive: true, force: true }));
+  const manifestPath = path.join(manifestDirectory, 'manifest.json');
+  fs.writeFileSync(manifestPath, JSON.stringify(fixture.manifest), { mode: 0o600 });
+
+  assert.throws(
+    () => assertManifestOutsideCheckout(manifestPath, checkoutRoot),
+    /manifest_inside_git_checkout/
+  );
+
+  const result = spawnSync(process.execPath, [
+    SCRIPT,
+    '--manifest', manifestPath,
+    '--archive', fixture.paths.archive,
+    '--restored-marker', fixture.paths.restored_marker,
+    '--restore-log', fixture.paths.restore_log,
+    '--database-probe', fixture.paths.database_probe
+  ], { encoding: 'utf8', timeout: 5000 });
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /manifest_inside_git_checkout/);
+  assert.equal(JSON.parse(result.stdout).deployment_authorized, false);
+});
+
+test('rejects an external symlink alias whose real manifest target is inside the Git checkout', t => {
+  const fixture = makeFixture(t);
+  const checkoutRoot = fs.realpathSync(path.resolve(__dirname, '..'));
+  const internalManifestTarget = path.join(checkoutRoot, 'README.md');
+  const externalAlias = path.join(fixture.directory, 'manifest-alias.json');
+  fs.symlinkSync(internalManifestTarget, externalAlias);
+
+  assert.throws(
+    () => assertManifestOutsideCheckout(externalAlias, checkoutRoot),
+    /manifest_inside_git_checkout/
+  );
 });
 
 test('CLI verifies synthetic external evidence and emits non-authorizing status', t => {

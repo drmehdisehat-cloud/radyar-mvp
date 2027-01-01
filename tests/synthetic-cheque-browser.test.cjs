@@ -1,10 +1,12 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'../experimental/synthetic-cheque-browser.html'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
 function harness(){
  const handlers={};const elements={};
- const get=id=>elements[id]??=( {value:id==='role'?'وکیل':'',hidden:true,textContent:'',focus(){this.focused=true},contains(node){return node===this},addEventListener(name,fn){handlers[id+':'+name]=fn;}});
- const inputs=[{checked:true,dataset:{stance:'موافق'},value:'تصویر چک نمونه با شماره ساختگی',addEventListener(name,fn){handlers['evidence1:'+name]=fn;}},{checked:true,dataset:{stance:'مخالف'},value:'ادعای تسویه وجه در پرونده فرضی',addEventListener(name,fn){handlers['evidence2:'+name]=fn;}}];
+ const get=id=>elements[id]??=( {value:id==='role'?'وکیل':id==='reviewer-name'?'بازبین آزمون':'',hidden:true,textContent:'',focus(){this.focused=true},contains(node){return node===this},addEventListener(name,fn){const key=id+':'+name,previous=handlers[key];handlers[key]=previous?(...args)=>{previous(...args);fn(...args);}:fn;}});
+ const reviewChecklistItems=['review-check-facts','review-check-conflicts','review-check-sources','review-check-privacy'].map(id=>({id,checked:false,addEventListener(name,fn){handlers[id+':'+name]=fn;},closest(){return {textContent:id};}}));
+ const evidenceListInputs=[{checked:true,dataset:{stance:'موافق'},value:'تصویر چک نمونه با شماره ساختگی',addEventListener(name,fn){handlers['evidence1:'+name]=fn;}},{checked:false,dataset:{stance:'موافق'},value:'گواهی عدم پرداخت نمونه',addEventListener(name,fn){handlers['evidence2:'+name]=fn;}},{checked:true,dataset:{stance:'مخالف'},value:'ادعای تسویه وجه در پرونده فرضی',addEventListener(name,fn){handlers['evidence3:'+name]=fn;}},{checked:false,dataset:{stance:'نامعلوم'},value:'تاریخ سررسید در پرونده فرضی مشخص نیست',addEventListener(name,fn){handlers['evidence4:'+name]=fn;}}];
+ const inputs=evidenceListInputs;
  const selects=[
   {dataset:{question:'تاریخ صدور و سررسید چک چیست؟'},value:'unknown',selectedIndex:0,options:[{textContent:'نامعلوم'},{textContent:'در نمونه درج شده'},{textContent:'در نمونه درج نشده'}],addEventListener(name,fn){handlers['issue-date:'+name]=fn;}},
   {dataset:{question:'گواهی عدم پرداخت موجود است؟'},value:'unknown',selectedIndex:0,options:[{textContent:'نامعلوم'},{textContent:'در نمونه موجود است'},{textContent:'در نمونه موجود نیست'}],addEventListener(name,fn){handlers['certificate:'+name]=fn;}},
@@ -14,6 +16,9 @@ function harness(){
   getElementById:get,
   querySelectorAll(selector){
    if(selector==='#interview select') return selects;
+   if(selector==='#review-checklist input[type="checkbox"]') return reviewChecklistItems;
+   if(selector==='#evidence-list input[type="checkbox"]') return evidenceListInputs;
+   if(selector==='#evidence-list input[type="checkbox"]:checked') return evidenceListInputs.filter(input=>input.checked);
    if(selector==='fieldset input[type=checkbox]') return inputs;
    if(selector==='fieldset input[type=checkbox]:checked') return inputs.filter(input=>input.checked);
    throw new Error('Unsupported test selector: '+selector);
@@ -23,19 +28,34 @@ function harness(){
  const script=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
  assert.ok(script,'browser code present');
  vm.runInNewContext(script,{document,URL:{createObjectURL:()=>'',revokeObjectURL(){}},Blob:class{},setTimeout(){}},{timeout:1000});
- return {handlers,elements,inputs,selects,get};
+ return {handlers,elements,inputs,selects,reviewChecklistItems,get};
 }
 function answerAll(h){
  for(const select of h.selects){select.value='yes';select.selectedIndex=1;}
- if(!h.inputs.some(input=>input.checked && input.value==='گواهی عدم پرداخت نمونه')){
-  h.selects[1].value='no';h.selects[1].selectedIndex=2;
- }
+ // Reconcile the interview answer with the selected synthetic certificate.
+ // A selected certificate cannot coexist with an answer that says it is absent.
+ const certificateSelected=h.inputs.some(input=>input.checked && input.value==='گواهی عدم پرداخت نمونه');
+ h.selects[1].value=certificateSelected?'yes':'no';
+ h.selects[1].selectedIndex=certificateSelected?1:2;
+ // Mirror real user interaction: the browser updates the interview model only
+ // when each select emits its change event. Assigning .value alone is inert.
+ ['issue-date','certificate','defense'].forEach(id=>{
+  const handler=h.handlers[id+':change'];
+  if(typeof handler!=='function') throw new Error('Missing synthetic change handler: '+id);
+  handler();
+ });
 }
 function acknowledgeExport(h){
  assert.equal(h.get('download').disabled,true);
  assert.equal(h.get('export-ack').checked,false);
- h.get('export-ack').checked=true;
- h.handlers['export-ack:change']();
+ h.get('review-note').value='بازبینی داده ساختگی و بدون اطلاعات واقعی';
+ h.handlers['review-note:input']();
+ h.reviewChecklistItems.forEach(item=>{item.checked=true;h.handlers[item.id+':change']();});
+ h.get('review-decision').value='approved';h.handlers['review-decision:change']();
+ h.get('export-ack').checked=true;h.handlers['export-ack:change']();
+ h.handlers['record-review:click']();
+ assert.match(h.get('review-status').textContent,/هویت بازبین در این نسخه آفلاین احراز نمی‌شود/);
+ assert.equal(h.get('download').disabled,false);
 }
 test('offline cheque interview generates opposing-evidence review draft',()=>{
  const h=harness();h.handlers['generate:click']();
@@ -50,8 +70,11 @@ test('changing role updates simulation without official authority',()=>{
  assert.match(h.get('report').textContent,/بدون صدور رأی/);
  assert.match(h.get('report').textContent,/متخصص انسانی/);
 });
-test('page has no network requests or free-text intake',()=>{
- assert.doesNotMatch(html,/<textarea\b|<input[^>]+type=["']?text|fetch\s*\(|XMLHttpRequest|WebSocket|<form\b/i);
+test('page accepts only bounded free-question intake and makes no network requests',()=>{
+ assert.match(html,/<textarea[^>]+id="free-question"[^>]+maxlength="300"/);
+ assert.match(html,/<input[^>]+id="reviewer-name"[^>]+readonly/);
+ assert.doesNotMatch(html,/<form\b|fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|navigator\.sendBeacon/i);
+ assert.match(html,/connect-src 'none'/);
  assert.match(html,/prefers-reduced-motion/);
  assert.match(html,/aria-live="polite"/);
 });
@@ -131,7 +154,7 @@ test('blocked export explains conflict and clears notice when inputs change',()=
  h.handlers['generate:click']();
  acknowledgeExport(h);
  assert.equal(h.get('download').disabled,false);
- assert.match(h.get('export-status').textContent,/تأیید بازبینی انسانی را علامت بزنید/);
+ assert.match(h.get('review-status').textContent,/بازبینی انسانی با اظهار بازبین ثبت شد/);
 });
 
 
@@ -173,7 +196,7 @@ test('evidence-free synthetic cheque report remains visible for review but canno
  assert.equal(h.get('result').hidden,false);
  assert.equal(h.get('download').disabled,true);
  assert.match(h.get('report').textContent,/هیچ مدرک فرضی انتخاب نشده است/);
- assert.match(h.get('export-status').textContent,/دریافت گزارش به علت تناقض اطلاعات غیرفعال است/);
+ assert.match(h.get('export-status').textContent,/دریافت گزارش غیرفعال است: هیچ مدرک فرضی انتخاب نشده است/);
  h.inputs[0].checked=true;
  answerAll(h);
  h.handlers['evidence1:change']();
@@ -255,7 +278,7 @@ test('unanswered synthetic interview remains viewable but cannot be downloaded',
  h.handlers['generate:click']();
  acknowledgeExport(h);
  assert.equal(h.get('download').disabled,false);
- assert.match(h.get('export-status').textContent,/تأیید بازبینی انسانی را علامت بزنید/);
+ assert.match(h.get('review-status').textContent,/بازبینی انسانی با اظهار بازبین ثبت شد/);
 });
 
 
@@ -274,6 +297,105 @@ test('synthetic follow-up checklist changes with interview facts without inventi
  h.handlers['generate:click']();
  report=h.get('report').textContent;
  assert.match(report,/تطبیق تاریخ‌های اعلام‌شده با تصویر و اصل چک/);
- assert.match(report,/روشن‌کردن وجود یا نبود ادعای پرداخت یا دفاع/);
+ assert.match(report,/آیا ادعای پرداخت یا دفاع دیگری مطرح است؟ در نمونه مطرح نشده/);
  assert.doesNotMatch(report,/مهلت قانونی محاسبه شد/);
+});
+
+test('offline preview explicitly labels local review as unauthenticated and denies network egress',()=>{
+ const h=harness();
+ assert.match(html,/connect-src 'none'/);
+ assert.match(html,/هویت احراز نشده/);
+ assert.match(html,/اظهار محلی/);
+ assert.match(html,/هیچ داده‌ای به سرور ارسال نشد/);
+ assert.doesNotMatch(html,/fetch\s*\(|XMLHttpRequest|WebSocket|navigator\.sendBeacon/);
+ h.handlers['generate:click']();
+ assert.equal(h.get('download').disabled,true);
+ assert.match(h.get('export-status').textContent,/دریافت گزارش تا پاسخ‌گویی به 3 پرسش نامعلوم غیرفعال است/);
+});
+
+test('offline preview blocks external resource loading and all network-capable primitives',()=>{
+ assert.match(html,/default-src 'none'; connect-src 'none'/);
+ assert.doesNotMatch(html,/<(?:script|link|img|iframe|source|video|audio)\b[^>]*(?:src|href)\s*=\s*["']https?:/i);
+ assert.doesNotMatch(html,/@import\s+(?:url\()?\s*["']?https?:/i);
+ assert.doesNotMatch(html,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*(?:\(|\.)/);
+ assert.match(html,/form-action 'none'/);
+});
+
+
+test('deployed preview source binds export permission to a recorded local review and all checklist items',()=>{
+ const previewHtml=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ const start=previewHtml.indexOf('function updateExportPermission(){');
+ const end=previewHtml.indexOf('function invalidateHumanReview(',start);
+ assert.ok(start>=0 && end>start,'preview review permission function is present');
+ const gate=previewHtml.slice(start,end);
+ assert.match(gate,/reviewRecord\.decision==='approved'/);
+ assert.match(gate,/reviewRecord\.reportSnapshot===report/);
+ assert.match(gate,/reviewRecord\.checklist\.length===4/);
+ assert.match(gate,/reviewRecord\.checklist\.every\(item=>item\.checked===true\)/);
+ assert.match(gate,/!exportAck\.checked/);
+ assert.match(gate,/!approvedReview/);
+ assert.match(previewHtml,/recordReviewButton\.addEventListener\('click'/);
+ assert.match(previewHtml,/reviewRecord=\{reviewer:/);
+ assert.match(previewHtml,/reviewRecord=null;\s*exportAck\.checked=false/);
+ assert.match(previewHtml,/Consume the approval; a fresh review record is required for another export/);
+});
+
+
+test('downloaded review receipt cannot be mistaken for an authenticated human approval',()=>{
+ const previewHtml=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ const start=previewHtml.indexOf("document.getElementById('download').addEventListener('click'");
+ const end=previewHtml.indexOf("// Clear unsubmitted free text",start);
+ assert.ok(start>=0 && end>start,'download handler is present');
+ const handler=previewHtml.slice(start,end);
+ assert.match(handler,/ثبت بازبینی انسانی \(اظهار محلی؛ هویت احراز نشده\)/);
+ assert.match(handler,/این اظهار محلی است و تأیید حقوقی یا احراز هویت محسوب نمی‌شود/);
+ assert.match(handler,/مبنای ساعت دستگاه؛ نمایش UTC؛ قابل راستی‌آزمایی مستقل نیست/);
+ assert.match(handler,/هیچ داده‌ای به سرور ارسال نشد/);
+ assert.doesNotMatch(handler,/verified_by|authenticated_reviewer|identity_verified/);
+});
+
+test('deployed preview remains offline and exposes a bounded free-question field',()=>{
+ const deployed=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ assert.match(deployed,/connect-src 'none'/);
+ assert.doesNotMatch(deployed,/fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|<form\b/i);
+ assert.match(deployed,/<textarea[^>]*id="free-question"[^>]*maxlength="300"/);
+ assert.match(deployed,/طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
+});
+
+test('free-question privacy gate clears raw input before classification and skips sensitive identifiers',()=>{
+ const previewHtml=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ const script=previewHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1]||'';
+ assert.ok(script,'preview script exists');
+ const clearAt=script.indexOf("freeQuestionField.value='';");
+ const normalizeAt=script.indexOf('freeQuestion.normalize(');
+ const sensitiveAt=script.indexOf('const hasSensitiveIdentifier=');
+ const classifyAt=script.indexOf('classifyQuestion(freeQuestion)');
+ assert.ok(clearAt>=0 && normalizeAt>clearAt,'raw textarea is cleared before normalization');
+ assert.ok(sensitiveAt>normalizeAt && classifyAt>sensitiveAt,'sensitive-data detection precedes topic classification');
+ assert.match(script,/internalTopicMatches=hasSensitiveIdentifier\?\[\]:classifyQuestion\(freeQuestion\)/);
+ assert.match(script,/const topicScopeMessage=hasSensitiveIdentifier\?/);
+ const clearDigitsAt=script.indexOf("normalizedQuestionDigits='';");
+ const clearCompactAt=script.indexOf("compactIdentifierDigits='';");
+ assert.ok(clearDigitsAt>=0 && clearCompactAt>clearDigitsAt,'temporary normalized identifier buffers are cleared');
+ assert.match(previewHtml,/احتمال شناسه حساس/);
+});
+
+test('free-question topic routing remains local, multi-label and non-authoritative',()=>{
+ const previewHtml=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ const script=previewHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1]||'';
+ assert.match(script,/return topicHints\.flatMap\(domain =>/);
+ assert.match(script,/return matches\.length \? \[\{ id: domain\.id, matches \}\] : \[\]/);
+ assert.match(script,/questionOutsideChequeScope=Boolean\(freeQuestion\)/);
+ assert.match(previewHtml,/طبقه‌بندی موضوعی فقط به‌صورت محلی و چندموضوعی انجام می‌شود/);
+ assert.match(previewHtml,/هیچ پاسخ یا استناد حقوقی قطعی ارائه نمی‌شود/);
+});
+
+test('unverified 1405 delay indices are absent from the public HTML payload and calculator fails closed',()=>{
+ const previewHtml=fs.readFileSync(path.join(__dirname,'../dadyar-preview/index.html'),'utf8');
+ const section=previewHtml.match(/<section id="delay-damages-calculator"([^>]*)>/);
+ assert.ok(section,'calculator disclosure section remains visible');
+ assert.match(section[1],/data-indexes='\{\}'/);
+ assert.doesNotMatch(section[1],/2654\.9|2880\.4|3092\.3|3205\.1|3333\.9|3452\.1|3611\.1/);
+ assert.match(previewHtml,/مقادیر شاخص ۱۴۰۵ از بسته عمومی حذف شده‌اند/);
+ assert.match(previewHtml,/هیچ شاخص یا خروجی عددی در این نسخه قابل استفاده نیست/);
 });
