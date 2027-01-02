@@ -72,7 +72,26 @@
           "status": "candidate-not-retrieved-or-human-reviewed"
         }
       ],
-      "sourceDiscoveryNote": "این پیوندها فقط سرنخ پژوهشی‌اند. در ۲۰۲۶-۱۱-۱۰ بازیابی مستقیم متن از پورتال‌های رسمی در این اجرا کامل نشد؛ تاریخ لازم‌الاجراشدن، نسخه حاکم بر تاریخ رویداد، متن کامل و بازبینی انسانی عمداً خالی مانده‌اند. این موارد در پوشش منابع یا آمادگی انتشار محاسبه نمی‌شوند."
+      "sourceDiscoveryNote": "این پیوندها فقط سرنخ پژوهشی‌اند. در ۲۰۲۶-۱۱-۱۰ بازیابی مستقیم متن از پورتال‌های رسمی در این اجرا کامل نشد؛ تاریخ لازم‌الاجراشدن، نسخه حاکم بر تاریخ رویداد، متن کامل و بازبینی انسانی عمداً خالی مانده‌اند. این موارد در پوشش منابع یا آمادگی انتشار محاسبه نمی‌شوند.",
+      "candidateAuthorities": [
+        {
+          "id": "uniform-opinion-870-1404-07-22",
+          "title": "رأی وحدت رویه شماره ۸۷۰ هیأت عمومی دیوان عالی کشور",
+          "instrumentType": "uniform-opinion",
+          "decisionDate": "1404-07-22",
+          "reportedOfficialLetterNumber": "110/10021/9000",
+          "reportedOfficialLetterDate": "1404-08-10",
+          "researchLeadFile": "docs/check-ruling-870-secondary-research-lead-20261201.json",
+          "status": "secondary-research-lead-only",
+          "primarySourceVerified": false,
+          "officialGazetteIssue": null,
+          "officialPublicationDate": null,
+          "officialDocumentUrl": null,
+          "humanReviewStatus": "pending",
+          "eventDateVersioningApproved": false,
+          "useInLegalAnswers": false
+        }
+      ]
     },
     {
       "id": "debt",
